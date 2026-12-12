@@ -782,7 +782,7 @@ def proxy(
     gateway and each server. It needs the gateway extra of mcph; without it
     the command says how to install it.
 
-    The frames are written to a trace (see https://mcp-harness-io.github.io/mcph/latest/reference/trace-format/). With
+    The frames are written to a trace (see https://mcp-harness-labs.github.io/mcph/latest/reference/trace-format/). With
     stdio, only the server's output goes to stdout. A stdio server's stderr is
     the proxy's stderr, signals are passed on to it, and the proxy exits with
     its exit code.
@@ -1167,7 +1167,7 @@ def eval_run(
         typer.Option(
             "--report",
             help="Write the results as a JSON report to this file (its format: "
-            "https://mcp-harness-io.github.io/mcph/latest/reference/run-report/), instead of to "
+            "https://mcp-harness-labs.github.io/mcph/latest/reference/run-report/), instead of to "
             ".mcph/evals/<run>-<suites>.json, where a run of the tasks writes it by default. "
             "With --trace nothing is written unless this is given.",
             show_default=False,

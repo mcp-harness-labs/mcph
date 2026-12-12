@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for AI agents working in this repository (`mcp-harness-io/mcph`).
+Rules for AI agents working in this repository (`mcp-harness-labs/mcph`).
 
 ## Issue tracking
 
@@ -53,7 +53,7 @@ When the user asks to "do release X.Y.Z", follow this procedure. Releases are pu
 5. **Open a PR** titled `chore: release X.Y.Z` with `Closes #<issue>`. Wait for the user's approval, then squash-merge it as usual.
 6. **Tag the merge commit on `main`.** After syncing local `main`, run `git tag X.Y.Z` and `git push origin X.Y.Z`. Tags have **no `v` prefix** (e.g. `0.0.2`). The tag must exactly match the version in `pyproject.toml`, or the workflow fails.
 7. **Watch the workflow** with `gh run watch` (find the run with `gh run list --workflow release.yml`). Jobs: `build`, `publish`, `github-release`. The `publish` job may wait for approval if the `pypi` environment has required reviewers; tell the user if it does. Watch the `Docs` run of the same tag too (`gh run list --workflow docs.yml`): its `deploy (mike)` job pushes to the `gh-pages` branch.
-8. **Verify and report.** Confirm the version is on https://pypi.org/project/mcph/ the GitHub Release exists (`gh release view X.Y.Z`), and the docs of `X.Y` are on https://mcp-harness-io.github.io/mcph/ (the version selector lists it, and `latest` points to it). If any step fails, report the failure with the log output. Do not delete or move a pushed tag without asking the user.
+8. **Verify and report.** Confirm the version is on https://pypi.org/project/mcph/ the GitHub Release exists (`gh release view X.Y.Z`), and the docs of `X.Y` are on https://mcp-harness-labs.github.io/mcph/ (the version selector lists it, and `latest` points to it). If any step fails, report the failure with the log output. Do not delete or move a pushed tag without asking the user.
 
 Pushing the tag publishes to PyPI and is irreversible, so only do it as part of an explicit release request, after the version bump PR is merged.
 
@@ -61,4 +61,4 @@ Pushing the tag publishes to PyPI and is irreversible, so only do it as part of 
 
 - Keep one issue per branch and one branch per PR.
 - Keep PRs focused on the issue they close.
-- The community and official Harness Packs repository is [`mcp-harness-io/mcph-packs`](https://github.com/mcp-harness-io/mcph-packs) (cloned locally at `../mcph-packs`).
+- The community and official Harness Packs repository is [`mcp-harness-labs/mcph-packs`](https://github.com/mcp-harness-labs/mcph-packs) (cloned locally at `../mcph-packs`).

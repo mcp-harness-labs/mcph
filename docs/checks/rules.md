@@ -23,7 +23,7 @@ The rules come from the packs under `extends`. `builtin:core` is the pack that s
 --8<-- "examples/orders-server/outputs/6-doctor-rules.txt"
 ```
 
-With more packs under `extends`, each rule is listed under the pack it comes from, in the order of `extends`. This is the project of [`examples/acme-pack`](https://github.com/mcp-harness-io/mcph/tree/main/examples/acme-pack), which adds a pack of its own, `acme` (see [Using Packs](../extending/packs.md)):
+With more packs under `extends`, each rule is listed under the pack it comes from, in the order of `extends`. This is the project of [`examples/acme-pack`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/acme-pack), which adds a pack of its own, `acme` (see [Using Packs](../extending/packs.md)):
 
 ```console
 --8<-- "examples/acme-pack/outputs/2-doctor-rules.txt"
@@ -54,7 +54,7 @@ A rule that is `error` fails the run, and one that is `off` is listed as `OFF` a
 --8<-- "examples/docs-server/outputs/6-doctor-rules-off.txt"
 ```
 
-(The second output is the [`docs-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/docs-server) example, with `core.tool_name_snake_case: off` and `oauth.registration: off`: `rules-off.yaml` of the example. The `oauth.*` rules only apply to an `http` server, and [Authentication & OAuth](auth.md#oauth-checks) says what they check.)
+(The second output is the [`docs-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/docs-server) example, with `core.tool_name_snake_case: off` and `oauth.registration: off`: `rules-off.yaml` of the example. The `oauth.*` rules only apply to an `http` server, and [Authentication & OAuth](auth.md#oauth-checks) says what they check.)
 
 A rule id is checked against the loaded packs when the file is read, so a typo does not silently turn a rule off, and neither does a value that is not a severity (`invalid-unknown-rule.yaml` of the example has `oauth.registrations: off`, and `invalid-severity.yaml` has `core.tool_name_snake_case: strict`):
 

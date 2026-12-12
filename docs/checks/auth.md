@@ -56,7 +56,7 @@ A server that needs authentication announces how to get a token: its protected r
 
 They only send unauthenticated requests, and only for a server that needs authentication. For a server that accepted the connection they are listed as `SKIP: not needed, the server accepted the connection`, as in the outputs on [Diagnostic Checks](checks.md#reading-the-output).
 
-This is the [`oauth-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/oauth-server) example before anyone signed in. The server refused, so the tools could not be listed, but the OAuth setup is fine:
+This is the [`oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server) example before anyone signed in. The server refused, so the tools could not be listed, but the OAuth setup is fine:
 
 ```console
 --8<-- "examples/oauth-server/outputs/1-doctor-before-login.txt"
@@ -77,7 +77,7 @@ A server that uses OAuth has `auth: {type: oauth}` in `mcph.yaml` (see [Configur
 
 ```bash
 pip install "mcph[gateway]"       # the example uses the server part of FastMCP
-git clone https://github.com/mcp-harness-io/mcph
+git clone https://github.com/mcp-harness-labs/mcph
 cd mcph/examples/oauth-server
 python server.py &                # http://127.0.0.1:8080/mcp
 export MCPH_STATE_DIR=/tmp/mcph-state   # keep the example's login apart from your own

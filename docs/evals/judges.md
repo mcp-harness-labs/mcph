@@ -86,7 +86,7 @@ Judges configured with `preset: openai` or `preset: anthropic` make API calls di
 
 ### Real-world cost evidence: Direct vs. Batch
 
-The [`examples/eval-batch`](https://github.com/mcp-harness-io/mcph/tree/main/examples/eval-batch) example records live runs comparing Direct vs. Batch API costs across models:
+The [`examples/eval-batch`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval-batch) example records live runs comparing Direct vs. Batch API costs across models:
 
 | Mode | Model | Execution Mode | Cost per Judgment |
 |---|---|---|---|
@@ -122,7 +122,7 @@ agents:
     model: claude-3-5-sonnet
 ```
 
-No API key is required when `url` points to a local loopback interface (`localhost`, `127.0.0.1`). See [`examples/eval-batch`](https://github.com/mcp-harness-io/mcph/tree/main/examples/eval-batch).
+No API key is required when `url` points to a local loopback interface (`localhost`, `127.0.0.1`). See [`examples/eval-batch`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval-batch).
 
 ## Samples
 

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph-pack.schema.json
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph-pack.schema.json
 rules:
   - id: acme.snake_case_tools
     description: Tool names must follow snake_case format.

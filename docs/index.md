@@ -144,11 +144,11 @@ Now the exit code is `1`, which fails a CI job. `mcph doctor rules` lists every 
 
 ### Example server
 
-[`examples/orders-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/orders-server) is the server used on these pages, with its `mcph.yaml`. It is written in Python with the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk), because that is short to read. Its last tool is named `cancelOrder` on purpose.
+[`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server) is the server used on these pages, with its `mcph.yaml`. It is written in Python with the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk), because that is short to read. Its last tool is named `cancelOrder` on purpose.
 
 ```bash
 pip install mcph "mcp>=2"
-git clone https://github.com/mcp-harness-io/mcph
+git clone https://github.com/mcp-harness-labs/mcph
 cd mcph/examples/orders-server
 mcph doctor run
 ```
@@ -163,7 +163,7 @@ mcph doctor run
     --8<-- "examples/orders-server/mcph.yaml"
     ```
 
-[`examples/`](https://github.com/mcp-harness-io/mcph/tree/main/examples) has two more, used by the pages on [Environment & Secrets](getting-started/environment.md) and [Configuration & Auth](getting-started/configuration.md).
+[`examples/`](https://github.com/mcp-harness-labs/mcph/tree/main/examples) has two more, used by the pages on [Environment & Secrets](getting-started/environment.md) and [Configuration & Auth](getting-started/configuration.md).
 
 !!! note "About the examples"
     The output on these pages was made by running `mcph` against the servers of `examples/`. The start times differ from machine to machine, and a path is written as `/path/to/`.

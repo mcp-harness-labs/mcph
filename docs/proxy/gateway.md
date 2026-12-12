@@ -15,7 +15,7 @@ Error: --gateway needs FastMCP's server part, which cannot be loaded here: insta
 
 ## Two servers as one
 
-[`examples/gateway`](https://github.com/mcp-harness-io/mcph/tree/main/examples/gateway) has two small servers, `orders` and `billing`. **Both have a tool called `get_order`.** `orders` is a `stdio` server that `mcph` starts. `billing` is an `http` server that you start yourself, as you would a server that runs somewhere else:
+[`examples/gateway`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/gateway) has two small servers, `orders` and `billing`. **Both have a tool called `get_order`.** `orders` is a `stdio` server that `mcph` starts. `billing` is an `http` server that you start yourself, as you would a server that runs somewhere else:
 
 ```yaml title="examples/gateway/mcph.yaml"
 extends:

@@ -50,7 +50,7 @@ Redaction finds what looks like a secret. It cannot find a password typed into a
 
 ## Reading a trace
 
-The traces that this page prints are kept in [`examples/client/traces`](https://github.com/mcp-harness-io/mcph/tree/main/examples/client/traces), so you can print them yourself: they are the traces of the runs on [Recording & Relays](proxy.md) and [The Gateway](gateway.md), copied there by `record.sh`.
+The traces that this page prints are kept in [`examples/client/traces`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/client/traces), so you can print them yourself: they are the traces of the runs on [Recording & Relays](proxy.md) and [The Gateway](gateway.md), copied there by `record.sh`.
 
 ```console
 --8<-- "examples/client/outputs/19-trace-print.txt"

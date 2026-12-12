@@ -1,8 +1,8 @@
 site_name: mcph
 site_description: Check MCP servers, watch a real client use them, and measure whether an agent succeeds
-site_url: https://mcp-harness-io.github.io/mcph/
-repo_url: https://github.com/mcp-harness-io/mcph
-repo_name: mcp-harness-io/mcph
+site_url: https://mcp-harness-labs.github.io/mcph/
+repo_url: https://github.com/mcp-harness-labs/mcph
+repo_name: mcp-harness-labs/mcph
 
 theme:
   name: material
@@ -106,7 +106,7 @@ nav:
   - Reference:
       - Trace Format: reference/trace-format.md
       - Run Report: reference/run-report.md
-      - Releases: https://github.com/mcp-harness-io/mcph/releases
+      - Releases: https://github.com/mcp-harness-labs/mcph/releases
 
 extra:
   version:

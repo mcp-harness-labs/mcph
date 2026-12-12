@@ -6,7 +6,7 @@ A server often needs a secret: an API key, a database URL, a token. `mcph` never
 
 A `stdio` server starts with a **minimal environment**: `HOME`, `PATH` and a few other basics. Your shell's variables, API keys included, do not reach it by themselves. That is on purpose: a run does not depend on whose shell it is.
 
-To see it, take a server that cannot start without a key. [`examples/orders-with-key`](https://github.com/mcp-harness-io/mcph/tree/main/examples/orders-with-key) is the server of the [quick start](../index.md#quick-start) with these lines at the top (it works the same in any language: a server that reads its key from the environment):
+To see it, take a server that cannot start without a key. [`examples/orders-with-key`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-with-key) is the server of the [quick start](../index.md#quick-start) with these lines at the top (it works the same in any language: a server that reads its key from the environment):
 
 ```python title="examples/orders-with-key/server.py (the top)"
 import os

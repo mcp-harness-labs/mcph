@@ -28,10 +28,10 @@ EXAMPLES_DIR = ROOT / "examples"
 
 
 def test_schema_urls_are_constructed_properly():
-    assert MCPH_SCHEMA_URL == "https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json"
-    assert MCPH_PACK_SCHEMA_URL == "https://mcp-harness-io.github.io/mcph/latest/schemas/mcph-pack.schema.json"
-    assert TRACE_EVENT_SCHEMA_URL == "https://mcp-harness-io.github.io/mcph/latest/schemas/trace-event.schema.json"
-    assert RUN_REPORT_SCHEMA_URL == "https://mcp-harness-io.github.io/mcph/latest/schemas/run-report.schema.json"
+    assert MCPH_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json"
+    assert MCPH_PACK_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph-pack.schema.json"
+    assert TRACE_EVENT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/trace-event.schema.json"
+    assert RUN_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/run-report.schema.json"
 
 
 def test_config_json_schema_matches_direct_call():

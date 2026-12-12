@@ -19,7 +19,7 @@ Whether that server is a `stdio` one that `mcph` starts, or an `http` one that r
 
 To serve every server of `mcph.yaml` as one, see [The Gateway](gateway.md). What the proxy records, and how to read it, is on [Inspecting Traces](traces.md). Without a `mcph.yaml` the proxy can also run a command you give it, see [Without `mcph.yaml`](#without-mcphyaml).
 
-This page uses a small client, [`examples/client`](https://github.com/mcp-harness-io/mcph/tree/main/examples/client), so that there is traffic to record. It connects to a server, lists the tools and calls the ones you name. It stands in for Claude Desktop, Cursor or VS Code, which start a server as a process, or connect to it by URL.
+This page uses a small client, [`examples/client`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/client), so that there is traffic to record. It connects to a server, lists the tools and calls the ones you name. It stands in for Claude Desktop, Cursor or VS Code, which start a server as a process, or connect to it by URL.
 
 ## The server in `mcph.yaml`
 
@@ -31,8 +31,8 @@ The global `-c` goes before the command (the default is `./mcph.yaml`). The two 
 
 The two servers of the examples:
 
-- `orders`, a `stdio` server, in [`examples/orders-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/orders-server).
-- `docs`, an `http` server with a bearer token, in [`examples/docs-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/docs-server). Start it with `DOCS_TOKEN=s3cret python server.py` in its folder.
+- `orders`, a `stdio` server, in [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server).
+- `docs`, an `http` server with a bearer token, in [`examples/docs-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/docs-server). Start it with `DOCS_TOKEN=s3cret python server.py` in its folder.
 
 ## Over stdio
 

@@ -5,7 +5,7 @@ Everything `mcph doctor run` checks comes from **packs**. A pack is a directory 
 - **Rules** for `mcph doctor run`: Python functions that look at what a server exposes and say what is wrong with it. `mcph` has the rule that tool names are `snake_case`; you may want one that says every tool has a description, or that no tool deletes data.
 - **Rubrics** for `mcph eval`: yes-or-no questions, in a YAML file, about how an agent used your server, which a judge answers.
 
-`mcph` ships one pack, `builtin:core`, and you can write your own (see [Authoring Packs](authoring.md)). This page is about using them: naming them in `mcph.yaml`, seeing what they hold, and running them. It uses [`examples/acme-pack`](https://github.com/mcp-harness-io/mcph/tree/main/examples/acme-pack), a project with a pack of its own, `acme`, next to `builtin:core`. **Every output on the page is a file of that folder**, recorded by its `record.sh` (no model is called: it reads the packs and starts the example server).
+`mcph` ships one pack, `builtin:core`, and you can write your own (see [Authoring Packs](authoring.md)). This page is about using them: naming them in `mcph.yaml`, seeing what they hold, and running them. It uses [`examples/acme-pack`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/acme-pack), a project with a pack of its own, `acme`, next to `builtin:core`. **Every output on the page is a file of that folder**, recorded by its `record.sh` (no model is called: it reads the packs and starts the example server).
 
 ## Naming the packs
 
@@ -32,7 +32,7 @@ You can distribute and share packs across teams using Git repositories:
 ```yaml
 extends:
   # Load the core pack or community packs directly from Git
-  - git+https://github.com/mcp-harness-io/mcph-packs.git@v1.0.0#path=packs/core
+  - git+https://github.com/mcp-harness-labs/mcph-packs.git@v1.0.0#path=packs/core
   # Standalone single-pack repository
   - git+https://github.com/acme/mcp-pack.git@v2.1.0
 ```
@@ -40,7 +40,7 @@ extends:
 - **Pinning:** Git pack sources require explicit pinning using a tag (e.g. `@v1.0.0`) or a commit SHA. Unpinned sources or branch names are rejected to guarantee reproducible evaluation and doctor checks.
 - **Monorepos & Subpaths:** Use `#path=<subpath>` (or `#subdirectory=`) to resolve a pack from a subfolder of a repository.
 - **Caching:** Cloned repositories are cached locally under `~/.cache/mcph/packs/` (customizable via `MCPH_CACHE_DIR`). Subsequent runs reuse the cached checkout without network access.
-- **Community packs:** Community and official packs are available in the [mcph-packs repository](https://github.com/mcp-harness-io/mcph-packs).
+- **Community packs:** Community and official packs are available in the [mcph-packs repository](https://github.com/mcp-harness-labs/mcph-packs).
 
 **Without any pack there is no rule.** Even the rules that ship with `mcph` are the pack `builtin:core`, so a `mcph.yaml` with no `extends` makes `mcph doctor run` reach the servers and warn that nothing is checked (and the warning fails a `--strict` run). `mcph init` writes `extends: [builtin:core]` for you, and `mcph init --extend SOURCE` (repeatable) writes the packs you name instead: add `--extend builtin:core` to keep the core rules next to your own.
 

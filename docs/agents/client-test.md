@@ -11,7 +11,7 @@ Because an agent that can act is being run against a server that can change thin
 
 ## Running a prompt
 
-All it needs is a `mcph.yaml` with the servers, and the client installed (`claude` or `codex`, on the `PATH`, and signed in) or an agent defined in `agents:`. The page uses [`examples/client-test`](https://github.com/mcp-harness-io/mcph/tree/main/examples/client-test), whose `mcph.yaml` has the server of the [quick start](../index.md#quick-start), `examples/orders-server`. **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`, so you can read it there, and record it again:
+All it needs is a `mcph.yaml` with the servers, and the client installed (`claude` or `codex`, on the `PATH`, and signed in) or an agent defined in `agents:`. The page uses [`examples/client-test`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/client-test), whose `mcph.yaml` has the server of the [quick start](../index.md#quick-start), `examples/orders-server`. **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`, so you can read it there, and record it again:
 
 ```yaml title="examples/client-test/mcph.yaml"
 --8<-- "examples/client-test/mcph.yaml"
@@ -105,7 +105,7 @@ The client was offered the three tools and made no call, and all checks pass.
 
 A name that is neither a server nor `gateway` is an error that lists the servers.
 
-This is the gateway of [`examples/gateway`](https://github.com/mcp-harness-io/mcph/tree/main/examples/gateway), whose two servers both have a tool `get_order` (start `python billing.py` in that folder first, see [The Gateway](../proxy/gateway.md)). The prompt needs both:
+This is the gateway of [`examples/gateway`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/gateway), whose two servers both have a tool `get_order` (start `python billing.py` in that folder first, see [The Gateway](../proxy/gateway.md)). The prompt needs both:
 
 ```console
 --8<-- "examples/client-test/outputs/5-gateway-codex.txt"
