@@ -1063,7 +1063,7 @@ requires-dist = [
     { name = "fastmcp-slim", extras = ["server"], marker = "extra == 'gateway'", specifier = ">=4.2,<5" },
     { name = "httpx2", specifier = ">=2.10.0" },
     { name = "jsonschema", specifier = ">=4.20" },
-    { name = "mcph-packs", specifier = ">=0.1.0" },
+    { name = "mcph-packs", specifier = ">=0.1.1" },
     { name = "platformdirs", specifier = ">=4.0" },
     { name = "py-key-value-aio", extras = ["filetree"], specifier = ">=0.4.6,<0.6" },
     { name = "pydantic", specifier = ">=2.7" },
@@ -1089,14 +1089,14 @@ docs = [
 
 [[package]]
 name = "mcph-packs"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mcph" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/91/9e3a0f5b4c644ab9d9caed5328f4037bfdbced9d896959cf98141ec6b1f0/mcph_packs-0.1.0.tar.gz", hash = "sha256:83f13cf2e1936ce8874fbf92fb52dbc868a5e5008efc56a1c66a0cb802160803", size = 15687, upload-time = "2026-12-10T07:50:03.219Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/11/9e4219a68b7445da3dd0ff92dc3ac84797e78355ede3940fedd545296fb8/mcph_packs-0.1.1.tar.gz", hash = "sha256:16224be8d690fe84b0d6b9f21dfc9c60a6d3422c13216ac51cfe7bf6c6a1fa97", size = 15693, upload-time = "2026-12-12T18:35:36.349Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/16/bb/e5b4ec61e363662028b97f770737e16ad437553d872d0d0e5f074fe49d21/mcph_packs-0.1.0-py3-none-any.whl", hash = "sha256:daddd4dd0512d47eeda66b6bb5e1f9211c8058073f880f094af702187c095132", size = 19468, upload-time = "2026-12-10T07:50:02.211Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/35/3dba8d572ac0e4bdf391de2af1053e4015ba008388d03495e4d7c8c9b7be/mcph_packs-0.1.1-py3-none-any.whl", hash = "sha256:4f437b294bdb3f396f462266ebd657591cab48c2518868b3d07cc91b269f2bd7", size = 19474, upload-time = "2026-12-12T18:35:35.37Z" },
 ]
 
 [[package]]
