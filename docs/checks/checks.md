@@ -20,7 +20,7 @@ Each server gets `--timeout` seconds (default: 30s) to start and answer. A failu
 
 ## Reading the output
 
-Here is the [`orders-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/orders-server) example output, which has three tools and one naming issue:
+Here is the [`orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server) example output, which has three tools and one naming issue:
 
 ```console
 --8<-- "examples/orders-server/outputs/3-doctor-run.txt"

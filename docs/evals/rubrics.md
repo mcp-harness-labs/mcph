@@ -134,7 +134,7 @@ When extending a rubric:
 
 ### Without a judge, or with a name that is wrong
 
-A rubric needs a judge. The outputs below are those of [`examples/acme-pack`](https://github.com/mcp-harness-io/mcph/tree/main/examples/acme-pack), where the task `cancel-order` names `acme.session_hygiene`. `--no-judge` leaves the rubric **off**: its check is listed as `OFF`, counts for nothing, and no judge is asked. The other checks, the outcome and the pass rate are what they were without it:
+A rubric needs a judge. The outputs below are those of [`examples/acme-pack`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/acme-pack), where the task `cancel-order` names `acme.session_hygiene`. `--no-judge` leaves the rubric **off**: its check is listed as `OFF`, counts for nothing, and no judge is asked. The other checks, the outcome and the pass rate are what they were without it:
 
 ```console
 --8<-- "examples/acme-pack/outputs/6-eval-without-judge.txt"

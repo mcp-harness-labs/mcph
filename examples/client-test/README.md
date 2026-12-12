@@ -1,6 +1,6 @@
 # client-test
 
-The example behind the pages on [interactive testing](https://github.com/mcp-harness-io/mcph/blob/main/docs/agents/client-test.md): `mcph agent test` asks a real client, `claude` (Claude Code) or `codex`, one question, with the `orders` server as its only tool, in a sandbox.
+The example behind the pages on [interactive testing](https://github.com/mcp-harness-labs/mcph/blob/main/docs/agents/client-test.md): `mcph agent test` asks a real client, `claude` (Claude Code) or `codex`, one question, with the `orders` server as its only tool, in a sandbox.
 
 ```bash
 pip install mcph "mcp>=2"                  # and `claude` or `codex`, installed and signed in

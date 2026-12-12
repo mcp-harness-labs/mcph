@@ -9,7 +9,7 @@ An agent does not do the same thing every time, so an eval is built for that: a 
 
 ## A project
 
-The pages use [`examples/eval`](https://github.com/mcp-harness-io/mcph/tree/main/examples/eval). **Every output of the pages is a file of that folder**, recorded from a real run by `record.sh`. It has the server of the [quick start](../index.md#quick-start), a `mcph.yaml` with an `eval:` section, and a suite file:
+The pages use [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval). **Every output of the pages is a file of that folder**, recorded from a real run by `record.sh`. It has the server of the [quick start](../index.md#quick-start), a `mcph.yaml` with an `eval:` section, and a suite file:
 
 ```yaml title="examples/eval/mcph.yaml"
 --8<-- "examples/eval/mcph.yaml"

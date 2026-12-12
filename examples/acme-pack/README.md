@@ -1,6 +1,6 @@
 # acme-pack
 
-The example behind the pages on [using](https://github.com/mcp-harness-io/mcph/blob/main/docs/extending/packs.md) and [authoring](https://github.com/mcp-harness-io/mcph/blob/main/docs/extending/authoring.md) packs: a project whose `mcph.yaml` extends `builtin:core` with a pack of its own, `acme`.
+The example behind the pages on [using](https://github.com/mcp-harness-labs/mcph/blob/main/docs/extending/packs.md) and [authoring](https://github.com/mcp-harness-labs/mcph/blob/main/docs/extending/authoring.md) packs: a project whose `mcph.yaml` extends `builtin:core` with a pack of its own, `acme`.
 
 ```bash
 pip install mcph "mcp>=2"

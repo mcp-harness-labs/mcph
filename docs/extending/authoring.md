@@ -2,7 +2,7 @@
 
 A pack is a directory with a manifest (`mcph-pack.yaml`). It bundles diagnostic rules, evaluation rubrics, and custom eval checks into a reusable package for teams and organizations.
 
-An example pack is provided in [`examples/acme-pack/packs/acme`](https://github.com/mcp-harness-io/mcph/tree/main/examples/acme-pack/packs/acme):
+An example pack is provided in [`examples/acme-pack/packs/acme`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/acme-pack/packs/acme):
 
 ```text
 packs/acme/

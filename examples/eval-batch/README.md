@@ -43,7 +43,7 @@ Rubric evaluations execute single-turn prompts against captured session traces. 
 ## Configuration (`mcph.yaml`)
 
 ```yaml
-# yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json
 extends:
   - builtin:core
 

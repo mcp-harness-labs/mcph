@@ -1,6 +1,6 @@
 # eval
 
-The example behind the pages on [evals](https://github.com/mcp-harness-io/mcph/blob/main/docs/evals/running.md): `mcph eval` runs the tasks of a suite with an agent (`claude`, `codex`) against the `orders` server, as often as you say, checks every session, has a judge answer a rubric, and writes a report that `mcph report print` and `mcph report diff` read.
+The example behind the pages on [evals](https://github.com/mcp-harness-labs/mcph/blob/main/docs/evals/running.md): `mcph eval` runs the tasks of a suite with an agent (`claude`, `codex`) against the `orders` server, as often as you say, checks every session, has a judge answer a rubric, and writes a report that `mcph report print` and `mcph report diff` read.
 
 ```bash
 pip install mcph "mcp>=2"                  # and `claude`, installed and signed in (`codex` for the second suite)

@@ -13,7 +13,7 @@ A server that uses OAuth wants a token from every client, and a client has to kn
 
 So a tool that knows nothing about OAuth, such as the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), a script, or a client that only has a URL field, can use a server that is behind a login. The proxy replaces any `Authorization` header the client sends with its own, and the token never reaches the client.
 
-This page follows the [`oauth-server`](https://github.com/mcp-harness-io/mcph/tree/main/examples/oauth-server) example, which runs a complete OAuth server that approves every sign-in. See [Authentication & OAuth](../checks/auth.md#signing-in) for how to start it.
+This page follows the [`oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server) example, which runs a complete OAuth server that approves every sign-in. See [Authentication & OAuth](../checks/auth.md#signing-in) for how to start it.
 
 ## Signing in once
 
@@ -59,7 +59,7 @@ With the login stored, start the proxy over HTTP (see [Over HTTP](proxy.md#over-
 --8<-- "examples/oauth-server/outputs/10a-proxy-start.txt"
 ```
 
-The demo client ([`examples/client`](https://github.com/mcp-harness-io/mcph/tree/main/examples/client), run from the folder of `oauth-server` as `../client/client.py`) sends no token. To the server itself it is refused, and through the proxy it works:
+The demo client ([`examples/client`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/client), run from the folder of `oauth-server` as `../client/client.py`) sends no token. To the server itself it is refused, and through the proxy it works:
 
 ```console
 --8<-- "examples/oauth-server/outputs/11-proxy-client.txt"
