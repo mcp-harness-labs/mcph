@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://mcp-harness-io.github.io/mcph/0.9/getting-started/configuration/">
+        <link rel="canonical" href="https://mcp-harness-labs.github.io/mcph/0.9/getting-started/configuration/">
       
       
         <link rel="prev" href="../..">
@@ -202,13 +202,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/mcp-harness-io/mcph" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/mcp-harness-labs/mcph" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    mcp-harness-io/mcph
+    mcp-harness-labs/mcph
   </div>
 </a>
       </div>
@@ -421,13 +421,13 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/mcp-harness-io/mcph" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/mcp-harness-labs/mcph" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    mcp-harness-io/mcph
+    mcp-harness-labs/mcph
   </div>
 </a>
     </div>
@@ -2037,7 +2037,7 @@
   
   
     <li class="md-nav__item">
-      <a href="https://github.com/mcp-harness-io/mcph/releases" class="md-nav__link">
+      <a href="https://github.com/mcp-harness-labs/mcph/releases" class="md-nav__link">
         
   
   
@@ -2273,7 +2273,7 @@
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>-c<span class="w"> </span>other.yaml<span class="w"> </span>doctor<span class="w"> </span>run
 </code></pre></div>
 <p><code>stdio</code> servers run from the directory that holds the file, wherever you run <code>mcph</code> from. <code>mcph.yaml</code> is checked as a whole before anything runs, and a key that <code>mcph</code> does not know is an error, so a typo is reported instead of ignored:</p>
-<div class="highlight"><span class="filename">examples/orders-server/invalid-typo.yaml (invalid)</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json</span>
+<div class="highlight"><span class="filename">examples/orders-server/invalid-typo.yaml (invalid)</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json</span>
 <span class="nt">servers</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span>
 <span class="w">    </span><span class="nt">transport</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stdio</span>
@@ -2286,7 +2286,7 @@
 <span class="go">  servers[0].env_files: Extra inputs are not permitted</span>
 </code></pre></div>
 <p>Every problem is listed at once, with the place it was found, and the exit code is <code>2</code>. This file has several:</p>
-<div class="highlight"><span class="filename">examples/orders-server/invalid-many.yaml (invalid)</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json</span>
+<div class="highlight"><span class="filename">examples/orders-server/invalid-many.yaml (invalid)</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json</span>
 <span class="nt">servers</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">a</span><span class="p p-Indicator">,</span><span class="nt"> transport</span><span class="p">:</span><span class="w"> </span><span class="nv">http</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://localhost:1/mcp"</span><span class="p p-Indicator">,</span><span class="nt"> auth</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">bearer</span><span class="p p-Indicator">,</span><span class="nt"> token_env</span><span class="p">:</span><span class="w"> </span><span class="nv">DOCS_TOKEN</span><span class="p p-Indicator">}}</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">b</span><span class="p p-Indicator">,</span><span class="nt"> transport</span><span class="p">:</span><span class="w"> </span><span class="nv">http</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://localhost:1/mcp"</span><span class="p p-Indicator">,</span><span class="nt"> auth</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">bearer</span><span class="p p-Indicator">,</span><span class="nt"> token</span><span class="p">:</span><span class="w"> </span><span class="nv">abc123</span><span class="p p-Indicator">}}</span>
@@ -2304,7 +2304,7 @@
 </code></pre></div>
 <h2 id="ide-autocompletion-validation">IDE autocompletion &amp; validation<a class="headerlink" href="#ide-autocompletion-validation" title="Permanent link">&para;</a></h2>
 <p>You can enable autocompletion, type hints, hover descriptions, and schema validation in VS Code (with the YAML extension), JetBrains (PyCharm, IntelliJ), Neovim, and any editor supporting the YAML language server by adding the schema header at the top of <code>mcph.yaml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json</span>
 </code></pre></div>
 <p>The schema is hosted on the documentation site and updated with every release.</p>
 <h2 id="mcph-init"><code>mcph init</code><a class="headerlink" href="#mcph-init" title="Permanent link">&para;</a></h2>
@@ -2569,7 +2569,7 @@
 </code></pre></div>
 <p><code>token</code> is a reference to an environment variable, written as <code>${NAME}</code>. It can also sit in other text. <code>mcph</code> takes the value from the environment it runs in or, if that does not have the variable, from the <code>env_file</code> of the server. It sends it as <code>Authorization: Bearer ...</code> to the server's URL only, and never prints it.</p>
 <p><strong>The token cannot be written into the file.</strong> A literal token is refused (see the error above): it would end up in Git. In YAML's <code>{...}</code> style, put the reference in quotes: <code>auth: {type: bearer, token: "${DOCS_TOKEN}"}</code>.</p>
-<p><a href="https://github.com/mcp-harness-io/mcph/tree/main/examples/docs-server"><code>examples/docs-server</code></a> is a server that answers <code>401</code> to a request without the token:</p>
+<p><a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/docs-server"><code>examples/docs-server</code></a> is a server that answers <code>401</code> to a request without the token:</p>
 <div class="highlight"><span class="filename">examples/docs-server/server.py</span><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>

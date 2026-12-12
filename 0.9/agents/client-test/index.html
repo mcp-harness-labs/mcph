@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://mcp-harness-io.github.io/mcph/0.9/agents/client-test/">
+        <link rel="canonical" href="https://mcp-harness-labs.github.io/mcph/0.9/agents/client-test/">
       
       
         <link rel="prev" href="../configuring/">
@@ -202,13 +202,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/mcp-harness-io/mcph" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/mcp-harness-labs/mcph" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    mcp-harness-io/mcph
+    mcp-harness-labs/mcph
   </div>
 </a>
       </div>
@@ -421,13 +421,13 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/mcp-harness-io/mcph" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/mcp-harness-labs/mcph" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    mcp-harness-io/mcph
+    mcp-harness-labs/mcph
   </div>
 </a>
     </div>
@@ -2004,7 +2004,7 @@
   
   
     <li class="md-nav__item">
-      <a href="https://github.com/mcp-harness-io/mcph/releases" class="md-nav__link">
+      <a href="https://github.com/mcp-harness-labs/mcph/releases" class="md-nav__link">
         
   
   
@@ -2209,8 +2209,8 @@
 <p>Each run is a real session with the model of the client: it takes seconds, and uses your plan or your API credit. With <code>claude</code> the cost of the run is in the result (the runs on this page cost under a cent each, with <code>--model haiku</code>), and <code>--max-budget-usd</code> and <code>--max-turns</code> cap it.</p>
 </div>
 <h2 id="running-a-prompt">Running a prompt<a class="headerlink" href="#running-a-prompt" title="Permanent link">&para;</a></h2>
-<p>All it needs is a <code>mcph.yaml</code> with the servers, and the client installed (<code>claude</code> or <code>codex</code>, on the <code>PATH</code>, and signed in) or an agent defined in <code>agents:</code>. The page uses <a href="https://github.com/mcp-harness-io/mcph/tree/main/examples/client-test"><code>examples/client-test</code></a>, whose <code>mcph.yaml</code> has the server of the <a href="../../#quick-start">quick start</a>, <code>examples/orders-server</code>. <strong>Every output on this page is a file of that folder</strong>, recorded from a real run by <code>record.sh</code>, so you can read it there, and record it again:</p>
-<div class="highlight"><span class="filename">examples/client-test/mcph.yaml</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-io.github.io/mcph/latest/schemas/mcph.schema.json</span>
+<p>All it needs is a <code>mcph.yaml</code> with the servers, and the client installed (<code>claude</code> or <code>codex</code>, on the <code>PATH</code>, and signed in) or an agent defined in <code>agents:</code>. The page uses <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/client-test"><code>examples/client-test</code></a>, whose <code>mcph.yaml</code> has the server of the <a href="../../#quick-start">quick start</a>, <code>examples/orders-server</code>. <strong>Every output on this page is a file of that folder</strong>, recorded from a real run by <code>record.sh</code>, so you can read it there, and record it again:</p>
+<div class="highlight"><span class="filename">examples/client-test/mcph.yaml</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json</span>
 <span class="nt">extends</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">builtin:core</span>
 
@@ -2442,7 +2442,7 @@
 <li><strong>Without <code>--target</code>:</strong> the only server when <code>mcph.yaml</code> has one, and the gateway when it has several.</li>
 </ul>
 <p>A name that is neither a server nor <code>gateway</code> is an error that lists the servers.</p>
-<p>This is the gateway of <a href="https://github.com/mcp-harness-io/mcph/tree/main/examples/gateway"><code>examples/gateway</code></a>, whose two servers both have a tool <code>get_order</code> (start <code>python billing.py</code> in that folder first, see <a href="../../proxy/gateway/">The Gateway</a>). The prompt needs both:</p>
+<p>This is the gateway of <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/gateway"><code>examples/gateway</code></a>, whose two servers both have a tool <code>get_order</code> (start <code>python billing.py</code> in that folder first, see <a href="../../proxy/gateway/">The Gateway</a>). The prompt needs both:</p>
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>-c<span class="w"> </span>../gateway/mcph.yaml<span class="w"> </span>agent<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--agent<span class="w"> </span>codex<span class="w"> </span>--prompt<span class="w"> </span><span class="s2">"Where is order 7, and what does its invoice say?"</span>
 <span class="go">mcph agent test: running codex against gateway: at most 120 s</span>
 <span class="go">Ran codex in 13.6 s, exit code 0, 28,309 tokens in and 166 out</span>
