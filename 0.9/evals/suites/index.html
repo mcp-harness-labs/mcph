@@ -2058,7 +2058,9 @@
 
 <h1 id="suite-files">Suite Files<a class="headerlink" href="#suite-files" title="Permanent link">&para;</a></h1>
 <p>A suite file is a YAML file that says <strong>what a task asks and what should hold</strong>. It does not say how the tasks are run (which agent, which server, how often): that is the entry of the suite under <code>eval: suites:</code> in <code>mcph.yaml</code>, see <a href="../repeats/">Repeats &amp; Matrix</a>. One file can be run in several ways.</p>
-<div class="highlight"><span class="filename">a suite file, with every kind of check</span><pre><span></span><code><span class="nt">checks</span><span class="p">:</span><span class="w">                     </span><span class="c1"># for every task of this file</span>
+<div class="highlight"><span class="filename">a suite file, with every kind of check</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json</span>
+
+<span class="nt">checks</span><span class="p">:</span><span class="w">                     </span><span class="c1"># for every task of this file</span>
 <span class="w">  </span><span class="nt">no_repeats</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 <span class="w">  </span><span class="nt">latency_under</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2000</span><span class="w">       </span><span class="c1"># milliseconds</span>
 <span class="w">  </span><span class="nt">allow_tool_errors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cancel_order</span><span class="p p-Indicator">]</span>

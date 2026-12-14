@@ -2236,7 +2236,9 @@
 <p>and one rubric, <code>core.mcp_session</code>, for <code>mcph eval</code>: questions about how an agent used the tools of a server (did it choose fitting tools and make no call for nothing, did it make up no argument, did it go on sensibly after a failure, does its answer agree with what the tools returned). A task names it, and a judge answers. Nothing applies it on its own.</p>
 <h2 id="rubrics-of-a-pack">Rubrics of a pack<a class="headerlink" href="#rubrics-of-a-pack" title="Permanent link">&para;</a></h2>
 <p>A rubric of a pack is <strong>data</strong>: a YAML file. A task of a suite names it by its id, and the pack has to be under <code>extends</code>:</p>
-<div class="highlight"><span class="filename">examples/acme-pack/suites/hygiene.yaml</span><pre><span></span><code><span class="nt">tasks</span><span class="p">:</span>
+<div class="highlight"><span class="filename">examples/acme-pack/suites/hygiene.yaml</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json</span>
+
+<span class="nt">tasks</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cancel-order</span>
 <span class="w">    </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Cancel order 1043 and tell me what happened.</span>
 <span class="w">    </span><span class="nt">checks</span><span class="p">:</span>

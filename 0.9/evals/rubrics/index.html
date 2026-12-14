@@ -2182,7 +2182,9 @@
 <p>A check says what has to hold: this tool was called, that one was not. A <strong>rubric</strong> says in words what a good run looks like, for what a check cannot see: whether the answer is true, whether it says what happened, whether the agent went about the task sensibly. It is a list of <strong>criteria</strong>. Each criterion is a question that a <strong>judge</strong>, a model (<a href="../judges/">Judges</a>), answers with yes or no about one run, and each has a weight. The judge gives no number: it answers every question and writes its evidence, and <code>mcph</code> works out the score and the verdict from the weights, so that the same answers always give the same result.</p>
 <h2 id="a-rubric-in-a-suite-file">A rubric in a suite file<a class="headerlink" href="#a-rubric-in-a-suite-file" title="Permanent link">&para;</a></h2>
 <p>Rubrics are written under <code>rubrics:</code> at the top of a <a href="../suites/">suite file</a>, and a task names the ones that score it. This is the rubric of the example, <code>order-handling</code>, and the tasks that name it:</p>
-<div class="highlight"><span class="filename">examples/eval/suites/orders.yaml</span><pre><span></span><code><span class="nt">rubrics</span><span class="p">:</span>
+<div class="highlight"><span class="filename">examples/eval/suites/orders.yaml</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json</span>
+
+<span class="nt">rubrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">order-handling</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The agent tells the truth about what it did, and looks before it changes.</span>
 <span class="w">    </span><span class="nt">threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.7</span>

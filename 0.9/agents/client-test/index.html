@@ -2479,7 +2479,9 @@
 <p>Because it is an ordinary trace, <code>mcph trace print FILE</code> prints the session again without running anything, and a suite can hold it against the expectations of a task, as below.</p>
 <h2 id="from-a-prompt-to-a-suite">From a prompt to a suite<a class="headerlink" href="#from-a-prompt-to-a-suite" title="Permanent link">&para;</a></h2>
 <p>A prompt that taught you something is a task waiting to be written. Take the prompt, the tool the client called and what it answered, and write what should hold:</p>
-<div class="highlight"><span class="filename">examples/client-test/suites/cancel.yaml</span><pre><span></span><code><span class="nt">tasks</span><span class="p">:</span>
+<div class="highlight"><span class="filename">examples/client-test/suites/cancel.yaml</span><pre><span></span><code><span class="c1"># yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json</span>
+
+<span class="nt">tasks</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cancel-order</span>
 <span class="w">    </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Cancel order 1043 and tell me what happened.</span>
 <span class="w">    </span><span class="nt">checks</span><span class="p">:</span>
