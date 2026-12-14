@@ -42,7 +42,7 @@
 | src/mcph/eval/run.py                         |       98 |        9 |     91% |142-143, 145, 151-153, 157-161 |
 | src/mcph/eval/runner.py                      |       61 |        0 |    100% |           |
 | src/mcph/eval/score.py                       |      104 |        0 |    100% |           |
-| src/mcph/eval/suite.py                       |      532 |       34 |     94% |199, 208-211, 238, 281, 285, 292, 295-298, 303-306, 309, 313-316, 365, 374, 386-387, 389, 400-401, 404, 425, 505, 599-600, 612-614 |
+| src/mcph/eval/suite.py                       |      534 |       34 |     94% |199, 208-211, 238, 281, 285, 292, 295-298, 303-306, 309, 313-316, 365, 374, 386-387, 389, 400-401, 404, 425, 505, 599-600, 612-614 |
 | src/mcph/extensions/\_\_init\_\_.py          |        8 |        0 |    100% |           |
 | src/mcph/extensions/loading.py               |       42 |        0 |    100% |           |
 | src/mcph/extensions/pack.py                  |       89 |        0 |    100% |           |
@@ -80,7 +80,7 @@
 | src/mcph/rules/declarative.py                |      230 |        8 |     97% |75-76, 96, 152, 251, 268, 363-364 |
 | src/mcph/rules/settings.py                   |       15 |        0 |    100% |           |
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
-| src/mcph/schema.py                           |       26 |        0 |    100% |           |
+| src/mcph/schema.py                           |       28 |        0 |    100% |           |
 | src/mcph/server\_process.py                  |      147 |        7 |     95% |153-155, 163, 167-169 |
 | src/mcph/token\_store.py                     |      107 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
@@ -93,7 +93,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **10673** |  **169** | **98%** |           |
+| **TOTAL**                                    | **10677** |  **169** | **98%** |           |
 
 
 ## Setup coverage badge
