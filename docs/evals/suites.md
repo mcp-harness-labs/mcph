@@ -3,6 +3,8 @@
 A suite file is a YAML file that says **what a task asks and what should hold**. It does not say how the tasks are run (which agent, which server, how often): that is the entry of the suite under `eval: suites:` in `mcph.yaml`, see [Repeats & Matrix](repeats.md). One file can be run in several ways.
 
 ```yaml title="a suite file, with every kind of check"
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json
+
 checks:                     # for every task of this file
   no_repeats: 5
   latency_under: 2000       # milliseconds

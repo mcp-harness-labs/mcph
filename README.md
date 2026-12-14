@@ -261,7 +261,7 @@ Full guides, architecture details, and verified examples are on the **[Documenta
 
 - **Documentation:** https://mcp-harness-labs.github.io/mcph/latest/
 - **Community Packs:** https://github.com/mcp-harness-labs/mcph-packs
-- **JSON Schemas:** https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json
+- **JSON Schemas:** https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json (and [eval-suite.schema.json](https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json), [mcph-pack.schema.json](https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph-pack.schema.json))
 - **Examples:** https://github.com/mcp-harness-labs/mcph/tree/main/examples
 - **Changelog & Releases:** https://github.com/mcp-harness-labs/mcph/releases
 - **GitHub Repository:** https://github.com/mcp-harness-labs/mcph

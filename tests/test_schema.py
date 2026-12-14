@@ -11,8 +11,10 @@ from jsonschema import ValidationError as JsonSchemaValidationError, validate
 from jsonschema.validators import validator_for
 
 from mcph.config import config_json_schema
+from mcph.eval.suite import suite_json_schema
 from mcph.extensions import pack_manifest_json_schema
 from mcph.schema import (
+    EVAL_SUITE_SCHEMA_URL,
     MCPH_PACK_SCHEMA_URL,
     MCPH_SCHEMA_URL,
     RUN_REPORT_SCHEMA_URL,
@@ -30,6 +32,7 @@ EXAMPLES_DIR = ROOT / "examples"
 def test_schema_urls_are_constructed_properly():
     assert MCPH_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json"
     assert MCPH_PACK_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph-pack.schema.json"
+    assert EVAL_SUITE_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json"
     assert TRACE_EVENT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/trace-event.schema.json"
     assert RUN_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/run-report.schema.json"
 
@@ -42,11 +45,16 @@ def test_pack_manifest_json_schema_matches_direct_call():
     assert pack_manifest_json_schema() == SCHEMAS["mcph-pack.schema.json"]()
 
 
-def test_generate_schemas_returns_all_four_schemas():
+def test_suite_json_schema_matches_direct_call():
+    assert suite_json_schema() == SCHEMAS["eval-suite.schema.json"]()
+
+
+def test_generate_schemas_returns_all_five_schemas():
     schemas = generate_schemas()
     assert set(schemas.keys()) == {
         "mcph.schema.json",
         "mcph-pack.schema.json",
+        "eval-suite.schema.json",
         "trace-event.schema.json",
         "run-report.schema.json",
     }
@@ -83,7 +91,7 @@ def test_main_updates_schemas(capsys, monkeypatch):
     monkeypatch.delitem(sys.modules, "mcph.schema", raising=False)
     runpy.run_module("mcph.schema", run_name="__main__")
     out = capsys.readouterr().out
-    assert "Updated 4 schema files in schemas/" in out
+    assert "Updated 5 schema files in schemas/" in out
 
 
 EXAMPLE_CONFIGS = sorted(EXAMPLES_DIR.rglob("mcph.yaml"))
@@ -106,6 +114,19 @@ EXAMPLE_PACKS = sorted(
 def test_mcph_pack_schema_validates_all_example_packs(pack_path: Path):
     schema = pack_manifest_json_schema()
     data = yaml.safe_load(pack_path.read_text(encoding="utf-8"))
+    validate(instance=data, schema=schema)
+
+
+EXAMPLE_SUITES = sorted(
+    p for p in EXAMPLES_DIR.glob("*/suites/*.yaml")
+    if p.is_file()
+)
+
+
+@pytest.mark.parametrize("suite_path", EXAMPLE_SUITES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_eval_suite_schema_validates_all_example_suites(suite_path: Path):
+    schema = suite_json_schema()
+    data = yaml.safe_load(suite_path.read_text(encoding="utf-8"))
     validate(instance=data, schema=schema)
 
 
@@ -140,6 +161,21 @@ def test_mcph_pack_schema_rejects_invalid_manifest(invalid_manifest: dict):
         validate(instance=invalid_manifest, schema=schema)
 
 
+@pytest.mark.parametrize(
+    "invalid_suite",
+    [
+        {"unknown_key": 123},  # unknown top-level key
+        {"tasks": [{"id": "bad-task", "unknown_field": 456}]},  # extra task field
+        {"tasks": "not-a-list"},  # invalid tasks type
+        {"checks": {"no_repeats": "not-an-int"}},  # invalid check type
+    ],
+)
+def test_eval_suite_schema_rejects_invalid_suite(invalid_suite: dict):
+    schema = suite_json_schema()
+    with pytest.raises(JsonSchemaValidationError):
+        validate(instance=invalid_suite, schema=schema)
+
+
 def test_docs_hook_includes_all_schemas():
     import importlib.util
     from mkdocs.structure.files import Files
@@ -161,6 +197,7 @@ def test_docs_hook_includes_all_schemas():
     assert dest_uris == {
         "schemas/mcph.schema.json",
         "schemas/mcph-pack.schema.json",
+        "schemas/eval-suite.schema.json",
         "schemas/trace-event.schema.json",
         "schemas/run-report.schema.json",
     }

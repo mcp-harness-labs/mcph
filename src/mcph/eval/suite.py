@@ -759,3 +759,9 @@ def _format_loc(loc: tuple[int | str, ...]) -> str:
         else:
             out += f".{part}" if out else str(part)
     return out
+
+
+def suite_json_schema() -> dict[str, Any]:
+    """The JSON Schema of an evaluation suite YAML file."""
+    return Suite.model_json_schema()
+
