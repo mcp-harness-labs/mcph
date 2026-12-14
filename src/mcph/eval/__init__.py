@@ -78,6 +78,7 @@ from mcph.eval.suite import (
     SuiteFile,
     Task,
     load_suite,
+    suite_json_schema,
 )
 
 __all__ = [
@@ -160,6 +161,7 @@ __all__ = [
     "outcomes",
     "run_checks",
     "score_rubric",
+    "suite_json_schema",
     "default_report_path",
     "write_file",
 ]

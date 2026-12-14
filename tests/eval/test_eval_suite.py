@@ -4,7 +4,7 @@ import textwrap
 
 import pytest
 
-from mcph.eval import DEFAULT_MAX_REPEATS, CheckSettings, EvalError, Suite, load_suite
+from mcph.eval import DEFAULT_MAX_REPEATS, CheckSettings, EvalError, Suite, load_suite, suite_json_schema
 
 
 def suite_file(tmp_path, text: str):
@@ -413,3 +413,13 @@ def test_both_keys_that_are_misplaced_in_the_suite_are_named(tmp_path):
 def test_the_agent_finishing_is_a_check_that_is_on_unless_it_is_switched_off(tmp_path):
     assert CheckSettings().agent_finished is True
     assert loaded(tmp_path, "checks: {agent_finished: false}\n").checks.agent_finished is False
+
+
+def test_suite_json_schema_matches_model():
+    schema = suite_json_schema()
+    assert schema == Suite.model_json_schema()
+    assert "$defs" in schema
+    assert "CheckSettings" in schema["$defs"]
+    assert "Task" in schema["$defs"]
+    assert "Rubric" in schema["$defs"]
+
