@@ -30,6 +30,12 @@ from mcph.doctor import (
     format_server_inspect_schema,
     run_doctor,
 )
+from mcph.inspect import (
+    InspectError,
+    diff_server_snapshots,
+    format_server_diff,
+    read_inspect_snapshot,
+)
 from mcph.eval import (
     EvalError,
     Runner,
@@ -557,7 +563,6 @@ def inspect(
                         input_schema=tool.input_schema,
                         output_schema=tool.output_schema,
                         annotations=tool.annotations,
-                        estimated_tokens=tool.estimated_tokens,
                     )
                 )
         elapsed = time.perf_counter() - started
@@ -588,6 +593,45 @@ def inspect(
         typer.echo(format_server_inspect_schema(snapshot))
     else:
         typer.echo(format_server_inspect(snapshot, server, profile=profile))
+
+
+@server_app.command("diff")
+def server_diff(
+    ctx: typer.Context,
+    base: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            help="Path to the base server inspect JSON snapshot.",
+            show_default=False,
+        ),
+    ],
+    head: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            help="Path to the head server inspect JSON snapshot.",
+            show_default=False,
+        ),
+    ],
+    config: ConfigOption = None,
+) -> None:
+    """Compare two server inspection JSON snapshots and show tool definition differences."""
+    try:
+        base_snapshot = read_inspect_snapshot(base)
+        head_snapshot = read_inspect_snapshot(head)
+        diff = diff_server_snapshots(
+            base_snapshot,
+            head_snapshot,
+            base_name=str(base),
+            head_name=str(head),
+        )
+        typer.echo(format_server_diff(diff))
+    except InspectError as exc:
+        typer.echo(f"Error: {exc.message}", err=True)
+        raise typer.Exit(2) from None
 
 
 def _load_config_or_exit(ctx: typer.Context) -> Config:

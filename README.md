@@ -115,6 +115,15 @@ Token Profile:
    └─ input_schema: 260 tokens
 ```
 
+Compare tool definition and token weight evolution across versions or branches:
+
+```bash
+mcph server inspect orders --json > base.json
+# ... modify tools or schemas ...
+mcph server inspect orders --json > head.json
+mcph server diff base.json head.json
+```
+
 *Docs:* [Inspector](https://mcp-harness-labs.github.io/mcph/latest/inspect/inspector/) · [Tool Token Profiler](https://mcp-harness-labs.github.io/mcph/latest/inspect/profiler/)
 
 ### 3. Diagnose with Doctor
