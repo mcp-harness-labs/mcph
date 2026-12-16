@@ -11,28 +11,7 @@ Overly verbose schemas or large multi-server setups can consume **5,000–25,000
 Pass `--profile` (or `-p`) to `mcph server inspect`:
 
 ```console
-$ mcph server inspect orders --profile
-Server:   orders (stdio)
-Startup:  85 ms
-Tools:    3 tools, 940 estimated tokens
-Stats:    3572 chars, 412 words, est: 893-1021 tokens
-
-Token Profile:
-
-1. cancel_order  — 410 tokens (43.6%) [█████]
-   ├─ stats:        1560 chars, 180 words, est: 390-446 tokens
-   ├─ description:  50 tokens
-   └─ input_schema: 360 tokens
-
-2. list_orders   — 310 tokens (33.0%) [████]
-   ├─ stats:        1180 chars, 140 words, est: 295-337 tokens
-   ├─ description:  50 tokens
-   └─ input_schema: 260 tokens
-
-3. get_order     — 220 tokens (23.4%) [███]
-   ├─ stats:        832 chars, 92 words, est: 208-238 tokens
-   ├─ description:  40 tokens
-   └─ input_schema: 180 tokens
+--8<-- "examples/inspector/outputs/2-inspect-profile.txt"
 ```
 
 ---

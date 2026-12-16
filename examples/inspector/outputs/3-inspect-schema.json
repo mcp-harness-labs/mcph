@@ -1,0 +1,46 @@
+{
+  "get_order": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "title": "Order Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id"
+    ],
+    "title": "get_orderArguments"
+  },
+  "list_orders": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "title": "Customer Id",
+        "type": "string"
+      },
+      "limit": {
+        "default": 20,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "customer_id"
+    ],
+    "title": "list_ordersArguments"
+  },
+  "cancel_order": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "title": "Order Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id"
+    ],
+    "title": "cancel_orderArguments"
+  }
+}

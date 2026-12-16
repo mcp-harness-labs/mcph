@@ -1,0 +1,21 @@
+$ mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json
+Base: outputs/4-inspect-snapshot-v1.json (orders, version 1.0.0, stdio, 3 tools, ~208 estimated tokens)
+Head: outputs/5-inspect-snapshot-v2.json (orders, version 1.1.0, stdio, 4 tools, ~292 estimated tokens)
+
+Summary: 1 added, 0 removed, 2 modified, 1 unchanged; estimated definition tokens: +84 (+40.4%)
+
+Added tools (1):
+  + export_orders (~62 tokens)
+      Export order history as CSV or JSON.
+
+Modified tools (2):
+  ~ get_order (~67 tokens, Δ +5)
+      Description changed:
+        - Fetch order details by order_id.
+        + Fetch order details and line items by order UUID.
+  ~ list_orders (~102 tokens, Δ +17)
+      Input schema:
+        + added parameter `status` (string, optional)
+
+Unchanged tools (1):
+  cancel_order

@@ -157,6 +157,7 @@ def test_there_are_examples():
         "eval",
         "eval-batch",
         "gateway",
+        "inspector",
         "oauth-server",
         "orders-server",
         "orders-with-key",
@@ -211,7 +212,7 @@ def json_blocks(page: Path) -> Iterator[str]:
     fence = r"^(?P<indent> *)```json(?P<title> title=\"[^\"]*\")?\n(?P<body>.*?)^(?P=indent)```"
     for match in re.finditer(fence, text, re.S | re.M):
         if "shortened" not in (match.group("title") or ""):
-            yield textwrap.dedent(match.group("body"))
+            yield expand_snippets(textwrap.dedent(match.group("body")))
 
 
 JSON_EXAMPLES = [
@@ -231,7 +232,7 @@ def test_there_are_json_examples_to_check():
 
 
 RECORDED = [
-    "acme-pack", "client", "client-test", "docs-server", "eval", "oauth-server", "orders-server", "orders-with-key",
+    "acme-pack", "client", "client-test", "docs-server", "eval", "inspector", "oauth-server", "orders-server", "orders-with-key",
 ]  # fmt: skip
 """The examples whose outputs are recorded in their ``outputs/`` by their ``record.sh``."""
 
