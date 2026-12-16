@@ -44,6 +44,7 @@ $ mcph --help
 | [`mcph proxy`](#mcph-proxy) | Records the traffic between a client and a server, or serves every server behind one endpoint. |
 | [`mcph trace print`](#mcph-trace-print) | Prints a recorded trace in plain words. |
 | [`mcph trace check`](#mcph-trace-check) | Validates recorded traces for schema, protocol, lifecycle, and integrity rules. |
+| [`mcph eval estimate`](#mcph-eval-estimate) | Inspects selected servers and shows the eval plan without running agents or judges. |
 | [`mcph eval run`](#mcph-eval-run) | Runs tasks with an agent and checks the sessions, or checks recorded traces. |
 | [`mcph agent test`](#mcph-agent-test) | Runs one prompt with an agent against a server. |
 | [`mcph report print`](#mcph-report-print) | Prints a run report. |
@@ -272,6 +273,26 @@ Runs one prompt with an agent against a server of `mcph.yaml`, or the gateway. I
 | `1` | A check failed. |
 | `2` | It could not run: no `--prompt`, a `mcph.yaml` that cannot be read, an unknown agent or target, an agent that is not installed or cannot be started, one that breaks the sandbox, or a limit that does not fit the agent. |
 
+### `mcph eval estimate`
+
+```
+mcph eval estimate [OPTIONS] [SUITE...]
+```
+
+Builds the same plan as `mcph eval run` and inspects each selected MCP server's current tool definitions. Reports planned runs and cells, upper-bound judge calls, and heuristic schema tokens; no USD forecast. Inspection contacts/starts the servers, but never runs agents or judges, submits batches, or writes traces or reports. A replay-only plan requires no live inspection. See [Inspecting the plan before running](../evals/running.md#inspecting-the-plan-before-running).
+
+| Option | What it does |
+|---|---|
+| `SUITE...` | Estimate these suites (default: all). |
+| `--task ID` | Only this task. |
+| `--agent NAMES`, `--model NAMES`, `--target NAMES` | Replace the corresponding matrix axes, as for `mcph eval run`. |
+| `--repeat N` | Override the task and suite repeat counts. |
+| `--judge NAME`, `--no-judge`, `--no-cache` | Choose/disable a judge or ignore its cache when running; the estimate remains an upper bound. |
+| `--batch`, `--batch-submit` | Plan batch judging/submission without submitting anything. |
+| `--timeout SECONDS` | Wait at most this long for each server inspection (default: `30`). |
+
+Exit code `0` means the plan and inspections completed; `2` means a configuration, plan or server inspection failed.
+
 ### `mcph eval run`
 
 ```
@@ -295,6 +316,8 @@ Runs the tasks of the suites that `eval.suites` of `mcph.yaml` names (all of the
 | `--require-scores` | Fails a rubric that was skipped (the judge failed, or nothing could be scored) instead of leaving it out. |
 | `--batch` | Use provider Batch APIs for rubric judging (50% token discount). |
 | `--batch-submit` | Submits uncached rubric judgments to provider Batch APIs, writes a partial report, and exits without waiting. |
+| `--dry-run` | Inspect current tools and show the plan without running agents or judges, writing reports or traces, or submitting batches. Cannot be combined with `--trace`, `--report` or `--junit`. |
+| `--timeout SECONDS` | Wait at most this long for each server inspection with `--dry-run` (default: `30`). |
 | `--report FILE` | Writes the results as a JSON report to this file, instead of to `.mcph/evals/<run>-<suites>.json`, where a run of the tasks writes it by default. With `--trace` nothing is written unless this is given. |
 | `--junit FILE` | Also writes the results as JUnit XML, for the test reports of CI. |
 
