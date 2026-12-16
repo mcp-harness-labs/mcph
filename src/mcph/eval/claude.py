@@ -141,6 +141,8 @@ class ClaudeOutput:
             turns=result.get("num_turns"),
             cost_usd=result.get("total_cost_usd"),
         )
+        if isinstance(result.get("usage"), dict):
+            details["usage"] = result["usage"]
         if result.get("subtype") == "success" and not result.get("is_error"):
             answer = result.get("result")
             return (answer if isinstance(answer, str) else ""), None, details

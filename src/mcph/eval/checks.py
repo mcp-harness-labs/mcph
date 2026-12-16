@@ -137,10 +137,16 @@ class JudgeRecord:
     tokens_out: int | None
     """What the judge reported to have written, over its answers that were asked now; ``None``: not reported."""
     cost_usd: float | None
-    """What the judge reported to have cost, over its answers that were asked now; ``None``: not reported (``codex`` and a
-    command do not say)."""
+    """CLI-reported charge or local API estimate for asks now; ``None``: unknown. See ``cost_source``."""
     cached: bool
     """No judgment was asked for this: the answer was known from the cache, or from an identical request of this run."""
+    tokens_in: int | None = None
+    cached_input_tokens: int | None = None
+    cost_source: str | None = None
+    pending: bool | None = None
+    """The judgment is still pending in a provider batch (not a failed attempt)."""
+    budget_cap_usd: float | None = None
+    """The configured cap per CLI judge process, not actual spend."""
 
 
 @dataclass(frozen=True, init=False)

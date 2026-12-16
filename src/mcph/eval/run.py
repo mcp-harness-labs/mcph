@@ -11,6 +11,7 @@ from pathlib import Path
 from mcph.eval.cell import Cell
 from mcph.eval.checks import CheckResult, EvalCheck, Subject, Verdict, require_judge, run_checks
 from mcph.eval.judge_cache import CACHE_DIR
+from mcph.eval.measure import MCPFootprint, ModelUsage, agent_usage, measure_mcp
 from mcph.eval.judging import Chosen, ToJudge, judge_runs
 from mcph.eval.outcome import Repetition
 from mcph.eval.record import RunRecord
@@ -44,6 +45,8 @@ class TraceResult:
     """The runner, model and target of the run, when mcph ran the agent."""
     repetition: Repetition | None = None
     """Which of the runs of its task in its cell this is, when mcph ran the agent."""
+    mcp_footprint: MCPFootprint | None = None
+    agent_usage: ModelUsage | None = None
 
     def count(self, verdict: Verdict) -> int:
         return sum(1 for check in self.checks if check.verdict is verdict)
@@ -226,5 +229,7 @@ def check_subject(
         suite=suite,
         cell=cell,
         repetition=repetition,
+        mcp_footprint=measure_mcp(analysis),
+        agent_usage=agent_usage(subject.run.agent) if subject.run is not None else None,
     )
 

@@ -122,9 +122,28 @@ async def test_openai_direct_ask_success():
     assert reply.key == "k1"
     assert reply.text == answer_json
     assert reply.model == "gpt-4o-mini"
-    assert reply.tokens_out == 50
-    assert reply.cost_usd is not None
+    assert reply.tokens_out == 50 and reply.tokens_in == 100
+    assert reply.cost_usd is not None and reply.cost_source == "local_estimate"
     assert reply.problem is None
+
+
+@pytest.mark.anyio
+async def test_openai_compatible_local_endpoint_does_not_invent_usage_or_public_api_price():
+    def handle(request):
+        return httpx2.Response(200, json={"choices": [{"message": {"content": "{}"}}], "model": "gpt-4o"}, request=request)
+    reply = await openai_direct_ask(
+        Ask("k", "prompt"), model="gpt-4o", url="http://localhost:1234/v1", api_key="", timeout=1.0,
+        transport=MockTransport(handle),
+    )
+    assert reply.tokens_in is None and reply.tokens_out is None and reply.cost_usd is None
+    def with_usage(request):
+        return httpx2.Response(200, json={"choices": [{"message": {"content": "{}"}}], "model": "gpt-4o",
+                                          "usage": {"prompt_tokens": 4, "completion_tokens": 2}}, request=request)
+    measured = await openai_direct_ask(
+        Ask("k", "prompt"), model="gpt-4o", url="http://localhost:1234/v1", api_key="", timeout=1.0,
+        transport=MockTransport(with_usage),
+    )
+    assert measured.tokens_in == 4 and measured.tokens_out == 2 and measured.cost_usd is None
 
 
 @pytest.mark.anyio

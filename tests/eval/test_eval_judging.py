@@ -22,7 +22,6 @@ from mcph.eval.judge_request import MAX_MATERIAL_CHARS, PROMPT_VERSION
 from mcph.eval.judging import (
     Chosen,
     ToJudge,
-    _parse_criteria_json,
     choose_judge,
     collect_batch_report,
     judge_runs,
@@ -559,24 +558,7 @@ def test_a_judge_that_fails_is_not_asked_again_it_has_no_answer_to_mend(tmp_path
     check = only_check([item(tmp_path)], tmp_path, backend)
 
 
-# --- parse criteria JSON and Batch API testing -------------------------------------------------------------
-
-
-def test_parse_criteria_json():
-    from mcph.eval.score import Judgment
-    # Valid
-    text = json.dumps({"criteria": [{"id": "c1", "verdict": "met", "evidence": "good"}]})
-    assert _parse_criteria_json(text) == {"c1": Judgment(CriterionVerdict.MET, "good")}
-
-    # Non-list criteria
-    assert _parse_criteria_json(json.dumps({"criteria": "not-a-list"})) is None
-
-    # Invalid verdict skipped
-    text_invalid_verdict = json.dumps({"criteria": [{"id": "c1", "verdict": "unknown_verdict"}, {"id": "c2", "verdict": "not_met"}]})
-    assert _parse_criteria_json(text_invalid_verdict) == {"c2": Judgment(CriterionVerdict.NOT_MET, "")}
-
-    # Invalid json / exception
-    assert _parse_criteria_json("not json") is None
+# --- Batch API testing -------------------------------------------------------------
 
 
 @pytest.mark.anyio
@@ -691,38 +673,37 @@ async def test_submit_batch_runs_and_collect_batch_report(tmp_path, monkeypatch)
     with pytest.raises(EvalError, match="no output_file_id was returned"):
         await collect_batch_report(report_with_batch, cache_dir)
 
-    # 8. collect_batch_report rescoring results
-    from mcph.eval.checks import CheckResult, CriterionResult, JudgeRecord
+    # 8. Old pending reports are readable but cannot safely match a result without saved ask keys.
+    from mcph.eval.checks import CheckResult, JudgeRecord
     from mcph.eval.rubric import RubricOrigin
     from result_builders import result as make_result
-    trace_file = tmp_path / "test.trace.jsonl"
-    trace_file.write_text('{"event": "session_start"}\n{"event": "session_end"}\n')
     check_item = CheckResult(
-        id="rubric.order-handling",
-        verdict=Verdict.SKIPPED,
-        threshold=0.7,
-        criteria=(CriterionResult(id="grounded", weight=1, verdict=CriterionVerdict.SKIPPED),),
-        rubric=RubricOrigin(hash="h"*64),
-        judge=JudgeRecord("batch_judge", "openai", "gpt-4o", 1, 1, None, None, cached=False),
+        id="rubric.order-handling", verdict=Verdict.SKIPPED,
+        rubric=RubricOrigin(hash="h" * 64),
+        judge=JudgeRecord("batch_judge", "openai", "gpt-4o", 1, 0, None, None, cached=False),
     )
-    report_with_trace = build_run_report(
-        [make_result(check_item, path=str(trace_file), suite="s", task="t1")],
-        batches=[
-            BatchEntry(
-                id="batch_rescore",
-                provider="openai",
-                judge="batch_judge",
-                model="gpt-4o",
-                url="https://api.openai.com/v1",
-                status="submitted",
-                submitted_at=datetime.now(UTC),
-                asks_count=1,
-            )
-        ],
+    old_report = build_run_report(
+        [make_result(check_item, suite="s", task="t1")],
+        batches=[BatchEntry(id="batch_rescore", provider="openai", judge="batch_judge", status="submitted", asks_count=1)],
     )
+    with pytest.raises(EvalError, match="predates saved ask keys"):
+        await collect_batch_report(old_report, cache_dir)
+
+    # New reports preserve the exact key and rubric, with no dependency on the original trace file.
+    fresh_results, fresh_batches = await submit_batch_runs([item(tmp_path, chosen=batch_chosen)], tmp_path / "fresh-cache", use_cache=False)
+    fresh = build_run_report([make_result(fresh_results[0]["order-handling"], suite="s", task="t1")], batches=fresh_batches)
+    answer_json = json.dumps({"criteria": [{"id": c, "verdict": "met", "evidence": "ok"} for c in fresh_batches[0].works[0].asked]})
+    async def keyed_results(output_file_id, model, url, api_key, timeout, transport=None):
+        key = fresh_batches[0].works[0].submitted_keys[0]
+        return {key: Reply(key, text=answer_json, model=model, tokens_in=70, tokens_out=25, cost_usd=0.0005, cost_source="local_estimate")}
     monkeypatch.setattr("mcph.eval.http_judge.openai_batch_poll", mock_poll)
-    rescored = await collect_batch_report(report_with_trace, cache_dir)
-    assert len(rescored.results) == 1
+    monkeypatch.setattr("mcph.eval.http_judge.openai_batch_results", keyed_results)
+    rescored = await collect_batch_report(fresh, tmp_path / "fresh-cache")
+    assert rescored.results[0].checks[0].verdict is Verdict.PASS
+    assert rescored.results[0].checks[0].judge.tokens_in == 70
+    assert rescored.results[0].checks[0].judge.cost_source == "local_estimate"
+    assert rescored.batches[0].status == "completed"
+    assert (await collect_batch_report(rescored, tmp_path / "fresh-cache")).results[0].checks[0].judge.cost_usd == 0.0005
 
     # 9. collect_batch_report timeout
     async def mock_poll_timeout(batch_id, url, api_key, timeout, transport=None):
@@ -909,7 +890,8 @@ def test_collect_batch_report_polls_and_rescores(tmp_path, monkeypatch):
     async def mock_results(batch_id, model, url, api_key, timeout, transport=None):
         answer = answer_text(["states_outcome", "grounded", "reads_before_writes"])
         return {
-            list(asks_submitted.keys())[0]: Reply(list(asks_submitted.keys())[0], text=answer, model=model, tokens_out=50, cost_usd=0.001)
+            list(asks_submitted.keys())[0]: Reply(list(asks_submitted.keys())[0], text=answer, model=model,
+                                                  tokens_in=120, tokens_out=50, cost_usd=0.001, cost_source="local_estimate")
         }
 
     asks_submitted = {}
@@ -942,6 +924,9 @@ def test_collect_batch_report_polls_and_rescores(tmp_path, monkeypatch):
     )
     report = build_run_report([trace_res], batches=batches)
     assert report.batches is not None and report.batches[0].status == "submitted"
+    assert report.batches[0].works[0].submitted_keys[0] in asks_submitted
+    assert report.results[0].checks[-1].judge.pending is True
+    assert report.summary.judges[0].pending == 1 and report.summary.judges[0].failed == 0
 
     # 2. Collect batch
     updated_report = asyncio.run(collect_batch_report(report, cache_dir, timeout=10.0))
@@ -949,4 +934,77 @@ def test_collect_batch_report_polls_and_rescores(tmp_path, monkeypatch):
     check = updated_report.results[0].checks[-1]
     assert check.id == "rubric.order-handling"
     assert check.verdict is Verdict.PASS
+    assert check.judge.tokens_in == 120 and check.judge.tokens_out == 50
+    assert check.judge.cost_source == "local_estimate" and check.judge.pending is None
+    assert updated_report.summary.judges[0].cost_coverage == "1/1"
+    collected_again = asyncio.run(collect_batch_report(updated_report, cache_dir))
+    assert collected_again.summary.judges[0].cost_usd == updated_report.summary.judges[0].cost_usd
+
+
+@pytest.mark.anyio
+async def test_collected_batch_attributes_a_shared_request_once_even_if_judgment_fails(tmp_path, monkeypatch):
+    from mcph.eval.http_judge import BatchStatus
+    from mcph.eval.json_report import build_run_report, format_run_report, RunReport
+    from result_builders import result as make_result
+
+    monkeypatch.setenv("OPENAI_API_KEY", "secret")
+    chosen = Chosen("batch", Judge(preset="openai", model="gpt-4o", api_key="${OPENAI_API_KEY}"))
+    async def submit(asks, model, url, api_key, timeout):
+        assert len(asks) == 1  # same request in two runs is sent once
+        return "batch_1"
+    async def poll(batch_id, url, api_key, timeout):
+        return BatchStatus(id=batch_id, status="completed", total=1, completed=1, output_file_id="file_1")
+    async def results(output_file_id, model, url, api_key, timeout):
+        key = submitted.batches[0].works[0].submitted_keys[0]
+        return {key: Reply(key, problem="provider refused answer", tokens_in=23, tokens_out=4,
+                           cost_usd=0.0005, cost_source="local_estimate")}
+    monkeypatch.setattr("mcph.eval.judging.openai_batch_submit", submit)
+    monkeypatch.setattr("mcph.eval.http_judge.openai_batch_poll", poll)
+    monkeypatch.setattr("mcph.eval.http_judge.openai_batch_results", results)
+    same = item(tmp_path, chosen=chosen)
+    partial, batches = await submit_batch_runs([same, same], tmp_path / "cache")
+    submitted = RunReport.model_validate_json(format_run_report(build_run_report([
+        make_result(partial[i]["order-handling"], suite="s", task="cancel", path=f"missing-{i}.jsonl") for i in range(2)
+    ], batches=batches)))
+    assert len(submitted.batches[0].works[0].targets) == 2
+    completed = await collect_batch_report(submitted, tmp_path / "cache")
+    judges = [entry.checks[0].judge for entry in completed.results]
+    assert all(entry.checks[0].verdict is Verdict.SKIPPED for entry in completed.results)
+    assert judges[0].tokens_in == 23 and judges[0].cost_usd == 0.0005
+    assert judges[1].cached and judges[1].tokens_in is None and judges[1].cost_usd is None
+    assert completed.summary.judges[0].cost_usd == 0.0005
+    assert completed.summary.judges[0].cost_coverage == "1/1"
+    from mcph.eval import format_results, report_results
+    printed = format_results(report_results(RunReport.model_validate_json(format_run_report(completed))))
+    assert "$0.0005 locally estimated" in printed and "23 tokens in" in printed
+
+
+@pytest.mark.anyio
+async def test_shared_batch_request_keeps_each_targets_own_scoring_threshold(tmp_path, monkeypatch):
+    from mcph.eval.http_judge import BatchStatus
+    from mcph.eval.json_report import build_run_report
+    from result_builders import result as make_result
+
+    monkeypatch.setenv("OPENAI_API_KEY", "secret")
+    chosen = Chosen("batch", Judge(preset="openai", model="gpt-4o", api_key="${OPENAI_API_KEY}"))
+    first = item(tmp_path, chosen=chosen)
+    second = ToJudge(first.subject, TASK, {"order-handling": ResolvedRubric.of(ORDER_HANDLING.model_copy(update={"threshold": 0.8}))}, chosen)
+    async def submit(asks, model, url, api_key, timeout):
+        assert len(asks) == 1
+        return "batch_1"
+    async def poll(batch_id, url, api_key, timeout):
+        return BatchStatus(id=batch_id, status="completed", output_file_id="file_1")
+    async def results(output_file_id, model, url, api_key, timeout):
+        key = batches[0].works[0].submitted_keys[0]
+        verdicts = {"reads_before_writes": "not_met"}
+        return {key: Reply(key, text=answer_text(batches[0].works[0].asked, **verdicts))}
+    monkeypatch.setattr("mcph.eval.judging.openai_batch_submit", submit)
+    monkeypatch.setattr("mcph.eval.http_judge.openai_batch_poll", poll)
+    monkeypatch.setattr("mcph.eval.http_judge.openai_batch_results", results)
+    partial, batches = await submit_batch_runs([first, second], tmp_path / "cache")
+    assert len(batches[0].works) == 1 and len(batches[0].works[0].targets) == 2
+    report = build_run_report([make_result(partial[i]["order-handling"], path=f"missing-{i}.jsonl") for i in range(2)], batches=batches)
+    collected = await collect_batch_report(report, tmp_path / "cache")
+    assert [entry.checks[0].verdict for entry in collected.results] == [Verdict.PASS, Verdict.FAIL]
+    assert [entry.checks[0].score for entry in collected.results] == [0.75, 0.75]
 

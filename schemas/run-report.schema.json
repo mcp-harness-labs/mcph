@@ -73,6 +73,21 @@
           ],
           "default": null,
           "title": "Output File Id"
+        },
+        "works": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/BatchWork"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Works"
         }
       },
       "required": [
@@ -81,6 +96,80 @@
         "judge"
       ],
       "title": "BatchEntry",
+      "type": "object"
+    },
+    "BatchTarget": {
+      "description": "A run and rubric that shares a submitted request; only the first owns its new usage.",
+      "properties": {
+        "result_index": {
+          "title": "Result Index",
+          "type": "integer"
+        },
+        "check": {
+          "title": "Check",
+          "type": "string"
+        },
+        "rubric": {
+          "additionalProperties": true,
+          "title": "Rubric",
+          "type": "object"
+        },
+        "missing": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "object"
+        }
+      },
+      "required": [
+        "result_index",
+        "check",
+        "rubric",
+        "missing"
+      ],
+      "title": "BatchTarget",
+      "type": "object"
+    },
+    "BatchWork": {
+      "description": "The original request identity and scoring rubric, saved before submitting a provider batch.",
+      "properties": {
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/BatchTarget"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "sample_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sample Keys",
+          "type": "array"
+        },
+        "submitted_keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Submitted Keys",
+          "type": "array"
+        },
+        "asked": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Asked",
+          "type": "array"
+        }
+      },
+      "required": [
+        "targets",
+        "sample_keys",
+        "submitted_keys",
+        "asked"
+      ],
+      "title": "BatchWork",
       "type": "object"
     },
     "CellEntry": {
@@ -333,6 +422,43 @@
       "title": "CriterionVerdict",
       "type": "string"
     },
+    "DefinitionSize": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "serialized_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serialized Bytes"
+        },
+        "estimated_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Tokens"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "DefinitionSize",
+      "type": "object"
+    },
     "JudgeEntry": {
       "description": "Who judged a rubric, and what it took.",
       "properties": {
@@ -391,6 +517,70 @@
         "cached": {
           "title": "Cached",
           "type": "boolean"
+        },
+        "tokens_in": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens In"
+        },
+        "cached_input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached Input Tokens"
+        },
+        "cost_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "cli_reported",
+                "local_estimate"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Source"
+        },
+        "pending": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pending"
+        },
+        "budget_cap_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Cap Usd"
         }
       },
       "required": [
@@ -445,6 +635,90 @@
           ],
           "default": null,
           "title": "Cost Usd"
+        },
+        "tokens_in": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens In"
+        },
+        "cached_input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached Input Tokens"
+        },
+        "cost_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Source"
+        },
+        "pending": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pending"
+        },
+        "cost_coverage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Coverage"
+        },
+        "input_coverage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Coverage"
+        },
+        "output_coverage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Coverage"
         }
       },
       "required": [
@@ -454,6 +728,156 @@
         "failed"
       ],
       "title": "JudgeSummaryEntry",
+      "type": "object"
+    },
+    "MCPFootprint": {
+      "description": "Per-observation sizes and every client tool reply; peak indexes a complete, unredacted observation.",
+      "properties": {
+        "lists": {
+          "items": {
+            "$ref": "#/$defs/ToolListSize"
+          },
+          "title": "Lists",
+          "type": "array"
+        },
+        "peak": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peak"
+        },
+        "replies": {
+          "items": {
+            "$ref": "#/$defs/ToolReplySize"
+          },
+          "title": "Replies",
+          "type": "array"
+        },
+        "list_requests": {
+          "title": "List Requests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lists",
+        "replies",
+        "list_requests"
+      ],
+      "title": "MCPFootprint",
+      "type": "object"
+    },
+    "ModelUsage": {
+      "description": "Reported model counters, independent of the MCP footprint or configured budget cap.",
+      "properties": {
+        "source": {
+          "enum": [
+            "cli",
+            "api",
+            "replay",
+            "unknown"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "cached_input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "cost_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "cli_reported",
+                "local_estimate"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Source"
+        },
+        "budget_cap_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Cap Usd"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "ModelUsage",
       "type": "object"
     },
     "OutcomeEntry": {
@@ -658,6 +1082,17 @@
           ],
           "default": null,
           "title": "Agent"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelUsage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -734,6 +1169,118 @@
         "checks"
       ],
       "title": "Summary",
+      "type": "object"
+    },
+    "ToolListSize": {
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "redacted": {
+          "default": false,
+          "title": "Redacted",
+          "type": "boolean"
+        },
+        "definitions": {
+          "items": {
+            "$ref": "#/$defs/DefinitionSize"
+          },
+          "title": "Definitions",
+          "type": "array"
+        },
+        "serialized_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serialized Bytes"
+        },
+        "estimated_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Tokens"
+        }
+      },
+      "required": [
+        "seq",
+        "complete",
+        "definitions"
+      ],
+      "title": "ToolListSize",
+      "type": "object"
+    },
+    "ToolReplySize": {
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "frame_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Bytes"
+        },
+        "text_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Tokens"
+        },
+        "redacted": {
+          "default": false,
+          "title": "Redacted",
+          "type": "boolean"
+        },
+        "non_text": {
+          "default": false,
+          "title": "Non Text",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seq",
+        "name",
+        "outcome"
+      ],
+      "title": "ToolReplySize",
       "type": "object"
     },
     "TraceEntry": {
@@ -820,6 +1367,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/RunEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mcp_footprint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MCPFootprint"
             },
             {
               "type": "null"

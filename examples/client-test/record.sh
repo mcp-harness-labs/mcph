@@ -22,6 +22,12 @@ record() {
     { echo "\$$shown"; "$@" 2>&1; } | sed "s|$(cd ../.. && pwd)|/path/to|g" | tee "outputs/$file"
 }
 
+# Re-record the offline eval of the checked-in trace without paying for new agent runs.
+if [[ "${1:-}" == "--trace-only" ]]; then
+    record 6-eval-the-trace.txt mcph eval run suites/cancel.yaml --task cancel-order --trace traces/cancel-order.jsonl
+    exit
+fi
+
 record 1-cancel-order.txt mcph agent test --model haiku --prompt "Cancel order 1043 and tell me what happened."
 # the trace of that run is kept, so that step 6 can be repeated without a client
 trace=$(sed -n 's/^Trace [^(]*(\(.*\))$/\1/p' outputs/1-cancel-order.txt | head -1)

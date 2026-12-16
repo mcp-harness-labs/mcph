@@ -44,6 +44,9 @@ class Reply:
     """The model, when the judge said which it was."""
     tokens_out: int | None = None
     cost_usd: float | None = None
+    tokens_in: int | None = None
+    cached_input_tokens: int | None = None
+    cost_source: str | None = None
 
 
 import mcph.eval.http_judge as http_judge
@@ -140,11 +143,20 @@ class CliBackend:
         tokens_out = details.get("tokens_out")
         if tokens_out is None and isinstance(tokens, dict):  # codex: what it used, in a summary of the turn
             tokens_out = tokens.get("output_tokens")
+        usage = details.get("usage") if judge.preset == "claude" else tokens
+        usage = usage if isinstance(usage, dict) else {}
+        cost = details.get("cost_usd")
+        def count(value: object) -> int | None:
+            return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
         reply = Reply(
             ask.key,
             model=details.get("model") if isinstance(details.get("model"), str) else None,
-            tokens_out=tokens_out if isinstance(tokens_out, int) else None,
-            cost_usd=details.get("cost_usd") if isinstance(details.get("cost_usd"), int | float) else None,
+            tokens_out=count(tokens_out),
+            cost_usd=cost if isinstance(cost, int | float) and not isinstance(cost, bool) else None,
+            tokens_in=count(usage.get("input_tokens")),
+            cached_input_tokens=count(usage.get("cache_read_input_tokens" if judge.preset == "claude" else "cached_input_tokens")),
+            cost_source="cli_reported" if isinstance(cost, int | float) and not isinstance(cost, bool) else None,
         )
         if finished.problem is not None:
             stderr = f" (the end of its standard error: {_end_of(finished.stderr_tail, STDERR_SHOWN)})" if finished.stderr_tail else ""

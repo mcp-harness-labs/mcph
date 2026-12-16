@@ -136,7 +136,7 @@ The weights, the `required` marks and the threshold are not part of what the jud
 
 ## What it costs
 
-The plan line before the first run says how many judgments there are at most and, for `claude`, the most they can cost (`max_budget_usd` of each): `then up to 4 judgments by haiku (at most $2.00)`. It is at most because a judgment from the cache, or one that two runs share, is asked once or not at all. After the results a line for each judge says how many rubrics it judged, how many it was not asked for, how many it failed, and what it reported to have cost and written: `claude` says both, `codex` says its tokens, a command says neither.
+The plan line before the first run says how many judgments there are at most and, for `claude`, the most they can cost (`max_budget_usd` of each): `then up to 4 judgments by haiku (at most $2.00)`. It is at most because a judgment from the cache, or one that two runs share, is asked once or not at all. After the results a line for each judge says how many rubrics it judged, how many it was not asked for, how many failed or are pending, and the **known** token counts and cost: `claude` reports a charge and token counters, `codex` reports token counters, provider APIs report usage for which mcph can calculate an explicitly *local* USD estimate on known models at official endpoints, and a command says neither. The printed cost has its source and coverage when known; an unknown value is not zero.
 
 ```text
 Judge haiku: 4 rubrics judged (2 from the cache), $0.0356, 4,097 tokens out.

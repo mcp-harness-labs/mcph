@@ -20,6 +20,7 @@ from mcph import __version__
 from mcph.eval.cell import Cell
 from mcph.eval.checks import CheckResult, CriterionResult, CriterionVerdict, JudgeRecord, Verdict
 from mcph.eval.judge_totals import JudgeTotal, judge_totals
+from mcph.eval.measure import MCPFootprint, ModelUsage
 from mcph.eval.outcome import Outcome, Repetition, RubricScore, outcomes, run_failed
 from mcph.eval.record import RunRecord
 from mcph.eval.rubric import RubricOrigin
@@ -104,10 +105,16 @@ class JudgeEntry(_Model):
     """What the judge reported to have written over the answers that were asked for this result. Missing when it reported none,
     and for a result that was not asked (``cached``)."""
     cost_usd: float | None = None
-    """What the judge reported to have cost over the answers that were asked for this result (``claude`` says; ``codex`` and
-    a command do not). Missing as ``tokens_out`` is."""
+    """New spend as a CLI-reported charge or a locally estimated API cost (see ``cost_source``); missing is unknown."""
     cached: bool
     """No judgment was asked for this result: the answer was kept from before, or an identical request of the same run had it."""
+    tokens_in: int | None = None
+    cached_input_tokens: int | None = None
+    cost_source: Literal["cli_reported", "local_estimate"] | None = None
+    pending: bool | None = None
+    """True when submitted to a provider batch but not yet collected. Pending is not a failed judgment."""
+    budget_cap_usd: float | None = None
+    """Configured per-process CLI judge cap, not measured spend."""
 
 
 class CheckEntry(_Model):
@@ -150,6 +157,8 @@ class RunEntry(_Model):
     """What the agent reported about itself. For ``claude``: ``version``, ``model``, ``turns``,
     ``cost_usd``, and ``mcp_servers`` and ``tools``, which are what the sandbox left it. For ``codex``:
     ``tokens`` (it does not say which servers and tools it had)."""
+    usage: ModelUsage | None = None
+    """Reported counters and charge provenance; a budget cap is never reported spend."""
 
 
 class CellEntry(_Model):
@@ -231,6 +240,8 @@ class TraceEntry(_Model):
     """What the session checks ran with (the settings of the suite, and what the task put on top)."""
     run: RunEntry | None = None
     """How the agent was run, when mcph ran it for this trace."""
+    mcp_footprint: MCPFootprint | None = None
+    """Observed client-side lists and tool reply frame sizes; absent in older reports."""
     checks: list[CheckEntry]
 
 
@@ -247,7 +258,33 @@ class JudgeSummaryEntry(_Model):
     tokens_out: int | None = None
     """What it reported to have written, over what was asked now. Missing when it reported none."""
     cost_usd: float | None = None
-    """What it reported to have cost, over what was asked now. Missing when it reported none."""
+    """Known new spend, possibly partial when some replies had no cost."""
+    tokens_in: int | None = None
+    cached_input_tokens: int | None = None
+    cost_source: str | None = None
+    pending: int | None = None
+    cost_coverage: str | None = None
+    input_coverage: str | None = None
+    output_coverage: str | None = None
+
+
+class BatchTarget(_Model):
+    """A run and rubric that shares a submitted request; only the first owns its new usage."""
+
+    result_index: int
+    check: str
+    rubric: dict[str, Any]
+    """The rubric's scoring definition can differ across targets sharing an identical judge prompt."""
+    missing: dict[str, str]
+
+
+class BatchWork(_Model):
+    """The original request identity and scoring rubric, saved before submitting a provider batch."""
+
+    targets: list[BatchTarget]
+    sample_keys: list[str]
+    submitted_keys: list[str]
+    asked: list[str]
 
 
 class BatchEntry(_Model):
@@ -264,6 +301,8 @@ class BatchEntry(_Model):
     submitted_at: Timestamp | None = None
     asks_count: int = 0
     output_file_id: str | None = None
+    works: list[BatchWork] | None = None
+    """Saved ask keys and original rubric snapshots for reliable collection; absent in historical reports."""
 
 
 class Summary(_Model):
@@ -348,7 +387,8 @@ def _entry(result: TraceResult) -> TraceEntry:
         passed=not result.failed,
         counts=_counts(result),
         settings=result.settings.model_dump(mode="json"),
-        run=_run(result.run),
+        run=_run(result.run, result.agent_usage),
+        mcp_footprint=result.mcp_footprint,
         checks=[_check(check) for check in result.checks],
     )
 
@@ -376,7 +416,7 @@ def _cell(cell: Cell) -> CellEntry:
     return CellEntry(suite=cell.suite, id=cell.id, runner=cell.runner, target=cell.target, model=cell.model)
 
 
-def _run(run: RunRecord | None) -> RunEntry | None:
+def _run(run: RunRecord | None, usage: ModelUsage | None) -> RunEntry | None:
     if run is None:
         return None
     return RunEntry(
@@ -389,6 +429,7 @@ def _run(run: RunRecord | None) -> RunEntry | None:
         problem=run.problem,
         stderr_tail=run.stderr_tail or None,
         agent=run.agent or None,
+        usage=usage,
     )
 
 
@@ -504,6 +545,8 @@ def _result(
         suite=entry.suite,
         cell=cell,
         repetition=repetition,
+        mcp_footprint=entry.mcp_footprint,
+        agent_usage=entry.run.usage if entry.run is not None else None,
     )
 
 

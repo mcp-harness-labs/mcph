@@ -69,7 +69,8 @@ def test_the_rubrics_of_a_run_are_judged_by_claude_in_the_sandbox_and_the_result
     assert "mcph eval: judging with sonnet: 1 judgment to ask" in result.output
     assert "mcph eval: [1/1] sonnet: agent/orders order-tracking lookup: answered" in result.output
     assert "  OK     rubric.order-handling: 1.00" in result.output
-    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123, 40 tokens out."
+    assert "$0.50 configured cap per CLI judgment (not spend)" in result.stdout
+    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123 (CLI-reported, 1/1 chargeable rubrics), 40 tokens out."
     (check,) = [c for c in report["results"][0]["checks"] if c["id"] == "rubric.order-handling"]
     assert check["judge"] == {
         "name": "sonnet",
@@ -80,8 +81,11 @@ def test_the_rubrics_of_a_run_are_judged_by_claude_in_the_sandbox_and_the_result
         "tokens_out": 40,
         "cost_usd": 0.0123,
         "cached": False,
+        "cost_source": "cli_reported",
+        "budget_cap_usd": 0.5,
     }
-    assert report["summary"]["judges"] == [{"name": "sonnet", "rubrics": 1, "cached": 0, "failed": 0, "tokens_out": 40, "cost_usd": 0.0123}]
+    assert report["summary"]["judges"] == [{"name": "sonnet", "rubrics": 1, "cached": 0, "failed": 0, "tokens_out": 40,
+                                            "cost_usd": 0.0123, "cost_source": "cli_reported", "cost_coverage": "1/1", "output_coverage": "1/1"}]
 
 
 def test_claude_as_a_judge_is_given_the_sandbox_the_model_and_no_server_and_the_material_of_the_run_on_its_input(project, fake_claude, judge_log):
@@ -118,7 +122,7 @@ def test_the_same_run_is_not_judged_again_and_no_cache_asks_the_judge_once_more(
     forced = project.mcph("eval", "run", suite, "--no-cache")
 
     assert len(lines_of(judge_log)) == 2
-    assert forced.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123, 40 tokens out."
+    assert forced.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123 (CLI-reported, 1/1 chargeable rubrics), 40 tokens out."
 
 
 def test_a_run_that_differs_is_judged_again(project, fake_claude, judge_log):
@@ -139,7 +143,7 @@ def test_runs_that_are_the_same_are_asked_once_and_the_others_are_said_to_come_f
     assert len(lines_of(judge_log)) == 1
     assert "then up to 3 judgments by sonnet (at most $1.50)" in result.output  # at most; the same run is asked once
     assert "mcph eval: judging with sonnet: 1 judgment to ask" in result.output
-    assert "\nJudge sonnet: 3 rubrics judged (2 from the cache), $0.0123, 40 tokens out.\n\nAll 3 traces passed." in result.output
+    assert "\nJudge sonnet: 3 rubrics judged (2 from the cache), $0.0123 (CLI-reported, 1/1 chargeable rubrics), 40 tokens out.\n\nAll 3 traces passed." in result.output
 
 
 def test_a_trace_that_was_recorded_is_judged_with_the_prompt_of_its_task_and_without_the_criteria_that_need_its_answer(project, fake_claude, judge_log):
@@ -184,7 +188,7 @@ def test_an_answer_that_is_not_valid_is_asked_for_again_once_with_what_was_wrong
     assert "Your previous answer was not valid: the answer is not what was asked: the criteria grounded, states_outcome are not answered." in second["prompt"]
     assert "mcph eval: judging with sonnet: asking again for 1 answer that was not valid" in result.output
     assert "  OK     rubric.order-handling: 1.00" in result.output
-    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0246, 80 tokens out."  # both asks
+    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0246 (CLI-reported, 1/1 chargeable rubrics), 80 tokens out."  # both asks
 
 
 def test_a_judge_that_never_gives_a_valid_answer_leaves_the_rubric_skipped_and_the_run_is_not_failed(project, fake_claude, judge_log, monkeypatch):
@@ -199,7 +203,7 @@ def test_a_judge_that_never_gives_a_valid_answer_leaves_the_rubric_skipped_and_t
         "  SKIP   rubric.order-handling: the judge failed: the answer is not what was asked: "
         "the criteria grounded, states_outcome are not answered (asked twice)"
     ) in result.output
-    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged (1 failed), $0.0246, 80 tokens out."
+    assert result.stdout.splitlines()[-1] == "Judge sonnet: 1 rubric judged (1 failed), $0.0246 (CLI-reported, 1/1 chargeable rubrics), 80 tokens out."
     assert report["passed"] is True and report["summary"]["judges"][0]["failed"] == 1
     assert not list((project.root / ".mcph" / "judge").rglob("*.json"))  # a failure is not kept
 
@@ -258,7 +262,7 @@ def test_the_judge_of_the_command_line_replaces_the_default(project, fake_claude
     result = project.mcph("eval", "run", suite, "--judge", "gpt")
 
     assert result.exit_code == 0, result.output
-    assert "judging with gpt:" in result.output and result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged, 60 tokens out."
+    assert "judging with gpt:" in result.output and result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged, 1,500 tokens in, 60 tokens out."
     assert "--output-schema" in lines_of(judge_log)[0]["argv"]
 
 
@@ -308,7 +312,7 @@ def test_a_report_that_is_printed_again_has_the_lines_of_the_judges(project, fak
     printed = project.mcph("eval", "report", "print", str(project.root / "report.json"))
 
     assert printed.exit_code == 0, printed.output
-    assert printed.stdout.rstrip().splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123, 40 tokens out."
+    assert printed.stdout.rstrip().splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123 (CLI-reported, 1/1 chargeable rubrics), 40 tokens out."
 
 
 # --- the mean scores of rubrics: the grid, the report, and two reports compared ------------------------------------------------
@@ -470,14 +474,15 @@ def test_the_rubrics_of_a_run_are_judged_by_codex_with_the_schema_in_a_file_and_
 
     assert result.exit_code == 0, result.output
     assert "then up to 1 judgment by gpt" in result.output and "(at most" not in result.output  # codex says no cost
-    assert result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged, 60 tokens out."
+    assert result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged, 1,500 tokens in, 60 tokens out."
     (log,) = lines_of(judge_log)
     argv = log["argv"]
     assert argv[argv.index("--model") + 1] == "gpt-x" and argv[argv.index("--sandbox") + 1] == "read-only"
     assert not any(word.startswith("mcp_servers.") for word in argv)
     assert log["schema"] == ANSWER_SCHEMA and "- id: grounded" in log["prompt"]
     (check,) = [c for c in report["results"][0]["checks"] if c["id"] == "rubric.order-handling"]
-    assert check["judge"] == {"name": "gpt", "kind": "codex", "model": "gpt-x", "prompt_version": 1, "samples": 1, "tokens_out": 60, "cached": False}
+    assert check["judge"] == {"name": "gpt", "kind": "codex", "model": "gpt-x", "prompt_version": 1, "samples": 1,
+                              "tokens_out": 60, "tokens_in": 1500, "cached_input_tokens": 0, "cached": False}
 
 
 def test_a_codex_judge_that_runs_a_shell_command_stops_the_whole_eval_before_it_acts(project, fake_codex, judge_log, monkeypatch, tmp_path):
@@ -515,7 +520,7 @@ def test_a_codex_answer_that_is_not_valid_twice_is_a_judge_that_failed(project, 
     result = project.mcph("eval", "run", suite)
 
     assert result.exit_code == 0 and len(lines_of(judge_log)) == 2
-    assert result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged (1 failed), 120 tokens out."
+    assert result.stdout.splitlines()[-1] == "Judge gpt: 1 rubric judged (1 failed), 3,000 tokens in, 120 tokens out."
 
 
 # --- a command as the judge ---------------------------------------------------------------------------------------------------

@@ -220,7 +220,7 @@ Judge haiku: 4 rubrics judged, $0.0356, 4,097 tokens out.
 
 Before running a matrix, use `mcph eval estimate [SUITE...]` for a simple overview of planned runs, upper-bound judge calls, and the selected servers' current tool-schema footprint; use `mcph eval run --dry-run` to tune it with run options **without running agents or judges**. Inspection does contact/start MCP servers; schema tokens are heuristic, not billed usage or a USD forecast. [Details](https://mcp-harness-labs.github.io/mcph/latest/evals/running/#inspecting-the-plan-before-running).
 
-Evaluate historical traces offline with `mcph eval run --trace .mcph/traces/` or configure golden regression suites with `preset: replay`.
+Evaluate historical traces offline with `mcph eval run --trace .mcph/traces/` or configure golden regression suites with `preset: replay`. Each saved run report also records observed client-visible tool definitions, original tool-reply frame sizes, and available agent/judge token counts and spend with provenance. `mcph eval report print FILE` reproduces the measurements without the traces; heuristic tool tokens are **not** billed model tokens, and budget caps are **not** spend. [Recorded offline example](https://mcp-harness-labs.github.io/mcph/latest/evals/report-print/#observed-runtime-footprint).
 
 Gate CI on regressions by comparing run reports:
 
