@@ -98,6 +98,6 @@ Run with `--strict` in CI pipelines to turn warnings into build failures (exit c
 
 ## Next
 
-- [Running Doctor](doctor.md): Core pre-flight checks, timeouts, and stderr diagnostics.
+- [Diagnostic Checks](checks.md): Core pre-flight checks, timeouts, and stderr diagnostics.
 - [Tool Token Profiler](../inspect/profiler.md): Deep-dive token profiling and parameter tree optimization.
 - [Rules](rules.md): Configuring rule severities and pack rules.

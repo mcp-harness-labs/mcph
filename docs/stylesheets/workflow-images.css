@@ -1,0 +1,4 @@
+[data-md-color-scheme="default"] a[href$="#only-dark"],
+[data-md-color-scheme="slate"] a[href$="#only-light"] {
+  display: none;
+}
