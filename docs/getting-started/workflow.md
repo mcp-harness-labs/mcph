@@ -2,6 +2,11 @@
 
 `mcph` helps you move from a server that starts to one that clients can use reliably. You can use each stage on its own; a small change may need only an inspection and a doctor run, while a change to tool behavior may call for a real client session and a repeatable eval. The commands below assume your server is named `orders` in [`mcph.yaml`](configuration.md).
 
+[![Five stages of the developer workflow: explore, verify, observe, evaluate, and gate changes in CI.](../images/dev-workflow-light.jpeg)](../images/dev-workflow-light.jpeg#only-light)
+[![Five stages of the developer workflow: explore, verify, observe, evaluate, and gate changes in CI.](../images/dev-workflow-dark.jpeg)](../images/dev-workflow-dark.jpeg#only-dark)
+
+Select the diagram to view it at full size. `mcph eval estimate` reports planned runs and budget caps, not actual token costs.
+
 ## 1. Explore what the server offers
 
 ```bash
