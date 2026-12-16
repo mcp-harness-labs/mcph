@@ -33,6 +33,7 @@ $ mcph --help
 |---|---|
 | [`mcph init`](#mcph-init) | Writes a starter `mcph.yaml`. |
 | [`mcph doctor run`](#mcph-doctor-run) | Checks the servers of `mcph.yaml` against the rules. |
+| [`mcph doctor diff`](#mcph-doctor-diff) | Compares two saved Doctor JSON reports offline. |
 | [`mcph doctor rules`](#mcph-doctor-rules) | Lists the rules and their severity. |
 | [`mcph pack list`](#mcph-pack-list) | Lists the packs and what they define. |
 | [`mcph pack verify`](#mcph-pack-verify) | Checks a pack directory. |
@@ -106,7 +107,8 @@ Starts each `stdio` server and connects to each `http` server (which must alread
 |---|---|
 | `--timeout SECONDS` | How long each server may take to start and answer, at least `0.1` (default: `30`). |
 | `--strict` | Also fails on warnings (exit `1`), for CI. |
-| `-p`, `--profile` | Shows estimated token budget breakdown for tools on each server. |
+| `-p`, `--profile` | Shows estimated token budget breakdown for tools on each server in text output. |
+| `--json` | Emits a versioned Doctor report on stdout, even if diagnostics fail. Redirect stdout to save it. |
 
 Each rule is listed under its server: `OK` ran and found nothing, `WARN` or `ERROR` found a problem, `OFF` is switched off in `mcph.yaml`, `SKIP` could not run or was not needed (skipped rules with the same reason share a line).
 
@@ -115,6 +117,14 @@ Each rule is listed under its server: `OK` ran and found nothing, `WARN` or `ERR
 | `0` | Every server is OK (warnings allowed). |
 | `1` | A server failed, or, with `--strict`, there are warnings. |
 | `2` | `mcph.yaml` is invalid or missing. |
+
+### `mcph doctor diff`
+
+```
+mcph doctor diff BASE HEAD
+```
+
+Compares two JSON reports saved with `mcph doctor run --json`. Shows server connection and rule outcome changes, warning/error counts, and changes to the effective rule inventory. It reads no config and contacts no servers. Exits with `0` on a successful comparison (even when there are changes) and `2` for invalid or unreadable reports. See [Exporting and Comparing Diagnostics](../doctor/export.md).
 
 ### `mcph doctor rules`
 

@@ -140,7 +140,7 @@ orders
 All servers OK, 1 warning.
 ```
 
-Pass `--profile` to include tool token footprints in doctor runs: `mcph doctor run --profile`.
+Pass `--profile` to include tool token footprints in the text output. To compare diagnostics across changes, save each run with `mcph doctor run --json > base.json` (and then `> head.json`), and run `mcph doctor diff base.json head.json` offline. See [Exporting and Comparing Diagnostics](https://mcp-harness-labs.github.io/mcph/latest/doctor/export/).
 
 *Docs:* [Diagnostic Checks](https://mcp-harness-labs.github.io/mcph/latest/doctor/checks/) · [Configuring Rules](https://mcp-harness-labs.github.io/mcph/latest/doctor/rules/) · [OAuth & Auth Checks](https://mcp-harness-labs.github.io/mcph/latest/doctor/auth/) · *Examples:* [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), [`examples/oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server)
 

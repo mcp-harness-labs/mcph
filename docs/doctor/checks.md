@@ -9,6 +9,8 @@
 | `mcph doctor run` | Checks connectivity, the handshake and pack diagnostic rules. |
 | `mcph doctor run --profile` | Also displays tool token footprint breakdowns (see [Profile](profile.md)). |
 | `mcph doctor run --strict` | Treats warnings as failures (exit code `1`) for CI. |
+| `mcph doctor run --json` | [Exports a versioned diagnostics report](export.md#save-a-json-report) on stdout. |
+| `mcph doctor diff BASE HEAD` | [Compares two saved diagnostics reports](export.md#compare-two-reports) offline. |
 | `mcph doctor rules` | Lists loaded rules and their active severities without starting a server (see [Rules](rules.md)). |
 
 ## How it works
