@@ -7,7 +7,7 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      555 |        7 |     99% |436, 538-539, 792-793, 1694, 1708 |
+| src/mcph/cli.py                              |      583 |        7 |     99% |438, 540-541, 794-795, 1743, 1757 |
 | src/mcph/config.py                           |      549 |       17 |     97% |330, 404, 406, 410, 437, 439-440, 445, 447, 459, 461-462, 464, 468, 472-473, 475 |
 | src/mcph/doctor.py                           |      263 |        9 |     97% |369-371, 427, 494, 496, 498, 510, 515 |
 | src/mcph/environment.py                      |       58 |        0 |    100% |           |
@@ -21,6 +21,7 @@
 | src/mcph/eval/config.py                      |      185 |        6 |     97% |81, 111-112, 114-115, 160 |
 | src/mcph/eval/diff.py                        |      267 |        0 |    100% |           |
 | src/mcph/eval/diff\_text.py                  |      184 |        0 |    100% |           |
+| src/mcph/eval/estimate.py                    |       45 |        0 |    100% |           |
 | src/mcph/eval/http\_judge.py                 |      246 |        0 |    100% |           |
 | src/mcph/eval/json\_report.py                |      306 |        0 |    100% |           |
 | src/mcph/eval/judge.py                       |       83 |        0 |    100% |           |
@@ -93,7 +94,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **10677** |  **169** | **98%** |           |
+| **TOTAL**                                    | **10750** |  **169** | **98%** |           |
 
 
 ## Setup coverage badge
