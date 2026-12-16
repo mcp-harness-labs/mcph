@@ -132,18 +132,32 @@ def test_gateway_schema_uses_client_visible_names_and_inspects_upstreams_once(tm
     assert f"gateway: 2 tools, ~{gateway} schema tokens" in result.output
 
 
-def test_failed_inspection_is_an_error_and_never_prints_an_incomplete_estimate(tmp_path, monkeypatch):
+@pytest.mark.parametrize("stderr_tail", ["", "startup failed on the server"])
+def test_failed_inspection_is_an_error_and_never_prints_an_incomplete_estimate(tmp_path, monkeypatch, stderr_tail):
     config = project(tmp_path)
 
     async def broken(*args, **kwargs):
-        raise ServerError("server did not answer")
+        raise ServerError("server did not answer", stderr_tail)
 
     monkeypatch.setattr(estimate, "snapshot_server", broken)
     result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate"])
 
     assert result.exit_code == 2
     assert "could not inspect eval targets: orders: server did not answer" in result.output
+    if stderr_tail:
+        assert stderr_tail in result.output
     assert "Planned cells" not in result.output
+
+
+def test_unknown_suite_is_an_error_before_server_inspection(tmp_path, monkeypatch):
+    config = project(tmp_path)
+    seen = snapshots(monkeypatch)
+
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "unknown"])
+
+    assert result.exit_code == 2
+    assert "no suite named 'unknown'" in result.output
+    assert seen == []
 
 
 @pytest.mark.parametrize("flag", [["--trace", "suite.yaml"], ["--report", "out.json"], ["--junit", "out.xml"]])
