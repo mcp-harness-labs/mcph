@@ -71,7 +71,7 @@ def test_server_without_a_command_shows_its_commands():
     text = ANSI.sub("", result.output)
     assert result.exit_code == 2
     assert "Work with the servers of mcph.yaml" in text
-    assert all(command in text for command in ("login", "status", "logout", "inspect"))
+    assert all(command in text for command in ("login", "status", "logout", "inspect", "diff"))
 
 
 def test_auth_subgroup_is_removed():

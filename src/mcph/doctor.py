@@ -11,6 +11,7 @@ from typing import Any
 from mcph.auth_probe import AuthInfo
 from mcph.config import Config
 from mcph.extensions import ADD_A_PACK, LoadedPack
+from mcph.inspect import SCHEMA_VERSION
 from mcph.mcp_client import (
     DEFAULT_TIMEOUT_SECONDS,
     ServerError,
@@ -437,6 +438,7 @@ def format_server_inspect_json(snapshot: ServerSnapshot, server_name: str) -> st
     )
     total_stats = compute_text_stats(total_serialized)
     data = {
+        "schema_version": SCHEMA_VERSION,
         "server": server_name,
         "transport": snapshot.transport,
         "server_name": snapshot.server_name,

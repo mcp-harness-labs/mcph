@@ -72,6 +72,7 @@ nav:
   - Inspector:
       - Inspector: inspect/inspector.md
       - Profiler: inspect/profiler.md
+      - Schema Export & Snapshots: inspect/export.md
   - Doctor:
       - Running Doctor: checks/doctor.md
       - Checks: checks/checks.md

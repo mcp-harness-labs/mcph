@@ -9,6 +9,7 @@ from mcph.config import config_json_schema
 from mcph.eval.json_report import report_json_schema
 from mcph.eval.suite import suite_json_schema
 from mcph.extensions.pack import pack_manifest_json_schema
+from mcph.inspect import inspect_snapshot_json_schema
 from mcph.trace.schema import event_json_schema
 
 SCHEMA_BASE_URL = f"{DOCS_URL}/schemas"
@@ -17,6 +18,7 @@ MCPH_PACK_SCHEMA_URL = f"{SCHEMA_BASE_URL}/mcph-pack.schema.json"
 EVAL_SUITE_SCHEMA_URL = f"{SCHEMA_BASE_URL}/eval-suite.schema.json"
 TRACE_EVENT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/trace-event.schema.json"
 RUN_REPORT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/run-report.schema.json"
+INSPECT_SNAPSHOT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/inspect-snapshot.schema.json"
 
 SCHEMAS: dict[str, Callable[[], dict[str, Any]]] = {
     "mcph.schema.json": config_json_schema,
@@ -24,6 +26,7 @@ SCHEMAS: dict[str, Callable[[], dict[str, Any]]] = {
     "eval-suite.schema.json": suite_json_schema,
     "trace-event.schema.json": event_json_schema,
     "run-report.schema.json": report_json_schema,
+    "inspect-snapshot.schema.json": inspect_snapshot_json_schema,
 }
 
 

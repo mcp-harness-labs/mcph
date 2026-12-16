@@ -40,6 +40,7 @@ $ mcph --help
 | [`mcph server status`](#mcph-server-status) | Shows who is signed in. |
 | [`mcph server logout`](#mcph-server-logout) | Deletes the stored token of a server. |
 | [`mcph server inspect`](#mcph-server-inspect) | Inspects a server, its tools, parameter schemas, and estimated token footprint. |
+| [`mcph server diff`](#mcph-server-diff) | Compares two server inspection JSON snapshots and shows tool definition differences. |
 | [`mcph proxy`](#mcph-proxy) | Records the traffic between a client and a server, or serves every server behind one endpoint. |
 | [`mcph trace print`](#mcph-trace-print) | Prints a recorded trace in plain words. |
 | [`mcph trace check`](#mcph-trace-check) | Validates recorded traces for schema, protocol, lifecycle, and integrity rules. |
@@ -175,6 +176,21 @@ Inspects an MCP server (or `gateway` for all servers), connecting to it, listing
 | `--timeout SECONDS` | Seconds to wait for the server to start and answer, at least `0.1` (default: `30`). |
 
 Exits with `0` on success, `1` if the server fails to start or respond, and `2` if `mcph.yaml` is invalid or `SERVER` is unknown.
+
+### `mcph server diff`
+
+```
+mcph server diff [OPTIONS] BASE HEAD
+```
+
+Compares two server inspection JSON snapshots (saved via `mcph server inspect SERVER --json > snapshot.json`) and shows tool definition differences: added/removed tools, changed descriptions, parameter schemas, output schemas, annotations, and estimated definition-token deltas.
+
+| Argument or option | What it does |
+|---|---|
+| `BASE` | Path to the base server inspect JSON snapshot. Required. |
+| `HEAD` | Path to the head server inspect JSON snapshot. Required. |
+
+Exits with `0` when the snapshots could be compared (whether changes were found or not), and with `2` if a file is missing, unreadable, not JSON, or of an unsupported schema version.
 
 ### `mcph pack list`
 

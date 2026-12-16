@@ -112,5 +112,6 @@ orders
 ## Next
 
 - [Inspector](inspector.md): Interactive schema inspection and tool parameter details.
+- [Schema Export & Snapshots](export.md): Export raw parameter schemas, full inspection JSON artifacts, and compare snapshots with `mcph server diff`.
 - [Running Doctor](../checks/doctor.md): Pre-flight verification and CI gates.
 - [Pack Rules](../extending/rules.md): Writing custom Python and declarative YAML rules.
