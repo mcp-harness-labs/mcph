@@ -1059,42 +1059,21 @@ def _show_estimate(config_obj: Config, plan: EvalPlan, *, timeout: float) -> Non
 def eval_estimate(
     ctx: typer.Context,
     suites: Annotated[list[str] | None, typer.Argument(help="The suites to estimate (all when omitted).", show_default=False)] = None,
-    task: Annotated[str | None, typer.Option("--task", help="Estimate only this task.")] = None,
-    agent: Annotated[list[str] | None, typer.Option("--agent", help="Replace the agents of each suite matrix.")] = None,
-    model: Annotated[list[str] | None, typer.Option("--model", help="Replace the models of each suite matrix.")] = None,
-    target: Annotated[list[str] | None, typer.Option("--target", help="Replace the targets of each suite matrix.")] = None,
-    repeat: Annotated[int | None, typer.Option("--repeat", min=1, help="Override the task and suite repeat counts.")] = None,
-    judge: Annotated[str | None, typer.Option("--judge", help="Override the judge of every selected suite.")] = None,
-    no_judge: Annotated[bool, typer.Option("--no-judge", help="Do not count rubric judgments.")] = False,
-    no_cache: Annotated[bool, typer.Option("--no-cache", help="Ignore cached judge answers when running (the estimate remains an upper bound).")] = False,
-    batch: Annotated[bool, typer.Option("--batch", help="Plan batch judging; no batch is submitted.")] = False,
-    batch_submit: Annotated[bool, typer.Option("--batch-submit", help="Plan batch submission; no batch is submitted.")] = False,
-    timeout: Annotated[float, typer.Option("--timeout", min=0.1, help="Seconds to wait for each server inspection.")] = DEFAULT_TIMEOUT_SECONDS,
     config: ConfigOption = None,
 ) -> None:
-    """Show the run plan and current tool-schema footprint without running agents or judges.
+    """Show the configured run plan and current tool-schema footprint without running agents or judges.
 
     Inspection connects to (or starts) the selected MCP servers and lists their tools.
-    It does not forecast USD cost, write a report or produce traces.
+    To tune the plan, use `mcph eval run --dry-run` with the run options.
     """
-    if judge is not None and no_judge:
-        typer.echo("Error: --judge and --no-judge cannot be used together", err=True)
-        raise typer.Exit(2)
-    if batch_submit and no_judge:
-        typer.echo("Error: --batch-submit and --no-judge cannot be used together", err=True)
-        raise typer.Exit(2)
     try:
         config_obj = _load_config_or_exit(ctx)
-        plan = plan_run(
-            config_obj, chosen_suites(config_obj, list(suites or [])),
-            runners=_names(agent), models=_names(model), targets=_names(target), repeat=repeat,
-            task_id=task, judge=judge, no_judge=no_judge, use_cache=not no_cache,
-            batch=batch, batch_submit=batch_submit,
-        )
+        plan = plan_run(config_obj, chosen_suites(config_obj, list(suites or [])))
     except EvalError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
-    _show_estimate(config_obj, plan, timeout=timeout)
+    _show_estimate(config_obj, plan, timeout=DEFAULT_TIMEOUT_SECONDS)
+    typer.echo("To tune this plan, use `mcph eval run --dry-run` with the run options.")
 
 
 @eval_app.command("run")

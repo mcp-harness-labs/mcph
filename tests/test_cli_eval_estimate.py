@@ -1,5 +1,6 @@
 """A pre-flight estimate inspects tools, but never executes an eval."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -58,7 +59,7 @@ def test_estimate_inspects_current_tools_and_counts_task_repeats_and_judge_sampl
     config = project(tmp_path)
     seen = snapshots(monkeypatch)
 
-    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "shopping", "--timeout", "3"])
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "shopping"])
 
     assert result.exit_code == 0, result.output
     assert "5 runs" in result.output  # 3 repeats for a, 2 for b
@@ -67,21 +68,32 @@ def test_estimate_inspects_current_tools_and_counts_task_repeats_and_judge_sampl
     assert "orders: 1 tool, ~" in result.output
     assert "not billed tokens" in result.output
     assert "no USD forecast" in result.output
-    assert seen == [("orders", tmp_path, 3.0)]
+    assert result.output.rstrip().endswith("To tune this plan, use `mcph eval run --dry-run` with the run options.")
+    assert seen == [("orders", tmp_path, DEFAULT_TIMEOUT_SECONDS)]
     assert not (tmp_path / ".mcph").exists()
+
+
+def test_estimate_has_no_tuning_options(tmp_path):
+    config = project(tmp_path)
+
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "--repeat", "4"])
+
+    assert result.exit_code == 2
+    assert "No such option: --repeat" in re.sub(r"\x1b\[[0-9;]*m", "", result.output)
 
 
 def test_dry_run_uses_same_plan_and_does_not_write_a_report(tmp_path, monkeypatch):
     config = project(tmp_path)
     seen = snapshots(monkeypatch)
 
-    result = runner.invoke(cli.app, ["-c", str(config), "eval", "run", "shopping", "--dry-run", "--task", "b", "--repeat", "4", "--no-judge"])
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "run", "shopping", "--dry-run", "--task", "b", "--repeat", "4", "--no-judge", "--timeout", "3"])
 
     assert result.exit_code == 0, result.output
     assert "4 runs" in result.output
     assert "4 runs, 1 task" in result.output
     assert "judgment by" not in result.output
-    assert seen == [("orders", tmp_path, DEFAULT_TIMEOUT_SECONDS)]
+    assert seen == [("orders", tmp_path, 3.0)]
+    assert "To tune this plan" not in result.output
     assert not (tmp_path / ".mcph").exists()
 
 
@@ -93,7 +105,7 @@ def test_agent_override_expands_cells_without_reinspecting_the_same_target(tmp_p
     ))
     seen = snapshots(monkeypatch)
 
-    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "--agent", "local,other"])
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "run", "--dry-run", "--agent", "local,other"])
 
     assert result.exit_code == 0, result.output
     assert "10 runs" in result.output
@@ -105,9 +117,10 @@ def test_agent_override_expands_cells_without_reinspecting_the_same_target(tmp_p
 
 def test_gateway_schema_uses_client_visible_names_and_inspects_upstreams_once(tmp_path, monkeypatch):
     config = project(tmp_path, gateway=True)
+    config.write_text(config.read_text().replace("      target: gateway", "      matrix:\n        target: [orders, gateway]"))
     seen = snapshots(monkeypatch)
 
-    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate", "--target", "orders,gateway"])
+    result = runner.invoke(cli.app, ["-c", str(config), "eval", "estimate"])
 
     assert result.exit_code == 0, result.output
     assert [entry[0] for entry in seen] == ["orders", "billing"]

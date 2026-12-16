@@ -279,17 +279,11 @@ Runs one prompt with an agent against a server of `mcph.yaml`, or the gateway. I
 mcph eval estimate [OPTIONS] [SUITE...]
 ```
 
-Builds the same plan as `mcph eval run` and inspects each selected MCP server's current tool definitions. Reports planned runs and cells, upper-bound judge calls, and heuristic schema tokens; no USD forecast. Inspection contacts/starts the servers, but never runs agents or judges, submits batches, or writes traces or reports. A replay-only plan requires no live inspection. See [Inspecting the plan before running](../evals/running.md#inspecting-the-plan-before-running).
+Builds the configured plan and inspects each selected MCP server's current tool definitions. Reports planned runs and cells, upper-bound judge calls, and heuristic schema tokens; no USD forecast. Inspection contacts/starts the servers, but never runs agents or judges, submits batches, or writes traces or reports. A replay-only plan requires no live inspection. To tune the plan with run options such as `--agent`, `--target`, or `--repeat`, use `mcph eval run --dry-run`. See [Inspecting the plan before running](../evals/running.md#inspecting-the-plan-before-running).
 
-| Option | What it does |
+| Argument | What it does |
 |---|---|
 | `SUITE...` | Estimate these suites (default: all). |
-| `--task ID` | Only this task. |
-| `--agent NAMES`, `--model NAMES`, `--target NAMES` | Replace the corresponding matrix axes, as for `mcph eval run`. |
-| `--repeat N` | Override the task and suite repeat counts. |
-| `--judge NAME`, `--no-judge`, `--no-cache` | Choose/disable a judge or ignore its cache when running; the estimate remains an upper bound. |
-| `--batch`, `--batch-submit` | Plan batch judging/submission without submitting anything. |
-| `--timeout SECONDS` | Wait at most this long for each server inspection (default: `30`). |
 
 Exit code `0` means the plan and inspections completed; `2` means a configuration, plan or server inspection failed.
 
