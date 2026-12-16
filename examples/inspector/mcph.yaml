@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json
+extends:
+  - builtin:core
+
+servers:
+  - name: orders
+    transport: stdio
+    command: python
+    args: ["server.py"]

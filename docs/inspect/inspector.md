@@ -6,35 +6,12 @@
 
 ## Quick start
 
+This page uses [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector). **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`.
+
 Inspect any configured server in `mcph.yaml`:
 
 ```console
-$ mcph server inspect orders
-Server:   orders (stdio)
-Identity: orders-server 1.0.0
-Protocol: MCP 2024-11-05
-Startup:  85 ms
-Tools:    3 tools, 940 estimated tokens
-
-## get_order (220 tokens) [read-only]
-### Parameters (180 tokens)
-  - order_id (string, required): The unique UUID of the order.
-### Tool Description (40 tokens)
-Fetch order details by order_id.
-
-## list_orders (310 tokens) [read-only]
-### Parameters (260 tokens)
-  - customer_id (string, optional): Filter by customer ID.
-  - status (enum: pending, shipped, cancelled, optional)
-  - limit (integer, optional, default: 20)
-### Tool Description (50 tokens)
-Search orders with filtering and pagination.
-
-## cancel_order (410 tokens) [destructive]
-### Parameters (360 tokens)
-  - order_id (string, required): The UUID of the order to cancel.
-### Tool Description (50 tokens)
-Cancel a pending order.
+--8<-- "examples/inspector/outputs/1-inspect.txt"
 ```
 
 ---

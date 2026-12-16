@@ -79,6 +79,21 @@ def test_cli_server_diff_success(tmp_path: Path):
     assert "Modified tools (1):" in result.output
     assert "~ get_order" in result.output
 
+    # Test --json flag
+    json_result = runner.invoke(app, ["server", "diff", str(base_file), str(head_file), "--json"])
+    assert json_result.exit_code == 0
+    diff_data = json.loads(json_result.output)
+    assert diff_data["schema_version"] == 1
+    assert diff_data["base"]["server"] == "orders"
+    assert diff_data["head"]["server_version"] == "1.1.0"
+    assert diff_data["summary"]["added_count"] == 1
+    assert diff_data["summary"]["modified_count"] == 1
+    assert len(diff_data["added_tools"]) == 1
+    assert diff_data["added_tools"][0]["name"] == "create_order"
+    assert len(diff_data["modified_tools"]) == 1
+    assert diff_data["modified_tools"][0]["name"] == "get_order"
+    assert diff_data["modified_tools"][0]["token_delta"] == 10
+
 
 def test_cli_server_diff_nonexistent_file(tmp_path: Path):
     valid_file = tmp_path / "valid.json"

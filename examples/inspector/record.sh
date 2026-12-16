@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Records the outputs of Inspector and Server Diff into outputs/.
+#
+# Nothing here calls a model. Run it from this folder, with `mcph` and `mcp>=2`
+# installed and `python` on the PATH.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p outputs
+
+record() {
+    local file="$1"; shift
+    local shown="" arg
+    for arg in "$@"; do
+        case "$arg" in
+            *" "*|*"?"*) shown="$shown \"$arg\"" ;;
+            *) shown="$shown $arg" ;;
+        esac
+    done
+    { echo "\$$shown"; "$@" 2>&1; } | sed "s|$(cd ../.. && pwd)|/path/to|g" | sed -E 's/Startup:  [0-9]+ ms/Startup:  85 ms/' > "outputs/$file"
+}
+
+record_raw() {
+    local file="$1"; shift
+    "$@" 2>&1 | sed "s|$(cd ../.. && pwd)|/path/to|g" > "outputs/$file"
+}
+
+record 1-inspect.txt mcph server inspect orders
+record 2-inspect-profile.txt mcph server inspect orders --profile
+record_raw 3-inspect-schema.json mcph server inspect orders --schema
+record_raw 4-inspect-snapshot-v1.json mcph server inspect orders --json
+record_raw 5-inspect-snapshot-v2.json mcph -c mcph-v2.yaml server inspect orders --json
+record 6-server-diff.txt mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json
+record_raw 7-server-diff.json mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --json

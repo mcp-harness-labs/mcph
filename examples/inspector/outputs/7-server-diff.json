@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "base_file": "outputs/4-inspect-snapshot-v1.json",
+  "head_file": "outputs/5-inspect-snapshot-v2.json",
+  "base": {
+    "server": "orders",
+    "transport": "stdio",
+    "server_name": "orders-server",
+    "server_version": "1.0.0",
+    "protocol_version": "2026-07-28",
+    "tools_count": 3,
+    "tools_tokens": 208
+  },
+  "head": {
+    "server": "orders",
+    "transport": "stdio",
+    "server_name": "orders-server",
+    "server_version": "1.1.0",
+    "protocol_version": "2026-07-28",
+    "tools_count": 4,
+    "tools_tokens": 292
+  },
+  "summary": {
+    "added_count": 1,
+    "removed_count": 0,
+    "modified_count": 2,
+    "unchanged_count": 1,
+    "base_tokens": 208,
+    "head_tokens": 292,
+    "tokens_delta": 84,
+    "tokens_delta_percent": 40.38,
+    "server_name_differs": false,
+    "has_changes": true
+  },
+  "added_tools": [
+    {
+      "name": "export_orders",
+      "description": "Export order history as CSV or JSON.",
+      "estimated_tokens": 62,
+      "stats": {
+        "chars": 217,
+        "words": 7,
+        "tokens": 62,
+        "tokens_min": 54,
+        "tokens_max": 62
+      },
+      "annotations": {},
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "default": "json",
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "title": "export_ordersArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "export_ordersOutput",
+        "type": "object"
+      }
+    }
+  ],
+  "removed_tools": [],
+  "modified_tools": [
+    {
+      "name": "get_order",
+      "base_tokens": 62,
+      "head_tokens": 67,
+      "token_delta": 5,
+      "description": {
+        "base": "Fetch order details by order_id.",
+        "head": "Fetch order details and line items by order UUID."
+      }
+    },
+    {
+      "name": "list_orders",
+      "base_tokens": 85,
+      "head_tokens": 102,
+      "token_delta": 17,
+      "input_schema": {
+        "param_diffs": [
+          {
+            "name": "status",
+            "kind": "added",
+            "details": [
+              "string, optional"
+            ]
+          }
+        ],
+        "schema_notes": []
+      }
+    }
+  ],
+  "unchanged_tools": [
+    "cancel_order"
+  ]
+}

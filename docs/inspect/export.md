@@ -2,6 +2,8 @@
 
 `mcph server inspect` can export raw tool parameter JSON Schemas, machine-readable snapshot artifacts, and compare snapshots offline with `mcph server diff`.
 
+This page uses [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector). **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`.
+
 ---
 
 ## Exporting tool input schemas (`--schema`)
@@ -13,20 +15,7 @@ mcph server inspect orders --schema | jq .
 ```
 
 ```json
-{
-  "get_order": {
-    "type": "object",
-    "properties": {
-      "order_id": {
-        "type": "string",
-        "description": "The unique UUID of the order."
-      }
-    },
-    "required": [
-      "order_id"
-    ]
-  }
-}
+--8<-- "examples/inspector/outputs/3-inspect-schema.json"
 ```
 
 ---
@@ -40,53 +29,7 @@ mcph server inspect orders --json
 ```
 
 ```json
-{
-  "schema_version": 1,
-  "server": "orders",
-  "transport": "stdio",
-  "server_name": "orders-server",
-  "server_version": "1.0.0",
-  "protocol_version": "2024-11-05",
-  "startup_seconds": 0.085,
-  "tools_count": 3,
-  "tools_tokens": 940,
-  "stats": {
-    "chars": 3572,
-    "words": 412,
-    "tokens": 940,
-    "tokens_min": 893,
-    "tokens_max": 1021
-  },
-  "tools": [
-    {
-      "name": "get_order",
-      "description": "Fetch order details by order_id.",
-      "title": null,
-      "estimated_tokens": 220,
-      "stats": {
-        "chars": 832,
-        "words": 92,
-        "tokens": 220,
-        "tokens_min": 208,
-        "tokens_max": 238
-      },
-      "annotations": {
-        "read_only_hint": true,
-        "destructive_hint": null,
-        "idempotent_hint": null,
-        "open_world_hint": null
-      },
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "order_id": {"type": "string", "description": "The unique UUID of the order."}
-        },
-        "required": ["order_id"]
-      },
-      "output_schema": null
-    }
-  ]
-}
+--8<-- "examples/inspector/outputs/4-inspect-snapshot-v1.json"
 ```
 
 The exported snapshot follows the versioned schema [`inspect-snapshot.schema.json`](https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json).
@@ -101,31 +44,29 @@ To track how server definitions, schemas, and token weights change across versio
 # Export snapshots at two points in time
 mcph server inspect orders --json > base.json
 # ... make schema/tool changes ...
-mcph server inspect orders --json > head.json
+mcph -c mcph-v2.yaml server inspect orders --json > head.json
 
 # Compare snapshots offline without running the server
 mcph server diff base.json head.json
 ```
 
-```text
-Base: base.json (orders, version 1.0.0, stdio, 3 tools, ~940 estimated tokens)
-Head: head.json (orders, version 1.1.0, stdio, 4 tools, ~1,120 estimated tokens)
-
-Summary: 1 added, 0 removed, 1 modified, 2 unchanged; estimated definition tokens: +180 (+19.1%)
-
-Added tools (1):
-  + export_orders (~120 tokens) [read-only]
-      Export order history as CSV or JSON.
-
-Modified tools (1):
-  ~ list_orders (~370 tokens, Δ +60)
-      Description: Search orders with filtering. -> Search orders with filtering and sorting.
-      Input schema:
-        + added parameter `sort_by` (string, optional)
-
-Unchanged tools (2):
-  get_order, cancel_order
+```console
+--8<-- "examples/inspector/outputs/6-server-diff.txt"
 ```
+
+### Machine-readable diff export (`--json`)
+
+Pass `--json` to export the diff report as structured JSON for CI gates, pull request bots, or automated regression checks:
+
+```bash
+mcph server diff base.json head.json --json | jq .
+```
+
+```json
+--8<-- "examples/inspector/outputs/7-server-diff.json"
+```
+
+The exported diff follows the versioned schema [`inspect-diff.schema.json`](https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-diff.schema.json).
 
 ### Diff contract & behavior
 

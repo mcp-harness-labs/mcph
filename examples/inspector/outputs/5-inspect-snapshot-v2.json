@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "server": "orders",
+  "transport": "stdio",
+  "server_name": "orders-server",
+  "server_version": "1.1.0",
+  "protocol_version": "2026-07-28",
+  "startup_seconds": 0.3325,
+  "tools_count": 4,
+  "tools_tokens": 292,
+  "stats": {
+    "chars": 1020,
+    "words": 26,
+    "tokens": 292,
+    "tokens_min": 255,
+    "tokens_max": 291
+  },
+  "tools": [
+    {
+      "name": "get_order",
+      "description": "Fetch order details and line items by order UUID.",
+      "title": null,
+      "estimated_tokens": 67,
+      "stats": {
+        "chars": 233,
+        "words": 10,
+        "tokens": 67,
+        "tokens_min": 58,
+        "tokens_max": 67
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "get_orderArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_orderOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_orders",
+      "description": "Search orders with filtering and pagination.",
+      "title": null,
+      "estimated_tokens": 102,
+      "stats": {
+        "chars": 357,
+        "words": 7,
+        "tokens": 102,
+        "tokens_min": 89,
+        "tokens_max": 102
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "all",
+            "title": "Status",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customer_id"
+        ],
+        "title": "list_ordersArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Result",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "list_ordersOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel a pending order.",
+      "title": null,
+      "estimated_tokens": 61,
+      "stats": {
+        "chars": 213,
+        "words": 5,
+        "tokens": 61,
+        "tokens_min": 53,
+        "tokens_max": 61
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "cancel_orderArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "cancel_orderOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "export_orders",
+      "description": "Export order history as CSV or JSON.",
+      "title": null,
+      "estimated_tokens": 62,
+      "stats": {
+        "chars": 217,
+        "words": 7,
+        "tokens": 62,
+        "tokens_min": 54,
+        "tokens_max": 62
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "default": "json",
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "title": "export_ordersArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "export_ordersOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

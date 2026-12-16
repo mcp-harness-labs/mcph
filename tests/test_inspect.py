@@ -14,6 +14,8 @@ from mcph.inspect import (
     ToolEntry,
     diff_server_snapshots,
     format_server_diff,
+    format_server_diff_json,
+    inspect_diff_json_schema,
     inspect_snapshot_json_schema,
     normalize_schema,
     read_inspect_snapshot,
@@ -478,4 +480,57 @@ def test_diff_input_schemas_fallback():
     diffs, notes = _diff_input_schemas("not-a-dict", "different-string")  # type: ignore[arg-type]
     assert diffs == ()
     assert notes == ("input schema modified",)
+
+
+def test_inspect_diff_json_schema():
+    schema = inspect_diff_json_schema()
+    assert isinstance(schema, dict)
+    assert schema["type"] == "object"
+    assert "schema_version" in schema["properties"]
+    assert "summary" in schema["properties"]
+    assert "modified_tools" in schema["properties"]
+
+
+def test_format_server_diff_json():
+    base_tool = ToolEntry(
+        name="query",
+        description="Run query",
+        estimated_tokens=100,
+        input_schema={"type": "object", "properties": {"q": {"type": "string"}}},
+    )
+    head_tool = ToolEntry(
+        name="query",
+        description="Run query with limit",
+        estimated_tokens=120,
+        input_schema={
+            "type": "object",
+            "properties": {"q": {"type": "string"}, "limit": {"type": "integer"}},
+        },
+    )
+    added_tool = ToolEntry(name="stats", description="Get stats", estimated_tokens=80)
+
+    base = InspectSnapshot(server="api", server_version="1.0.0", tools_tokens=100, tools_count=1, tools=[base_tool])
+    head = InspectSnapshot(server="api", server_version="1.1.0", tools_tokens=200, tools_count=2, tools=[head_tool, added_tool])
+
+    diff = diff_server_snapshots(base, head, base_name="base.json", head_name="head.json")
+    json_text = format_server_diff_json(diff)
+    data = json.loads(json_text)
+
+    assert data["schema_version"] == 1
+    assert data["base_file"] == "base.json"
+    assert data["head_file"] == "head.json"
+    assert data["summary"]["added_count"] == 1
+    assert data["summary"]["modified_count"] == 1
+    assert data["summary"]["unchanged_count"] == 0
+    assert data["summary"]["tokens_delta"] == 100
+    assert data["summary"]["tokens_delta_percent"] == 100.0
+    assert len(data["added_tools"]) == 1
+    assert data["added_tools"][0]["name"] == "stats"
+    assert len(data["modified_tools"]) == 1
+    assert data["modified_tools"][0]["name"] == "query"
+    assert data["modified_tools"][0]["description"]["base"] == "Run query"
+    assert data["modified_tools"][0]["description"]["head"] == "Run query with limit"
+    assert data["modified_tools"][0]["input_schema"]["param_diffs"][0]["name"] == "limit"
+    assert data["modified_tools"][0]["input_schema"]["param_diffs"][0]["kind"] == "added"
+
 

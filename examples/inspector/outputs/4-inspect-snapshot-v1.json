@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "server": "orders",
+  "transport": "stdio",
+  "server_name": "orders-server",
+  "server_version": "1.0.0",
+  "protocol_version": "2026-07-28",
+  "startup_seconds": 0.3418,
+  "tools_count": 3,
+  "tools_tokens": 208,
+  "stats": {
+    "chars": 726,
+    "words": 16,
+    "tokens": 208,
+    "tokens_min": 182,
+    "tokens_max": 207
+  },
+  "tools": [
+    {
+      "name": "get_order",
+      "description": "Fetch order details by order_id.",
+      "title": null,
+      "estimated_tokens": 62,
+      "stats": {
+        "chars": 216,
+        "words": 6,
+        "tokens": 62,
+        "tokens_min": 54,
+        "tokens_max": 62
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "get_orderArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "get_orderOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_orders",
+      "description": "Search orders with filtering and pagination.",
+      "title": null,
+      "estimated_tokens": 85,
+      "stats": {
+        "chars": 297,
+        "words": 7,
+        "tokens": 85,
+        "tokens_min": 74,
+        "tokens_max": 85
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customer_id"
+        ],
+        "title": "list_ordersArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Result",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "list_ordersOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel a pending order.",
+      "title": null,
+      "estimated_tokens": 61,
+      "stats": {
+        "chars": 213,
+        "words": 5,
+        "tokens": 61,
+        "tokens_min": 53,
+        "tokens_max": 61
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "cancel_orderArguments"
+      },
+      "output_schema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "cancel_orderOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

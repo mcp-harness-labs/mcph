@@ -13,9 +13,10 @@ from jsonschema.validators import validator_for
 from mcph.config import config_json_schema
 from mcph.eval.suite import suite_json_schema
 from mcph.extensions import pack_manifest_json_schema
-from mcph.inspect import inspect_snapshot_json_schema
+from mcph.inspect import inspect_diff_json_schema, inspect_snapshot_json_schema
 from mcph.schema import (
     EVAL_SUITE_SCHEMA_URL,
+    INSPECT_DIFF_SCHEMA_URL,
     INSPECT_SNAPSHOT_SCHEMA_URL,
     MCPH_PACK_SCHEMA_URL,
     MCPH_SCHEMA_URL,
@@ -38,6 +39,7 @@ def test_schema_urls_are_constructed_properly():
     assert TRACE_EVENT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/trace-event.schema.json"
     assert RUN_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/run-report.schema.json"
     assert INSPECT_SNAPSHOT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json"
+    assert INSPECT_DIFF_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-diff.schema.json"
 
 
 def test_config_json_schema_matches_direct_call():
@@ -56,7 +58,11 @@ def test_inspect_snapshot_json_schema_matches_direct_call():
     assert inspect_snapshot_json_schema() == SCHEMAS["inspect-snapshot.schema.json"]()
 
 
-def test_generate_schemas_returns_all_six_schemas():
+def test_inspect_diff_json_schema_matches_direct_call():
+    assert inspect_diff_json_schema() == SCHEMAS["inspect-diff.schema.json"]()
+
+
+def test_generate_schemas_returns_all_seven_schemas():
     schemas = generate_schemas()
     assert set(schemas.keys()) == {
         "mcph.schema.json",
@@ -65,6 +71,7 @@ def test_generate_schemas_returns_all_six_schemas():
         "trace-event.schema.json",
         "run-report.schema.json",
         "inspect-snapshot.schema.json",
+        "inspect-diff.schema.json",
     }
 
 
@@ -99,7 +106,7 @@ def test_main_updates_schemas(capsys, monkeypatch):
     monkeypatch.delitem(sys.modules, "mcph.schema", raising=False)
     runpy.run_module("mcph.schema", run_name="__main__")
     out = capsys.readouterr().out
-    assert "Updated 6 schema files in schemas/" in out
+    assert "Updated 7 schema files in schemas/" in out
 
 
 EXAMPLE_CONFIGS = sorted(EXAMPLES_DIR.rglob("mcph.yaml"))
@@ -209,4 +216,5 @@ def test_docs_hook_includes_all_schemas():
         "schemas/trace-event.schema.json",
         "schemas/run-report.schema.json",
         "schemas/inspect-snapshot.schema.json",
+        "schemas/inspect-diff.schema.json",
     }

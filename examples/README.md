@@ -5,6 +5,7 @@ Small servers and the `mcph.yaml` that goes with each, to try `mcph` on. They ar
 | Folder | What it is | Shows |
 |---|---|---|
 | [`orders-server/`](orders-server) | A `stdio` server with three tools, one of them badly named. | The [quick start](https://mcp-harness-labs.github.io/mcph/): `mcph doctor run` and a rule that warns. |
+| [`inspector/`](inspector) | A server inspected across two versions, with token profiling, schema export, and diffs. | `mcph server inspect` (interactive, `--profile`, `--schema`, `--json`) and `mcph server diff` (text and `--json`). |
 | [`orders-with-key/`](orders-with-key) | The same server, which cannot start without an `API_KEY`. | Giving a server its secrets: `${NAME}` and `env_file`. |
 | [`docs-server/`](docs-server) | An `http` (Streamable HTTP) server that wants a bearer token. | `auth: {type: bearer}`, and what `doctor` says when the token is missing or wrong. |
 | [`oauth-server/`](oauth-server) | An `http` server protected by OAuth, with its own authorization server in memory. | `auth: {type: oauth}`: signing in, the OAuth checks of `doctor`, and a server that announces its issuer wrongly. |

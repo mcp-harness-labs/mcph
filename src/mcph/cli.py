@@ -34,6 +34,7 @@ from mcph.inspect import (
     InspectError,
     diff_server_snapshots,
     format_server_diff,
+    format_server_diff_json,
     read_inspect_snapshot,
 )
 from mcph.eval import (
@@ -616,6 +617,13 @@ def server_diff(
             show_default=False,
         ),
     ],
+    json_output: Annotated[
+        bool,
+        typer.Option(
+            "--json",
+            help="Output diff report as JSON.",
+        ),
+    ] = False,
     config: ConfigOption = None,
 ) -> None:
     """Compare two server inspection JSON snapshots and show tool definition differences."""
@@ -628,7 +636,10 @@ def server_diff(
             base_name=str(base),
             head_name=str(head),
         )
-        typer.echo(format_server_diff(diff))
+        if json_output:
+            typer.echo(format_server_diff_json(diff), nl=False)
+        else:
+            typer.echo(format_server_diff(diff))
     except InspectError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         raise typer.Exit(2) from None

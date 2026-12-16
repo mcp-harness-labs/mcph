@@ -516,3 +516,173 @@ def format_server_diff(diff: ServerDiff) -> str:
         lines.append(f"  {', '.join(diff.unchanged_tools)}")
 
     return "\n".join(lines)
+
+
+DIFF_SCHEMA_VERSION: Literal[1] = 1
+
+
+class SnapshotMetadata(_Model):
+    server: str
+    transport: str
+    server_name: str | None = None
+    server_version: str | None = None
+    protocol_version: str | None = None
+    tools_count: int
+    tools_tokens: int
+
+
+class DiffSummary(_Model):
+    added_count: int
+    removed_count: int
+    modified_count: int
+    unchanged_count: int
+    base_tokens: int
+    head_tokens: int
+    tokens_delta: int
+    tokens_delta_percent: float | None = None
+    server_name_differs: bool = False
+    has_changes: bool = False
+
+
+class TitleChange(_Model):
+    base: str | None = None
+    head: str | None = None
+
+
+class DescriptionChange(_Model):
+    base: str | None = None
+    head: str | None = None
+
+
+class ParamDiffEntry(_Model):
+    name: str
+    kind: Literal["added", "removed", "modified"]
+    details: list[str] = Field(default_factory=list)
+
+
+class SchemaDiffEntry(_Model):
+    param_diffs: list[ParamDiffEntry] = Field(default_factory=list)
+    schema_notes: list[str] = Field(default_factory=list)
+
+
+class AnnotationsDiffEntry(_Model):
+    added: list[str] = Field(default_factory=list)
+    removed: list[str] = Field(default_factory=list)
+
+
+class ModifiedToolEntry(_Model):
+    name: str
+    base_tokens: int
+    head_tokens: int
+    token_delta: int
+    title: TitleChange | None = None
+    description: DescriptionChange | None = None
+    input_schema: SchemaDiffEntry | None = None
+    output_schema: str | None = None
+    annotations: AnnotationsDiffEntry | None = None
+
+
+class ServerDiffReport(_Model):
+    schema_version: Literal[1] = DIFF_SCHEMA_VERSION
+    base_file: str
+    head_file: str
+    base: SnapshotMetadata
+    head: SnapshotMetadata
+    summary: DiffSummary
+    added_tools: list[ToolEntry] = Field(default_factory=list)
+    removed_tools: list[ToolEntry] = Field(default_factory=list)
+    modified_tools: list[ModifiedToolEntry] = Field(default_factory=list)
+    unchanged_tools: list[str] = Field(default_factory=list)
+
+
+def inspect_diff_json_schema() -> dict[str, Any]:
+    """Return the JSON Schema for inspect diff report JSON artifacts."""
+    return ServerDiffReport.model_json_schema()
+
+
+def format_server_diff_json(diff: ServerDiff) -> str:
+    """Format ServerDiff as machine-readable JSON."""
+    pct: float | None = None
+    if diff.base_tokens > 0:
+        pct = round((diff.tokens_delta / diff.base_tokens) * 100, 2)
+
+    report = ServerDiffReport(
+        schema_version=DIFF_SCHEMA_VERSION,
+        base_file=diff.base_name,
+        head_file=diff.head_name,
+        base=SnapshotMetadata(
+            server=diff.base.server,
+            transport=diff.base.transport,
+            server_name=diff.base.server_name,
+            server_version=diff.base.server_version,
+            protocol_version=diff.base.protocol_version,
+            tools_count=diff.base.tools_count,
+            tools_tokens=diff.base.tools_tokens,
+        ),
+        head=SnapshotMetadata(
+            server=diff.head.server,
+            transport=diff.head.transport,
+            server_name=diff.head.server_name,
+            server_version=diff.head.server_version,
+            protocol_version=diff.head.protocol_version,
+            tools_count=diff.head.tools_count,
+            tools_tokens=diff.head.tools_tokens,
+        ),
+        summary=DiffSummary(
+            added_count=len(diff.added_tools),
+            removed_count=len(diff.removed_tools),
+            modified_count=len(diff.modified_tools),
+            unchanged_count=len(diff.unchanged_tools),
+            base_tokens=diff.base_tokens,
+            head_tokens=diff.head_tokens,
+            tokens_delta=diff.tokens_delta,
+            tokens_delta_percent=pct,
+            server_name_differs=diff.server_name_differs,
+            has_changes=diff.has_changes,
+        ),
+        added_tools=list(diff.added_tools),
+        removed_tools=list(diff.removed_tools),
+        modified_tools=[
+            ModifiedToolEntry(
+                name=m.name,
+                base_tokens=m.base_tokens,
+                head_tokens=m.head_tokens,
+                token_delta=m.token_delta,
+                title=TitleChange(base=m.title_change[0], head=m.title_change[1])
+                if m.title_change
+                else None,
+                description=DescriptionChange(
+                    base=m.description_change[0], head=m.description_change[1]
+                )
+                if m.description_change
+                else None,
+                input_schema=SchemaDiffEntry(
+                    param_diffs=[
+                        ParamDiffEntry(name=p.name, kind=p.kind, details=list(p.details))
+                        for p in m.param_diffs
+                    ],
+                    schema_notes=list(m.schema_notes),
+                )
+                if (m.param_diffs or m.schema_notes)
+                else None,
+                output_schema=m.output_schema_change,
+                annotations=AnnotationsDiffEntry(
+                    added=list(m.annotations_added),
+                    removed=list(m.annotations_removed),
+                )
+                if (m.annotations_added or m.annotations_removed)
+                else None,
+            )
+            for m in diff.modified_tools
+        ],
+        unchanged_tools=list(diff.unchanged_tools),
+    )
+    return (
+        json.dumps(
+            report.model_dump(mode="json", exclude_none=True),
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n"
+    )
+

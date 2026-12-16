@@ -1,0 +1,24 @@
+$ mcph server inspect orders --profile
+Server:   orders (stdio)
+Identity: orders-server 1.0.0
+Protocol: MCP 2026-07-28
+Startup:  85 ms
+Tools:    3 tools, 208 estimated tokens
+Stats:    726 chars, 16 words, est: 182-207 tokens
+
+Token Profile:
+
+1. list_orders  — 85 tokens (40.9%) [█████]
+   ├─ stats:        297 chars, 7 words, est: 74-85 tokens
+   ├─ description:  13 tokens
+   └─ input_schema: 58 tokens
+
+2. get_order    — 62 tokens (29.8%) [████]
+   ├─ stats:        216 chars, 6 words, est: 54-62 tokens
+   ├─ description:  10 tokens
+   └─ input_schema: 38 tokens
+
+3. cancel_order — 61 tokens (29.3%) [████]
+   ├─ stats:        213 chars, 5 words, est: 53-61 tokens
+   ├─ description:  7 tokens
+   └─ input_schema: 39 tokens

@@ -1,0 +1,568 @@
+{
+  "$defs": {
+    "AnnotationsDiffEntry": {
+      "properties": {
+        "added": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Added",
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Removed",
+          "type": "array"
+        }
+      },
+      "title": "AnnotationsDiffEntry",
+      "type": "object"
+    },
+    "AnnotationsEntry": {
+      "properties": {
+        "read_only_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read Only Hint"
+        },
+        "destructive_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destructive Hint"
+        },
+        "idempotent_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotent Hint"
+        },
+        "open_world_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Open World Hint"
+        }
+      },
+      "title": "AnnotationsEntry",
+      "type": "object"
+    },
+    "DescriptionChange": {
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base"
+        },
+        "head": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head"
+        }
+      },
+      "title": "DescriptionChange",
+      "type": "object"
+    },
+    "DiffSummary": {
+      "properties": {
+        "added_count": {
+          "title": "Added Count",
+          "type": "integer"
+        },
+        "removed_count": {
+          "title": "Removed Count",
+          "type": "integer"
+        },
+        "modified_count": {
+          "title": "Modified Count",
+          "type": "integer"
+        },
+        "unchanged_count": {
+          "title": "Unchanged Count",
+          "type": "integer"
+        },
+        "base_tokens": {
+          "title": "Base Tokens",
+          "type": "integer"
+        },
+        "head_tokens": {
+          "title": "Head Tokens",
+          "type": "integer"
+        },
+        "tokens_delta": {
+          "title": "Tokens Delta",
+          "type": "integer"
+        },
+        "tokens_delta_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Delta Percent"
+        },
+        "server_name_differs": {
+          "default": false,
+          "title": "Server Name Differs",
+          "type": "boolean"
+        },
+        "has_changes": {
+          "default": false,
+          "title": "Has Changes",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "added_count",
+        "removed_count",
+        "modified_count",
+        "unchanged_count",
+        "base_tokens",
+        "head_tokens",
+        "tokens_delta"
+      ],
+      "title": "DiffSummary",
+      "type": "object"
+    },
+    "ModifiedToolEntry": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "base_tokens": {
+          "title": "Base Tokens",
+          "type": "integer"
+        },
+        "head_tokens": {
+          "title": "Head Tokens",
+          "type": "integer"
+        },
+        "token_delta": {
+          "title": "Token Delta",
+          "type": "integer"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TitleChange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DescriptionChange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "input_schema": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SchemaDiffEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Schema"
+        },
+        "annotations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnnotationsDiffEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "base_tokens",
+        "head_tokens",
+        "token_delta"
+      ],
+      "title": "ModifiedToolEntry",
+      "type": "object"
+    },
+    "ParamDiffEntry": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "modified"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "details": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "ParamDiffEntry",
+      "type": "object"
+    },
+    "SchemaDiffEntry": {
+      "properties": {
+        "param_diffs": {
+          "items": {
+            "$ref": "#/$defs/ParamDiffEntry"
+          },
+          "title": "Param Diffs",
+          "type": "array"
+        },
+        "schema_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Schema Notes",
+          "type": "array"
+        }
+      },
+      "title": "SchemaDiffEntry",
+      "type": "object"
+    },
+    "SnapshotMetadata": {
+      "properties": {
+        "server": {
+          "title": "Server",
+          "type": "string"
+        },
+        "transport": {
+          "title": "Transport",
+          "type": "string"
+        },
+        "server_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Server Name"
+        },
+        "server_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Server Version"
+        },
+        "protocol_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Protocol Version"
+        },
+        "tools_count": {
+          "title": "Tools Count",
+          "type": "integer"
+        },
+        "tools_tokens": {
+          "title": "Tools Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "server",
+        "transport",
+        "tools_count",
+        "tools_tokens"
+      ],
+      "title": "SnapshotMetadata",
+      "type": "object"
+    },
+    "StatsEntry": {
+      "properties": {
+        "chars": {
+          "default": 0,
+          "title": "Chars",
+          "type": "integer"
+        },
+        "words": {
+          "default": 0,
+          "title": "Words",
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 0,
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "tokens_min": {
+          "default": 0,
+          "title": "Tokens Min",
+          "type": "integer"
+        },
+        "tokens_max": {
+          "default": 0,
+          "title": "Tokens Max",
+          "type": "integer"
+        }
+      },
+      "title": "StatsEntry",
+      "type": "object"
+    },
+    "TitleChange": {
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base"
+        },
+        "head": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head"
+        }
+      },
+      "title": "TitleChange",
+      "type": "object"
+    },
+    "ToolEntry": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "estimated_tokens": {
+          "default": 0,
+          "title": "Estimated Tokens",
+          "type": "integer"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatsEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "annotations": {
+          "$ref": "#/$defs/AnnotationsEntry"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "title": "Input Schema",
+          "type": "object"
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Schema"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolEntry",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "base_file": {
+      "title": "Base File",
+      "type": "string"
+    },
+    "head_file": {
+      "title": "Head File",
+      "type": "string"
+    },
+    "base": {
+      "$ref": "#/$defs/SnapshotMetadata"
+    },
+    "head": {
+      "$ref": "#/$defs/SnapshotMetadata"
+    },
+    "summary": {
+      "$ref": "#/$defs/DiffSummary"
+    },
+    "added_tools": {
+      "items": {
+        "$ref": "#/$defs/ToolEntry"
+      },
+      "title": "Added Tools",
+      "type": "array"
+    },
+    "removed_tools": {
+      "items": {
+        "$ref": "#/$defs/ToolEntry"
+      },
+      "title": "Removed Tools",
+      "type": "array"
+    },
+    "modified_tools": {
+      "items": {
+        "$ref": "#/$defs/ModifiedToolEntry"
+      },
+      "title": "Modified Tools",
+      "type": "array"
+    },
+    "unchanged_tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unchanged Tools",
+      "type": "array"
+    }
+  },
+  "required": [
+    "base_file",
+    "head_file",
+    "base",
+    "head",
+    "summary"
+  ],
+  "title": "ServerDiffReport",
+  "type": "object"
+}
