@@ -1,5 +1,5 @@
-$ mcph report diff reports/base.json reports/head.json --markdown
-### mcph report diff: 1 regression
+$ mcph eval report diff reports/base.json reports/head.json --markdown
+### mcph eval report diff: 1 regression
 
 Base `reports/base.json` (mcph 0.5.0, made 2026-12-03 17:28 UTC), head `reports/head.json` (mcph 0.5.0, made 2026-12-03 17:32 UTC).
 

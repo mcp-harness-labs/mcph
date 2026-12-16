@@ -1,4 +1,4 @@
-"""The text of ``mcph report diff``: plain, and as GitHub-flavored Markdown for a pull request comment."""
+"""The text of ``mcph eval report diff``: plain, and as GitHub-flavored Markdown for a pull request comment."""
 
 from __future__ import annotations
 
@@ -212,7 +212,7 @@ def _headline(diff: Diff) -> str:
 def format_diff_markdown(diff: Diff) -> str:
     """The same as ``format_diff``, as GitHub-flavored Markdown: a table for each kind of change, and what failed."""
     lines = [
-        f"### mcph report diff: {_headline(diff)}",
+        f"### mcph eval report diff: {_headline(diff)}",
         "",
         f"Base {_code(diff.base_name)} ({_made(diff.base)}), head {_code(diff.head_name)} ({_made(diff.head)}).",
     ]

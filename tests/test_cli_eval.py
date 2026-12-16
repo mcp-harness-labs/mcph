@@ -1315,5 +1315,5 @@ def test_eval_batch_submit_prints_message_and_exits_0(tmp_path, monkeypatch):
 
     assert result.exit_code == 0
     assert "batch msgbatch_123 submitted (5 judgments via anthropic)" in result.output
-    assert "mcph report judge" in result.output
+    assert "mcph eval report judge" in result.output
 

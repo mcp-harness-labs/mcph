@@ -1362,7 +1362,7 @@ def eval_run(
         raise typer.Exit(2) from None
     if batch_submit and submitted_batches:
         for b in submitted_batches:
-            say(f"batch {b.id} submitted ({b.asks_count} judgments via {b.provider}). To collect results: mcph report judge {_shown(report)}")
+            say(f"batch {b.id} submitted ({b.asks_count} judgments via {b.provider}). To collect results: mcph eval report judge {_shown(report)}")
         raise typer.Exit(0)
     raise typer.Exit(1 if run_failed(results) else 0)
 
@@ -1481,7 +1481,7 @@ report_app = typer.Typer(
     help="Work with the run reports that `mcph eval` writes.",
     no_args_is_help=True,
 )
-app.add_typer(report_app, name="report")
+eval_app.add_typer(report_app, name="report")
 
 
 @report_app.callback()
@@ -1654,7 +1654,7 @@ def report_judge(
     verdicts, populates the judge cache, scores the rubrics, and updates the report file.
     """
     def say(message: str) -> None:
-        typer.echo(f"mcph report judge: {message}", err=True)
+        typer.echo(f"mcph eval report judge: {message}", err=True)
 
     try:
         report = read_run_report(file)

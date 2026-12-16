@@ -8,8 +8,8 @@ from mcph.cli import app
 
 runner = CliRunner()
 
-COMMANDS = ["init", "doctor", "proxy", "agent", "eval", "server", "trace", "report", "pack"]
-GROUPS = ["doctor", "agent", "eval", "server", "trace", "report", "pack"]
+COMMANDS = ["init", "doctor", "proxy", "agent", "eval", "server", "trace", "pack"]
+GROUPS = ["doctor", "agent", "eval", "server", "trace", "pack"]
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -94,6 +94,14 @@ def test_bare_command_group_exits_with_2_and_shows_help(group):
 
     assert result.exit_code == 2
     assert f"Usage: mcph {group}" in plain(result.output)
+
+
+def test_report_is_not_a_top_level_command():
+    result = runner.invoke(app, ["report", "--help"])
+
+    assert result.exit_code == 2
+    assert "No such command" in plain(result.output)
+    assert "report" in plain(runner.invoke(app, ["eval", "--help"]).output)
 
 
 @pytest.mark.parametrize("option", [["--strict"], ["--timeout", "5"]])

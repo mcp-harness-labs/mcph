@@ -1,4 +1,4 @@
-"""The text of ``mcph report diff``: plain, and as Markdown."""
+"""The text of ``mcph eval report diff``: plain, and as Markdown."""
 
 from datetime import UTC, datetime
 
@@ -28,7 +28,7 @@ HAIKU = judge_record("haiku", model="claude-haiku-4-5")
 
 
 def diff_of(before: list, now: list, **options):
-    """The comparison of the reports of two sets of runs, as ``mcph report diff base.json head.json`` has it."""
+    """The comparison of the reports of two sets of runs, as ``mcph eval report diff base.json head.json`` has it."""
     return diff_reports(
         report_of(*before, now=BASE_MADE, version="0.4.0"),
         report_of(*now, now=HEAD_MADE, version="0.4.1"),
@@ -137,7 +137,7 @@ def test_the_tasks_that_only_one_report_has_are_listed_up_to_ten_and_the_rest_ar
 
 def test_the_markdown_has_a_title_that_counts_the_regressions_a_table_for_each_kind_of_change_and_what_failed():
     assert format_diff_markdown(everything()) == (
-        "### mcph report diff: 2 regressions\n"
+        "### mcph eval report diff: 2 regressions\n"
         "\n"
         "Base `base.json` (mcph 0.4.0, made 2026-12-01 09:30 UTC), head `head.json` (mcph 0.4.1, made 2026-12-02 14:05 UTC).\n"
         "\n"
@@ -188,12 +188,12 @@ def test_the_markdown_has_a_title_that_counts_the_regressions_a_table_for_each_k
 def test_the_title_says_there_is_no_regression_when_there_is_none():
     markdown = format_diff_markdown(diff_of([runs([False])], [runs([True])]))
 
-    assert markdown.startswith("### mcph report diff: no regression\n")
+    assert markdown.startswith("### mcph eval report diff: no regression\n")
     assert "#### Improvements (1)" in markdown and "#### Regressions" not in markdown
 
 
 def test_one_regression_is_a_regression_in_the_title():
-    assert format_diff_markdown(diff_of([runs([True])], [runs([False])])).startswith("### mcph report diff: 1 regression\n")
+    assert format_diff_markdown(diff_of([runs([True])], [runs([False])])).startswith("### mcph eval report diff: 1 regression\n")
 
 
 def test_what_would_break_a_table_or_the_code_is_made_harmless():
@@ -489,7 +489,7 @@ def test_the_rubrics_that_only_one_report_has_are_listed_up_to_ten_and_the_rest_
 
 def test_the_markdown_has_a_table_of_the_means_that_changed_with_the_drops_in_bold_and_a_line_of_counts_for_them():
     assert format_diff_markdown(drops()) == (
-        "### mcph report diff: 1 regression, 2 score drops\n"
+        "### mcph eval report diff: 1 regression, 2 score drops\n"
         "\n"
         "Base `base.json` (mcph 0.4.0, made 2026-12-01 09:30 UTC), head `head.json` (mcph 0.4.1, made 2026-12-02 14:05 UTC).\n"
         "\n"
@@ -536,7 +536,7 @@ def test_the_markdown_says_in_a_quote_that_scores_cannot_be_compared_and_shows_t
 
 def test_the_markdown_lists_the_rubrics_that_have_no_score_and_the_title_counts_them():
     assert format_diff_markdown(two_of_the_runs_have_no_score()) == (
-        "### mcph report diff: 1 rubric not scored\n"
+        "### mcph eval report diff: 1 rubric not scored\n"
         "\n"
         "Base `base.json` (mcph 0.4.0, made 2026-12-01 09:30 UTC), head `head.json` (mcph 0.4.1, made 2026-12-02 14:05 UTC).\n"
         "\n"
@@ -620,4 +620,4 @@ TITLES = {
 def test_the_title_counts_the_regressions_the_score_drops_and_the_rubrics_that_have_no_score_in_that_order(title):
     before, now, options = TITLES[title]
 
-    assert format_diff_markdown(diff_of(before, now, **options)).splitlines()[0] == f"### mcph report diff: {title}"
+    assert format_diff_markdown(diff_of(before, now, **options)).splitlines()[0] == f"### mcph eval report diff: {title}"

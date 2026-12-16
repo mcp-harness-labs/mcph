@@ -1,6 +1,6 @@
 # Comparing Reports
 
-You changed something: the server, the description of a tool, the model, the prompt of a task. Did it break anything that passed before? `mcph eval` writes what a run came to into a report ([Running Evals](running.md#what-mcph-writes)), and **`mcph report diff BASE HEAD` compares two of them**, the one from before the change and the one from after, and says which tasks stopped passing.
+You changed something: the server, the description of a tool, the model, the prompt of a task. Did it break anything that passed before? `mcph eval` writes what a run came to into a report ([Running Evals](running.md#what-mcph-writes)), and **`mcph eval report diff BASE HEAD` compares two of them**, the one from before the change and the one from after, and says which tasks stopped passing.
 
 The example has the two. `reports/base.json` is the run of [Running Evals](running.md): the `orders` server as it is. For `reports/head.json` the server was made to fail, as if its database were down: `broken-server.py` is the same server whose `get_order` raises an error, and `broken.yaml` is the same `mcph.yaml` with that server in place of the good one. The run is the same suite, with the same agent:
 
@@ -70,7 +70,7 @@ A task that names rubrics has a mean score for each in each cell ([Rubrics](rubr
 In a workflow it is one line, and the job fails when something regressed:
 
 ```bash
-mcph report diff base.json head.json --markdown --fail-on-regression >> "$GITHUB_STEP_SUMMARY"
+mcph eval report diff base.json head.json --markdown --fail-on-regression >> "$GITHUB_STEP_SUMMARY"
 ```
 
 Where `base.json` comes from is yours to decide: the report of the run on `main`, kept as an artifact, is the usual choice.

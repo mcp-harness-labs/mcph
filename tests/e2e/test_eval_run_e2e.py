@@ -476,7 +476,7 @@ def test_a_task_that_is_run_once_has_no_repeat_in_its_trace_name_nor_in_its_prog
     assert "(1 of 1)" not in result.output and "repeat" not in result.output.split("\n")[0]
 
 
-# --- comparing two runs: mcph report diff -----------------------------------------------------------------------------------------------
+# --- comparing two runs: mcph eval report diff -----------------------------------------------------------------------------------------------
 
 
 def test_the_reports_of_two_runs_are_printed_as_eval_printed_them_and_compared(project, tmp_path):
@@ -490,20 +490,20 @@ def test_the_reports_of_two_runs_are_printed_as_eval_printed_them_and_compared(p
 
     # what `mcph eval` wrote after its progress lines is what a report prints
     for ran, report in ((ran_base, base), (ran_head, head)):
-        printed = project.mcph("report", "print", str(report))
+        printed = project.mcph("eval", "report", "print", str(report))
         assert printed.exit_code == 0 and ran.stdout.endswith(printed.output), printed.output
         assert "lookup" in printed.output and "Checks of " in printed.output
-    assert "FAIL   expect_tools: orders.get_order was not called" in project.mcph("report", "print", str(head)).output
+    assert "FAIL   expect_tools: orders.get_order was not called" in project.mcph("eval", "report", "print", str(head)).output
 
-    plain = project.mcph("report", "diff", str(base), str(head), "--fail-on-regression")
-    markdown = project.mcph("report", "diff", str(base), str(head), "--markdown")
-    backwards = project.mcph("report", "diff", str(head), str(base), "--fail-on-regression")
+    plain = project.mcph("eval", "report", "diff", str(base), str(head), "--fail-on-regression")
+    markdown = project.mcph("eval", "report", "diff", str(base), str(head), "--markdown")
+    backwards = project.mcph("eval", "report", "diff", str(head), str(base), "--fail-on-regression")
 
     assert plain.exit_code == 1, plain.output
     assert "Regressions (1): tasks that passed in the base and do not pass in the head" in plain.output
     assert "  order-tracking  lookup  agent/orders  OK -> FAIL" in plain.output
     assert "    expect_tools failed in 1 of 1 run (0 of 1 before): orders.get_order was not called" in plain.output
-    assert markdown.exit_code == 0 and markdown.output.startswith("### mcph report diff: 1 regression\n")
+    assert markdown.exit_code == 0 and markdown.output.startswith("### mcph eval report diff: 1 regression\n")
     assert "| order-tracking | lookup | agent/orders | OK | **FAIL** |" in markdown.output
     assert backwards.exit_code == 0 and "Improvements (1)" in backwards.output  # the other way round it is a fix
 
@@ -649,7 +649,7 @@ def test_with_no_judge_the_task_is_run_and_its_rubrics_are_off_in_the_text_the_r
         "rubric": {"hash": rubric_hash(Rubric.model_validate(RUBRIC))},  # a rubric of the file has no pack
     }
     assert "rubric" not in junit.read_text()  # a check that is off is not a test
-    printed = project.mcph("report", "print", str(project.root / "report.json"))
+    printed = project.mcph("eval", "report", "print", str(project.root / "report.json"))
     assert "  OFF    rubric.order-handling" in printed.output
 
 
@@ -698,7 +698,7 @@ def test_a_task_that_names_a_rubric_of_a_pack_is_run_and_the_rubric_is_off_with_
         "reason": "not judged: --no-judge",
         "rubric": {"hash": rubric_hash(rubric_of_the_pack()), "pack": "acme", "pack_version": "1.2.0"},
     }
-    printed = project.mcph("report", "print", str(project.root / "report.json"))
+    printed = project.mcph("eval", "report", "print", str(project.root / "report.json"))
     assert "  OFF    rubric.acme.session_hygiene" in printed.output
 
 

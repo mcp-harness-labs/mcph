@@ -24,7 +24,6 @@ $ mcph --help
 │ trace        Look at the traces that `mcph proxy` records.                                   │
 │ eval         Run eval suites or check traces against suite expectations.                     │
 │ agent        Test and inspect AI agents against MCP servers.                                 │
-│ report       Work with the run reports that `mcph eval` writes.                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
@@ -47,9 +46,9 @@ $ mcph --help
 | [`mcph eval estimate`](#mcph-eval-estimate) | Inspects selected servers and shows the eval plan without running agents or judges. |
 | [`mcph eval run`](#mcph-eval-run) | Runs tasks with an agent and checks the sessions, or checks recorded traces. |
 | [`mcph agent test`](#mcph-agent-test) | Runs one prompt with an agent against a server. |
-| [`mcph report print`](#mcph-report-print) | Prints a run report. |
-| [`mcph report diff`](#mcph-report-diff) | Compares two run reports. |
-| [`mcph report judge`](#mcph-report-judge) | Collects pending batch judgments and finalizes a report. |
+| [`mcph eval report print`](#mcph-eval-report-print) | Prints a run report. |
+| [`mcph eval report diff`](#mcph-eval-report-diff) | Compares two run reports. |
+| [`mcph eval report judge`](#mcph-eval-report-judge) | Collects pending batch judgments and finalizes a report. |
 
 ## Global options
 
@@ -61,7 +60,17 @@ $ mcph --help
 | `--show-completion` | Shows the completion script, to copy it or customize the installation. |
 | `-h`, `--help` | Shows the help of the command and exits. |
 
-`doctor`, `pack`, `server`, `trace`, `eval`, `agent` and `report` are groups of commands. On their own they are an error, with exit code `2`, so a script that calls one by mistake fails instead of passing without checking anything.
+`doctor`, `pack`, `server`, `trace`, `eval`, `eval report` and `agent` are groups of commands. On their own they are an error, with exit code `2`, so a script that calls one by mistake fails instead of passing without checking anything.
+
+### Upgrading report commands
+
+The top-level report group is gone. Existing run report files are unchanged; update command invocations as follows:
+
+| Before | Now |
+|---|---|
+| `mcph report print FILE` | `mcph eval report print FILE` |
+| `mcph report diff BASE HEAD` | `mcph eval report diff BASE HEAD` |
+| `mcph report judge FILE` | `mcph eval report judge FILE` |
 
 ## Exit codes
 
@@ -323,20 +332,20 @@ A check says `OK`, `FAIL` (with every problem), `SKIP` (the trace does not have 
 | `1` | A check failed. |
 | `2` | It could not run: a suite, a trace or `mcph.yaml` that cannot be read, an unknown suite, task, agent, judge or target, a rubric with no judge, an agent or a judge that cannot be started, one that breaks the sandbox, or a file for `--report` or `--junit` that cannot be written (the results are printed first). |
 
-### `mcph report print`
+### `mcph eval report print`
 
 ```
-mcph report print FILE
+mcph eval report print FILE
 ```
 
 Prints a run report (the file of `mcph eval run --report`) as `mcph eval run` printed it: a block for each run, the grid of how each task did in each cell, and the count of the traces that failed. The same text, made by the same code. The progress that `mcph eval run` writes to the standard error while it runs is not in a report, and is not printed. See [Printing Reports](../evals/report-print.md).
 
 Exits with `0` when the report could be read, whatever it says (it shows the results, it does not judge them), and with `2` when it could not: a file that is not a run report, or is of a version this `mcph` does not read.
 
-### `mcph report diff`
+### `mcph eval report diff`
 
 ```
-mcph report diff [OPTIONS] BASE HEAD
+mcph eval report diff [OPTIONS] BASE HEAD
 ```
 
 Compares two run reports and says which tasks stopped passing. A **regression** is a task that passed in a cell in `BASE` and does not pass in `HEAD`; a task passes when its pass rate reaches what its suite asks for. Improvements and other changes are listed too, and for a regression the checks that failed. The mean score of each rubric of each task in each cell is compared as well, unless the two reports were not made the same way (another judge, another version of the judge prompt, a rubric that changed), which is said.
@@ -357,10 +366,10 @@ Compares two run reports and says which tasks stopped passing. A **regression** 
 | `1` | `--fail-on-regression` is given and there is a regression, or `--require-scores` is given and a rubric of `HEAD` has no score. |
 | `2` | They could not be compared: a file that is not a run report or is of a version this `mcph` does not read, a report without runs that `mcph` made, a `--cell` that neither report has, no task in a cell that both have, or a `--score-drop` that is not between `0` and `1` or has no mean score to compare. |
 
-### `mcph report judge`
+### `mcph eval report judge`
 
 ```
-mcph report judge [OPTIONS] FILE
+mcph eval report judge [OPTIONS] FILE
 ```
 
 Collects pending batch rubric judgments and finalizes the report. Polls provider Batch APIs for batches recorded in the report (submitted via `mcph eval run --batch-submit`), downloads completed verdicts, populates the judge cache, scores the rubrics, and updates the report file.

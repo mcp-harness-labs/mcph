@@ -1,4 +1,4 @@
-$ mcph report diff reports/base.json reports/head.json --fail-on-regression --score-drop 0.2
+$ mcph eval report diff reports/base.json reports/head.json --fail-on-regression --score-drop 0.2
 Base: reports/base.json (mcph 0.5.0, made 2026-12-03 17:28 UTC)
 Head: reports/head.json (mcph 0.5.0, made 2026-12-03 17:32 UTC)
 

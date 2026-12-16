@@ -225,7 +225,7 @@ Evaluate historical traces offline with `mcph eval run --trace .mcph/traces/` or
 Gate CI on regressions by comparing run reports:
 
 ```bash
-mcph report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regression
+mcph eval report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regression
 ```
 
 *Docs:* [Running Evals](https://mcp-harness-labs.github.io/mcph/latest/evals/running/) · [Suite Files](https://mcp-harness-labs.github.io/mcph/latest/evals/suites/) · [Eval Runners & Replay](https://mcp-harness-labs.github.io/mcph/latest/evals/runners/#offline-trace-replay) · [LLM Judges](https://mcp-harness-labs.github.io/mcph/latest/evals/judges/) · [Comparing Reports](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/) · *Example:* [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval)

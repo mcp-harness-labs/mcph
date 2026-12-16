@@ -1,4 +1,4 @@
-"""``mcph report diff``: what it says, and the exit codes that a CI job fails on."""
+"""``mcph eval report diff``: what it says, and the exit codes that a CI job fails on."""
 
 import json
 import re
@@ -24,7 +24,7 @@ def report_file(tmp_path, name: str, *groups, **options) -> str:
 
 
 def diff(*args: str):
-    return runner.invoke(app, ["report", "diff", *args])
+    return runner.invoke(app, ["eval", "report", "diff", *args])
 
 
 def two(tmp_path, before, now):
@@ -57,7 +57,7 @@ def test_it_writes_markdown_when_asked(tmp_path):
     out = diff(base, head, "--markdown")
 
     assert out.exit_code == 0, out.output
-    assert out.output.startswith("### mcph report diff: 1 regression\n")
+    assert out.output.startswith("### mcph eval report diff: 1 regression\n")
     assert "| order-cancellation | cancel-after-shipping | sonnet/orders | 5/5 | **1/5 FAIL** |" in out.output
     assert "Base:" not in out.output  # the plain text is not there as well
 
@@ -210,7 +210,7 @@ def test_it_lists_the_means_of_the_rubrics_that_changed_with_or_without_a_score_
     assert "DROP" not in plain.output
     assert "  order-cancellation  cancel-after-shipping  sonnet/orders  order-handling  1.00 -> 0.88  -0.12 DROP\n" in asked.output
     assert asked.output.rstrip().endswith("Compared 1 mean score of rubrics: 1 changed, 0 unchanged; 1 score drop (a fall of 0.10 or more).")
-    assert markdown.output.startswith("### mcph report diff: 1 score drop\n")
+    assert markdown.output.startswith("### mcph eval report diff: 1 score drop\n")
     assert "| order-cancellation | cancel-after-shipping | sonnet/orders | order-handling | 1.00 | **0.88** | -0.12 **DROP** |" in markdown.output
     assert plain.exit_code == asked.exit_code == markdown.exit_code == 0
 
@@ -279,7 +279,7 @@ def test_a_rubric_of_the_head_that_was_skipped_fails_the_command_that_requires_s
     assert out.exit_code == markdown.exit_code == 1
     assert "Not scored in the head (1): rubrics that were skipped in some runs, which --require-scores does not allow" in out.output
     assert "run 2  the judge failed: it did not answer in time" in out.output
-    assert markdown.output.startswith("### mcph report diff: 1 rubric not scored\n")
+    assert markdown.output.startswith("### mcph eval report diff: 1 rubric not scored\n")
     assert diff(base, head).exit_code == 0  # without --require-scores a skipped rubric is only a mean of fewer runs
     assert "Not scored" not in diff(base, head).output
 
@@ -299,14 +299,14 @@ def test_a_rubric_of_the_base_that_was_skipped_is_no_matter_when_scores_are_requ
     assert diff(base, head, "--require-scores").exit_code == 0
 
 
-# --- mcph report judge -------------------------------------------------------------------------------------------------------
+# --- mcph eval report judge -------------------------------------------------------------------------------------------------------
 
 
 def test_report_judge_with_no_batches_fails_with_exit_code_2(tmp_path):
     report_path = tmp_path / "report.json"
     report_path.write_text(format_run_report(report_of(runs([True]))), encoding="utf-8")
 
-    out = runner.invoke(app, ["report", "judge", str(report_path)])
+    out = runner.invoke(app, ["eval", "report", "judge", str(report_path)])
 
     assert out.exit_code == 2
     assert "has no submitted batches to judge" in out.output
@@ -340,6 +340,7 @@ def test_report_judge_collects_results_and_updates_report(tmp_path, monkeypatch)
     batch_report_path.write_text(format_run_report(report), encoding="utf-8")
 
     async def mock_collect(rep, cache_dir, timeout=3600.0, progress=lambda msg: None):
+        progress("batch completed")
         updated_batch = BatchEntry(
             id=batch_entry.id,
             provider=batch_entry.provider,
@@ -352,10 +353,11 @@ def test_report_judge_collects_results_and_updates_report(tmp_path, monkeypatch)
 
     monkeypatch.setattr("mcph.cli.collect_batch_report", mock_collect)
 
-    out = runner.invoke(app, ["report", "judge", str(batch_report_path)])
+    out = runner.invoke(app, ["eval", "report", "judge", str(batch_report_path)])
 
     assert out.exit_code == 0
-    assert "updated report written to" in out.output
+    assert "mcph eval report judge: batch completed" in out.output
+    assert "mcph eval report judge: updated report written to" in out.output
     # Check that file was updated on disk
     updated_disk = json.loads(batch_report_path.read_text(encoding="utf-8"))
     assert updated_disk["batches"][0]["status"] == "completed"
@@ -366,26 +368,48 @@ def test_report_judge_collects_results_and_updates_report(tmp_path, monkeypatch)
 
 
 def test_the_help_of_the_group_lists_diff_and_the_help_of_diff_has_its_options():
-    group = ANSI.sub("", runner.invoke(app, ["report", "--help"]).output)
+    help_result = runner.invoke(app, ["eval", "report", "--help"])
+    group = ANSI.sub("", help_result.output)
     command = ANSI.sub("", diff("--help").output)
 
-    assert "diff" in group and "print" in group and "run reports" in group
+    assert help_result.exit_code == 0
+    assert all(name in group for name in ("diff", "print", "judge", "run reports"))
     for option in ("--cell", "--fail-on-regression", "--markdown", "--score-drop", "--require-scores"):
         assert option in command
     assert "regression" in command and "Exits with 0" in command
 
 
-def test_the_report_group_without_a_command_shows_its_help():
-    out = runner.invoke(app, ["report"])
+def test_the_report_group_without_a_command_shows_its_help_and_fails():
+    out = runner.invoke(app, ["eval", "report"])
 
-    assert "diff" in ANSI.sub("", out.output) and "print" in ANSI.sub("", out.output)
+    assert out.exit_code == 2
+    assert "Usage: mcph eval report" in ANSI.sub("", out.output)
+    assert all(name in ANSI.sub("", out.output) for name in ("diff", "print", "judge"))
 
 
-# --- mcph report print ---------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("command", ("print", "diff", "judge"))
+def test_config_option_is_accepted_at_every_level(tmp_path, command):
+    report = results_file(tmp_path, runs([True]))
+    config = tmp_path / "custom.yaml"
+    config.write_text("servers: []\n")
+    paths = (
+        ["-c", str(config), "eval", "report", command],
+        ["eval", "-c", str(config), "report", command],
+        ["eval", "report", "-c", str(config), command],
+        ["eval", "report", command, "-c", str(config)],
+    )
+    for prefix in paths:
+        args = [report, report] if command == "diff" else [report]
+        out = runner.invoke(app, [*prefix, *args])
+        assert out.exit_code == (2 if command == "judge" else 0), out.output
+        assert "No such option" not in ANSI.sub("", out.output)
+
+
+# --- mcph eval report print ---------------------------------------------------------------------------------------------------------------
 
 
 def printed(*args: str):
-    return runner.invoke(app, ["report", "print", *args])
+    return runner.invoke(app, ["eval", "report", "print", *args])
 
 
 def results_file(tmp_path, results, name: str = "report.json") -> str:

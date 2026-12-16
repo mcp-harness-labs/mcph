@@ -7,8 +7,17 @@
 # your plan or your API credit. Run it from this folder, with `mcph[gateway]`, `mcp>=2`, `claude` and
 # `codex` installed and signed in, and `python` on the PATH. The last commands read the files that the
 # first ones wrote, and ask nothing of a model except the judge of step 5.
+# Pass --reports-only to re-record steps 6-9 from the committed reports without live model calls.
 set -u
 cd "$(dirname "$0")"
+if [[ "${1:-}" == "--reports-only" ]]; then
+    reports_only=1
+elif [[ $# -eq 0 ]]; then
+    reports_only=0
+else
+    printf 'Usage: %s [--reports-only]\n' "$0" >&2
+    exit 2
+fi
 mkdir -p outputs reports traces
 
 # record FILE COMMAND...: writes "$ COMMAND" and what it printed (standard output and error) to outputs/FILE.
@@ -25,6 +34,7 @@ record() {
     { echo "\$$shown"; "$@" 2>&1; } | sed "s|$(cd ../.. && pwd)|/path/to|g" | tee "outputs/$file"
 }
 
+if [[ "$reports_only" -eq 0 ]]; then
 # 0. inspect the configured plan and try a tuned one, without running agents or judges
 record 0-eval-estimate.txt mcph eval estimate orders
 record 0-eval-dry-run.txt mcph eval run orders --dry-run --task where-is-my-order --repeat 1
@@ -45,14 +55,15 @@ record 3-eval-broken-server.txt mcph -c broken.yaml eval run orders --report rep
 # 4. and 5. a recorded trace against the suite, with no judge and with the judge
 record 4-eval-trace-no-judge.txt mcph eval run suites/orders.yaml --task cancel-an-order --trace traces/cancel-an-order.jsonl --no-judge
 record 5-eval-trace-judged.txt mcph eval run suites/orders.yaml --task cancel-an-order --trace traces/cancel-an-order.jsonl
+fi
 
 # 6. the report as a file
-record 6-report-print.txt mcph report print reports/base.json
+record 6-report-print.txt mcph eval report print reports/base.json
 
 # 7. to 9. two reports compared
-record 7-report-diff.txt mcph report diff reports/base.json reports/head.json
-record 8-report-diff-fail.txt mcph report diff reports/base.json reports/head.json --fail-on-regression --score-drop 0.2
-record 9-report-diff-markdown.txt mcph report diff reports/base.json reports/head.json --markdown
+record 7-report-diff.txt mcph eval report diff reports/base.json reports/head.json
+record 8-report-diff-fail.txt mcph eval report diff reports/base.json reports/head.json --fail-on-regression --score-drop 0.2
+record 9-report-diff-markdown.txt mcph eval report diff reports/base.json reports/head.json --markdown
 
 # The long outputs are shown in parts on the pages. The parts are cut from the same text, not from another
 # run: the command line of the output, then the lines that are wanted.
@@ -65,10 +76,12 @@ oneblock='/^Checks of/ {on=1} on {print} on && /checks (failed|passed)/ {exit}' 
 grids='/^Results of each task/ {on=1} on {print}'                    # from the grids to the end
 compare='/^mcph eval: [0-9]+ runs/ {print} /^Results of each task/ {on=1} on {print}'
 
-excerpt 1a-eval-orders-progress.txt 1-eval-orders.txt "$progress"
-excerpt 1b-eval-orders-one-run.txt 1-eval-orders.txt "$oneblock"
-excerpt 1c-eval-orders-grids.txt 1-eval-orders.txt "$grids"
-excerpt 2a-eval-compare-grids.txt 2-eval-compare.txt "$compare"
-excerpt 3a-eval-broken-server-grids.txt 3-eval-broken-server.txt "$grids"
+if [[ "$reports_only" -eq 0 ]]; then
+    excerpt 1a-eval-orders-progress.txt 1-eval-orders.txt "$progress"
+    excerpt 1b-eval-orders-one-run.txt 1-eval-orders.txt "$oneblock"
+    excerpt 1c-eval-orders-grids.txt 1-eval-orders.txt "$grids"
+    excerpt 2a-eval-compare-grids.txt 2-eval-compare.txt "$compare"
+    excerpt 3a-eval-broken-server-grids.txt 3-eval-broken-server.txt "$grids"
+fi
 excerpt 6a-report-print-one-run.txt 6-report-print.txt "$oneblock"
 excerpt 6b-report-print-grids.txt 6-report-print.txt "$grids"
