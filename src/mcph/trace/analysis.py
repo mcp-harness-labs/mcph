@@ -84,6 +84,16 @@ class OfferedTool:
 
 
 @dataclass(frozen=True, slots=True)
+class ToolObservation:
+    """A client-visible list after its last cursor page (or an incomplete list)."""
+
+    seq: int
+    definitions: tuple[dict[str, Any], ...]
+    complete: bool
+    redacted: bool
+
+
+@dataclass(frozen=True, slots=True)
 class Call:
     """One ``tools/call`` of the client, with its answer."""
 
@@ -112,6 +122,7 @@ class Call:
     """How long the answer took (``None`` if there was none)."""
     request_bytes: int
     response_bytes: int | None
+    response_redacted: bool = False
 
     @property
     def ref(self) -> str:
@@ -197,6 +208,8 @@ class Analysis:
     """The ``seq`` of every batch frame. They are counted, not analysed."""
     structure: tuple[str, ...]
     """What ``check_trace`` finds wrong with the structure of the trace."""
+    tool_observations: tuple[ToolObservation, ...] = ()
+    """Every client-visible tools/list observation, with pagination folded together."""
 
     @property
     def tool_calls(self) -> tuple[Call, ...]:
@@ -251,6 +264,8 @@ def analyze(events: Sequence[SessionStart | Message | SessionEnd]) -> Analysis:
     for message in messages:
         scan.read(message)
     names = _Names(start, scan.announced)
+    if scan.listing_seq is not None:
+        scan.observations.append(ToolObservation(scan.listing_seq, tuple(scan.offered.values()), False, scan.listing_redacted))
 
     upstreams = start.upstreams or ([start.upstream] if start.upstream else [])
     return Analysis(
@@ -281,6 +296,7 @@ def analyze(events: Sequence[SessionStart | Message | SessionEnd]) -> Analysis:
         invalid=tuple(scan.invalid),
         batches=tuple(scan.batches),
         structure=tuple(check_trace(list(events))),
+        tool_observations=tuple(scan.observations),
     )
 
 
@@ -304,6 +320,9 @@ class _Scan:
     asked_by_seq: dict[int, _Asked] = field(default_factory=dict)
     offered: dict[str, dict[str, Any]] = field(default_factory=dict)
     """The tools the client has been told about so far, by the name it knows them by."""
+    observations: list[ToolObservation] = field(default_factory=list)
+    listing_seq: int | None = None
+    listing_redacted: bool = False
     announced: dict[str, dict[str, None]] = field(default_factory=dict)
     """The tools each server of a gateway announced (the names at that server, in order)."""
     introduced: dict[str | None, Peer] = field(default_factory=dict)
@@ -386,6 +405,14 @@ class _Scan:
                 asked.answer = message
             return
         if message.kind == "error":
+            if method == "tools/list" and message.server is None and request.direction == "client_to_server":
+                self.observations.append(ToolObservation(
+                    self.listing_seq or request.seq,
+                    tuple(self.offered.values()) if self.listing_seq is not None else (),
+                    False,
+                    self.listing_redacted or bool(message.redacted),
+                ))
+                self.listing_seq = None
             error = _payload(message).get("error")
             error = error if isinstance(error, dict) else {}
             text = error.get("message")
@@ -426,9 +453,23 @@ class _Scan:
             return
         # The client's list: a first page replaces what it had, a page that follows a cursor adds to it.
         if not _params(request).get("cursor"):
+            if self.listing_seq is not None:
+                self.observations.append(ToolObservation(self.listing_seq, tuple(self.offered.values()), False, self.listing_redacted))
             self.offered = {}
+            self.listing_seq = request.seq
+            self.listing_redacted = False
+        if self.listing_seq is None:  # a cursor page whose first page was not recorded
+            self.listing_seq = request.seq
+            self.listing_redacted = False
+        self.listing_redacted |= bool(message.redacted)
         for tool in tools:
             self.offered[tool["name"]] = tool
+        if not isinstance(listed, list):
+            self.observations.append(ToolObservation(self.listing_seq, tuple(self.offered.values()), False, self.listing_redacted))
+            self.listing_seq = None
+        elif not _result(message).get("nextCursor"):
+            self.observations.append(ToolObservation(self.listing_seq, tuple(self.offered.values()), True, self.listing_redacted))
+            self.listing_seq = None
 
 
 class _Names:
@@ -510,6 +551,7 @@ def _call(asked: _Asked, names: _Names) -> Call:
         latency_ms=latency,
         request_bytes=request.size_bytes,
         response_bytes=size,
+        response_redacted=bool(answer.redacted) if answer is not None else False,
     )
 
 

@@ -63,6 +63,15 @@ _RATES_PER_MILLION: dict[str, tuple[float, float]] = {
 }
 
 
+def _token_count(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def _priced_endpoint(url: str) -> bool:
+    """A custom/OpenAI-compatible or local endpoint does not imply the public API price."""
+    return url.rstrip("/") in (DEFAULT_OPENAI_URL, DEFAULT_ANTHROPIC_URL)
+
+
 def calculate_cost(model: str | None, input_tokens: int, output_tokens: int, *, batch: bool = False) -> float | None:
     """Calculate token cost in USD with standard pricing and optional 50% batch discount."""
     if not model:
@@ -182,16 +191,21 @@ async def openai_direct_ask(
 
     content = choices[0].get("message", {}).get("content", "")
     usage = data.get("usage", {})
-    prompt_tokens = usage.get("prompt_tokens", 0)
-    completion_tokens = usage.get("completion_tokens", 0)
-    cost = calculate_cost(model, prompt_tokens, completion_tokens, batch=False)
+    prompt_tokens = _token_count(usage.get("prompt_tokens"))
+    completion_tokens = _token_count(usage.get("completion_tokens"))
+    cost = calculate_cost(model, prompt_tokens, completion_tokens) if _priced_endpoint(url) and prompt_tokens is not None and completion_tokens is not None else None
+    details = usage.get("prompt_tokens_details") or {}
+    cached = _token_count(details.get("cached_tokens")) if isinstance(details, dict) else None
 
     return Reply(
         ask.key,
         text=content,
         model=data.get("model", model),
-        tokens_out=completion_tokens if isinstance(completion_tokens, int) else None,
+        tokens_in=prompt_tokens,
+        cached_input_tokens=cached,
+        tokens_out=completion_tokens,
         cost_usd=cost,
+        cost_source="local_estimate" if cost is not None else None,
     )
 
 
@@ -320,15 +334,19 @@ async def openai_batch_results(
             choices = body.get("choices", [])
             text = choices[0].get("message", {}).get("content", "") if choices else ""
             usage = body.get("usage", {})
-            prompt_tokens = usage.get("prompt_tokens", 0)
-            completion_tokens = usage.get("completion_tokens", 0)
-            cost = calculate_cost(model, prompt_tokens, completion_tokens, batch=True)
+            prompt_tokens = _token_count(usage.get("prompt_tokens"))
+            completion_tokens = _token_count(usage.get("completion_tokens"))
+            cost = calculate_cost(model, prompt_tokens, completion_tokens, batch=True) if _priced_endpoint(url) and prompt_tokens is not None and completion_tokens is not None else None
+            details = usage.get("prompt_tokens_details") or {}
             replies[key] = Reply(
                 key,
                 text=text,
                 model=body.get("model", model),
-                tokens_out=completion_tokens if isinstance(completion_tokens, int) else None,
+                tokens_in=prompt_tokens,
+                cached_input_tokens=_token_count(details.get("cached_tokens")) if isinstance(details, dict) else None,
+                tokens_out=completion_tokens,
                 cost_usd=cost,
+                cost_source="local_estimate" if cost is not None else None,
             )
         except (ValueError, KeyError, IndexError) as exc:
             continue
@@ -387,16 +405,20 @@ async def anthropic_direct_ask(
             text = block.get("text", "")
 
     usage = data.get("usage", {})
-    input_tokens = usage.get("input_tokens", 0)
-    output_tokens = usage.get("output_tokens", 0)
-    cost = calculate_cost(model, input_tokens, output_tokens, batch=False)
+    input_tokens = _token_count(usage.get("input_tokens"))
+    output_tokens = _token_count(usage.get("output_tokens"))
+    cost = calculate_cost(model, input_tokens, output_tokens) if _priced_endpoint(url) and input_tokens is not None and output_tokens is not None else None
+    cached = _token_count(usage.get("cache_read_input_tokens"))
 
     return Reply(
         ask.key,
         text=text,
         model=data.get("model", model),
-        tokens_out=output_tokens if isinstance(output_tokens, int) else None,
+        tokens_in=input_tokens,
+        cached_input_tokens=cached,
+        tokens_out=output_tokens,
         cost_usd=cost,
+        cost_source="local_estimate" if cost is not None else None,
     )
 
 
@@ -531,15 +553,18 @@ async def anthropic_batch_results(
                 if block.get("type") == "text":
                     text = block.get("text", "")
             usage = message.get("usage", {})
-            input_tokens = usage.get("input_tokens", 0)
-            output_tokens = usage.get("output_tokens", 0)
-            cost = calculate_cost(model, input_tokens, output_tokens, batch=True)
+            input_tokens = _token_count(usage.get("input_tokens"))
+            output_tokens = _token_count(usage.get("output_tokens"))
+            cost = calculate_cost(model, input_tokens, output_tokens, batch=True) if _priced_endpoint(url) and input_tokens is not None and output_tokens is not None else None
             replies[key] = Reply(
                 key,
                 text=text,
                 model=message.get("model", model),
-                tokens_out=output_tokens if isinstance(output_tokens, int) else None,
+                tokens_in=input_tokens,
+                cached_input_tokens=_token_count(usage.get("cache_read_input_tokens")),
+                tokens_out=output_tokens,
                 cost_usd=cost,
+                cost_source="local_estimate" if cost is not None else None,
             )
         except (ValueError, KeyError, IndexError):
             continue

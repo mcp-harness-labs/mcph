@@ -7,7 +7,7 @@
 # your plan or your API credit. Run it from this folder, with `mcph[gateway]`, `mcp>=2`, `claude` and
 # `codex` installed and signed in, and `python` on the PATH. The last commands read the files that the
 # first ones wrote, and ask nothing of a model except the judge of step 5.
-# Pass --reports-only to re-record steps 6-9 from the committed reports without live model calls.
+# Pass --reports-only to re-record steps 6-11 from committed reports and trace without live model calls.
 set -u
 cd "$(dirname "$0")"
 if [[ "${1:-}" == "--reports-only" ]]; then
@@ -64,6 +64,10 @@ record 6-report-print.txt mcph eval report print reports/base.json
 record 7-report-diff.txt mcph eval report diff reports/base.json reports/head.json
 record 8-report-diff-fail.txt mcph eval report diff reports/base.json reports/head.json --fail-on-regression --score-drop 0.2
 record 9-report-diff-markdown.txt mcph eval report diff reports/base.json reports/head.json --markdown
+
+# 10. and 11. actual observed tool footprint from the committed trace; no agent, server or judge is called.
+record 10-observed-footprint.txt mcph eval run suites/orders.yaml --task cancel-an-order --trace traces/cancel-an-order.jsonl --no-judge --report reports/observed.json
+record 11-observed-report-print.txt mcph eval report print reports/observed.json
 
 # The long outputs are shown in parts on the pages. The parts are cut from the same text, not from another
 # run: the command line of the output, then the lines that are wanted.

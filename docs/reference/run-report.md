@@ -22,6 +22,7 @@ The machine-readable form of this document is [run-report.schema.json](https://m
 | `outcomes` | list | What the runs of each task in each cell came to: how many passed, the pass rate and pass^k (see below). Missing for recorded traces. |
 | `summary` | object | `traces` (how many were checked), `failed_traces` (the traces with a failed check, whatever the pass rate), `checks`: the counts of every trace added up (see `counts`), and `judges`, when a judge was asked about a rubric: what each judge did (see [A judge](#a-judge)). |
 | `results` | list | One object for each trace, in the order they were given or run. |
+| `batches` | list | Submitted provider batches, their status and saved ask identities for safe collection (see [Batch usage](#batch-usage)). |
 
 ### A result
 
@@ -39,6 +40,7 @@ The machine-readable form of this document is [run-report.schema.json](https://m
 | `counts` | object | How many checks ended each way: `passed`, `failed`, `skipped`, `off`. |
 | `settings` | object | What the session checks ran with: the settings of the suite, with what the task put on top. Two reports that differ in a limit differ in what the checks were asked, not only in what they found. |
 | `run` | object | How the agent was run, when mcph ran it for this trace (`mcph eval`). Missing for a trace that was recorded and given with `--trace`. See below. |
+| `mcp_footprint` | object | Observed client-visible definition snapshots and tool reply sizes (see [Observed footprint](#observed-footprint)). Missing in historical reports. |
 | `checks` | list | One object for each check, in the order the text of `mcph eval` has them: `agent_finished` first when there is a `run`, then the task checks, then the session checks, then the rubrics of the task. |
 
 ### An outcome
@@ -82,7 +84,14 @@ A cell is one way of running a suite: a runner, a model and a target (see [Runni
 | `answer` | string | What the agent answered: what the command printed, or, for `claude` and `codex`, the result it reported. Missing when there was none. |
 | `problem` | string | Why the run did not end well, as a sentence: `the command exited with 3`, `the command did not finish in 120 s and was stopped`, `claude ended without an answer (max_turns)`; when the command exited with an error and the agent said why, both: `the command exited with 1: codex ended without an answer (...)`. Missing when it ended well. |
 | `stderr_tail` | string | The end of what the command wrote to its standard error. Missing when it wrote nothing. |
-| `agent` | object | What the agent reported about itself. For `claude`: `agent` (`claude`), `version`, `model`, `turns`, `cost_usd`, and `mcp_servers` and `tools`: **the MCP servers and the tools that it had**, which is what the sandbox left it (the server under test and its tools, and nothing else: mcph stops a run that has more). For `codex`: `agent` (`codex`) and `tokens` (`input_tokens`, `cached_input_tokens`, `output_tokens`, `reasoning_output_tokens`, added up over its turns): it does not say which servers and tools it had, so mcph checks what it does instead (see [the sandbox of `codex`](../agents/sandbox.md#codex)). Missing for a command that reports nothing. |
+| `agent` | object | The agent's original details, retained as before: `claude` reports its version, model, turns, cost, usage and sandboxed tools; `codex` reports token counts; a command may report nothing. |
+| `usage` | object | Typed counters from the CLI where available: `source` (`cli`, `replay`, `unknown`), optional `model`, `input_tokens`, `cached_input_tokens`, `output_tokens`, `cost_usd` and `cost_source` (`cli_reported`). `budget_cap_usd` is the configured **limit**, not measured spend. `replay` records no historical agent spend. Missing in historical reports. |
+
+### Observed footprint
+
+`mcp_footprint` is derived from the recorded client-facing MCP frames only, including the gateway's **exposed names**, not an upstream total. It has `list_requests` (including unanswered requests), `lists` (observations of a full pagination sequence, each with its first `seq`, `complete`, `redacted`, `definitions`, and optional totals `serialized_bytes`, `estimated_tokens`), `peak` (the zero-based index into `lists` of the largest complete, unredacted list), and `replies` (one per client `tools/call`). A list with a cursor that never finishes is marked incomplete. An absent `peak` is **unknown**, not zero tools. If a list was redacted, the definition sizes and totals are omitted; no redacted text is guessed. Each definition gives its offered `name` and optional `serialized_bytes`/`estimated_tokens`: compact JSON of the *entire recorded definition*, not original wire bytes or model-billed input. These are heuristic text-token estimates, not a per-turn schema tax. The report saves sizes, not the definition bodies.
+
+A reply entry contains its request `seq`, offered tool `name`, `outcome`, and optional `frame_bytes` (the entire original JSON-RPC response, before redaction); `redacted` and `non_text` qualify any text estimate. `text_tokens` is estimated only for complete unredacted text content or a protocol error message; a non-text or unanswered call has none. Original raw frame bytes are not retained in the trace, only their measured lengths. These saved values let `mcph eval report print` work after the trace file is gone.
 
 ### A check
 
@@ -132,9 +141,11 @@ Says who judged a rubric, and what it took. It is the `judge` of a check; the `j
 | `model` | string | The model: the one the judge said it used (`claude` says), else the `model` that the judge is set to. Missing when neither is known (a command with no `model`, `codex` with none). |
 | `prompt_version` | integer | The version of the wording that mcph gave the judge. Scores that have another version were not asked the same way, and are not comparable. |
 | `samples` | integer | How many answers the verdicts are made of: the `samples` of the judge, fewer when some gave none, `0` when none did (the rubric is then `skipped`). |
-| `tokens_out` | integer | What the judge reported to have written, over the answers that were asked for this result. Missing when it reported none (a command does not), and when nothing was asked for this result (`cached`). |
-| `cost_usd` | number | What the judge reported to have cost, in dollars, over the same answers (`claude` says; `codex` and a command do not). Missing as `tokens_out` is. |
-| `cached` | boolean | No judgment was asked for this result: the answer was kept from before (`.mcph/judge/`), or another result of the same report had the same request, and the first one of them counts what it cost. |
+| `tokens_in`, `cached_input_tokens`, `tokens_out` | integers | Only counters the judge actually supplied over asks for this result, including retries and failed attempts that reported usage. Missing does not mean zero. |
+| `cost_usd`, `cost_source` | number, string | Known **new** USD spend for this result; `cli_reported` is what the CLI stated, `local_estimate` is computed from API usage and known published model rates (including the batch discount), *not* a provider bill. No price for custom/local endpoints or unknown models. Missing means unknown. |
+| `cached` | boolean | No new judgment was asked for this result: the answer came from `.mcph/judge/`, or an identical request in this run was already submitted; only its first owner receives new usage. |
+| `pending` | boolean | `true` while an async provider batch has not been collected. A pending rubric has no completed judgment, not a failed attempt; historical reports omit this field. |
+| `budget_cap_usd` | number | Configured maximum for one Claude CLI judge process; this is **not** measured spend, and repeats/retries may run separate processes. Missing for API, Codex and command judges. |
 
 The `judges` of the `summary` have, for each judge that was asked about a rubric of the results:
 
@@ -144,7 +155,12 @@ The `judges` of the `summary` have, for each judge that was asked about a rubric
 | `rubrics` | integer | How many rubrics of the results it judged, or was to judge and failed. |
 | `cached` | integer | How many of them were not asked. |
 | `failed` | integer | How many it gave no answer for: their checks are `skipped`. |
-| `tokens_out`, `cost_usd` | integer, number | What it reported to have written and to have cost, over what was asked for this report. Missing when it reported none. |
+| `tokens_in`, `cached_input_tokens`, `tokens_out`, `cost_usd` | integers, number | Known new usage summed over this report. A partial sum is **not** a complete bill. |
+| `cost_source`, `cost_coverage`, `input_coverage`, `output_coverage`, `pending` | strings, integer | Whether a known amount was `cli_reported`, `local_estimate` or mixed; known-cost and token-count coverage over chargeable rubrics (for example `2/3`); and how many rubrics still await collection. Optional for older reports. Pending is not failed. |
+
+### Batch usage
+
+`batches[]` stores the provider's batch id, judge, model, status (`submitted` or `completed`), timestamps, and submitted ask count. New reports also store `works[]`: for each deduplicated request, the exact `sample_keys`, `submitted_keys`, asked criterion ids, plus `targets` (result index and check id, with **that target's own** scoring rubric and missing-material reasons, for every run sharing the request). This is necessary because a report alone cannot recreate the original judgment prompt or cache key: the trace may be gone and other rubrics may use the same criterion id. Collection matches replies **only** by these keys, validates answers, and counts new usage once for the first target. An invalid/failed reply may still have cost; a batch item with no reply remains unknown. Re-collecting a completed report does not count the same charges twice. An older report without these identities is readable and printable, but if its pending checks cannot be attributed safely, collection refuses it instead of guessing.
 
 ## Reading a report
 

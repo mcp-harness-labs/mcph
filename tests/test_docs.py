@@ -288,8 +288,11 @@ def test_the_recorded_trace_of_the_client_test_example_gives_the_recorded_checks
 def test_the_eval_example_keeps_the_trace_and_the_two_reports_of_its_runs():
     folder = EXAMPLES_DIR / "eval"
     assert (folder / "traces" / "cancel-an-order.jsonl").is_file()
-    for name in ("base", "head"):
+    for name in ("base", "head", "observed"):
         assert (folder / "reports" / f"{name}.json").is_file()
+    observed = json.loads((folder / "reports" / "observed.json").read_text(encoding="utf-8"))
+    assert observed["results"][0]["mcp_footprint"]["peak"] == 0
+    assert str(ROOT) not in json.dumps(observed)
 
 
 def test_the_broken_project_of_the_eval_example_differs_from_the_good_one_only_in_its_server():
@@ -325,6 +328,8 @@ EVAL_REPEATABLE = [
     ("7-report-diff", 0),
     ("8-report-diff-fail", 1),
     ("9-report-diff-markdown", 0),
+    ("10-observed-footprint", 0),
+    ("11-observed-report-print", 0),
 ]
 
 

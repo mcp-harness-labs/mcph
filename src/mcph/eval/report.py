@@ -8,6 +8,7 @@ from pathlib import Path
 
 from mcph.eval.checks import CheckResult, CriterionVerdict, Verdict
 from mcph.eval.judge_totals import JudgeTotal, judge_totals
+from mcph.eval.measure import MCPFootprint, ModelUsage
 from mcph.eval.outcome import Outcome, outcomes
 from mcph.eval.record import RunRecord
 from mcph.eval.run import TraceResult
@@ -30,6 +31,9 @@ def format_results(results: Sequence[TraceResult]) -> str:
     text = "\n\n".join(_block(result) for result in results)
     for grid in _grids(results):
         text += "\n\n" + grid
+    if len(results) > 1:
+        if summary := _measurement_summary(results):
+            text += "\n\n" + summary
     if totals := judge_totals(results):
         text += "\n\n" + "\n".join(_judged(total) for total in totals)
     if len(results) > 1:
@@ -41,18 +45,33 @@ def format_results(results: Sequence[TraceResult]) -> str:
 
 
 def _judged(total: JudgeTotal) -> str:
-    """What a judge did, in a line: ``Judge sonnet: 12 rubrics judged (3 from the cache), $0.1134, 3,744 tokens out.``"""
+    """What a judge did, with the provenance and coverage of known new spend."""
     notes = []
     if total.cached:
         notes.append(f"{total.cached} from the cache")
     if total.failed:
         notes.append(f"{total.failed} failed")
+    if total.pending:
+        notes.append(f"{total.pending} pending")
     line = f"Judge {total.name}: {plural(total.rubrics, 'rubric')} judged" + (f" ({', '.join(notes)})" if notes else "")
     if total.cost_usd is not None:
-        line += f", ${total.cost_usd:.4f}"
+        source = {"cli_reported": "CLI-reported", "local_estimate": "locally estimated", "mixed": "mixed sources"}.get(total.cost_source)
+        line += f", ${total.cost_usd:.4f}" + (f" ({source}, {total.cost_coverage} chargeable rubrics)" if source else "")
+    if total.tokens_in is not None:
+        line += f", {total.tokens_in:,} tokens in" + (
+            f" ({total.input_coverage} chargeable rubrics)" if _partial_coverage(total.input_coverage) else ""
+        )
+    if total.cached_input_tokens:
+        line += f", {total.cached_input_tokens:,} cached input tokens"
     if total.tokens_out is not None:
-        line += f", {total.tokens_out:,} tokens out"
+        line += f", {total.tokens_out:,} tokens out" + (
+            f" ({total.output_coverage} chargeable rubrics)" if _partial_coverage(total.output_coverage) else ""
+        )
     return line + "."
+
+
+def _partial_coverage(coverage: str | None) -> bool:
+    return bool(coverage and coverage.split("/")[0] != coverage.split("/")[1])
 
 
 def format_prompt_result(result: TraceResult, analysis: Analysis) -> str:
@@ -152,6 +171,8 @@ def _block(result: TraceResult) -> str:
     if not (result.repetition is not None and result.repetition.of > 1 and not result.failed):
         for check in result.checks:
             lines += _check_lines(check)
+    lines += _measurement_lines(result.mcp_footprint, result.agent_usage)
+    lines += _judge_usage_lines(result)
     return "\n".join([*lines, "", _summary(result)])
 
 
@@ -178,9 +199,106 @@ def _how_it_went(run: RunRecord) -> str:
     if (cost := run.agent.get("cost_usd")) is not None:
         how += f", ${cost:.4f}"
     tokens = run.agent.get("tokens")
-    if isinstance(tokens, dict) and tokens:  # what codex says it used, in place of turns and cost
-        how += f", {tokens.get('input_tokens', 0):,} tokens in and {tokens.get('output_tokens', 0):,} out"
+    if isinstance(tokens, dict) and tokens:  # what codex reported; missing counters are not zero
+        inputs, outputs = tokens.get("input_tokens"), tokens.get("output_tokens")
+        if isinstance(inputs, int) and isinstance(outputs, int):
+            how += f", {inputs:,} tokens in and {outputs:,} out"
+        elif isinstance(inputs, int):
+            how += f", {inputs:,} tokens in"
+        elif isinstance(outputs, int):
+            how += f", {outputs:,} tokens out"
     return how
+
+
+def _measurement_lines(mcp: MCPFootprint | None, usage: ModelUsage | None) -> list[str]:
+    lines: list[str] = []
+    if mcp is not None:
+        if mcp.peak is None:
+            lines.append(f"  MCP definitions: no complete unredacted tools/list ({mcp.list_requests} requests)")
+        else:
+            peak = mcp.lists[mcp.peak]
+            lines.append(
+                f"  MCP definitions: peak {plural(len(peak.definitions), 'tool')}, "
+                f"~{peak.serialized_bytes:,} serialized bytes, ~{peak.estimated_tokens:,} heuristic tokens "
+                f"({plural(len(mcp.lists), 'observation')}; not billed input)"
+            )
+            for item in sorted(peak.definitions, key=lambda d: d.serialized_bytes or 0, reverse=True)[:3]:
+                lines.append(f"    {item.name}: ~{item.serialized_bytes:,} bytes, ~{item.estimated_tokens:,} tokens")
+        known = [reply for reply in mcp.replies if reply.frame_bytes is not None]
+        if mcp.replies:
+            lines.append(
+                f"  MCP replies: {sum(reply.frame_bytes for reply in known):,} original frame bytes "
+                f"({len(known)}/{len(mcp.replies)} replies; redacted/non-text estimates omitted)"
+            )
+            for reply in sorted(known, key=lambda r: r.frame_bytes or 0, reverse=True)[:3]:
+                note = "redacted" if reply.redacted else "includes non-text" if reply.non_text else (
+                    f"~{reply.text_tokens:,} text tokens" if reply.text_tokens is not None else "text unknown"
+                )
+                lines.append(f"    seq {reply.seq} {reply.name}: {reply.frame_bytes:,} bytes ({reply.outcome}; {note})")
+    if usage is not None:
+        if usage.source == "replay":
+            lines.append("  Agent usage: replay; original agent usage and spend unknown")
+        else:
+            counts = [
+                f"{value:,} {label}" for value, label in (
+                    (usage.input_tokens, "input tokens"),
+                    (usage.cached_input_tokens, "cached input tokens"),
+                    (usage.output_tokens, "output tokens"),
+                ) if value is not None
+            ]
+            if usage.cost_usd is not None:
+                counts.append(f"${usage.cost_usd:.4f} ({'CLI-reported' if usage.cost_source == 'cli_reported' else 'locally estimated'})")
+            if usage.budget_cap_usd is not None:
+                counts.append(f"${usage.budget_cap_usd:.2f} configured budget cap (not spend)")
+            lines.append("  Agent usage: " + (", ".join(counts) if counts else "not reported"))
+    return lines
+
+
+def _judge_usage_lines(result: TraceResult) -> list[str]:
+    records = [check.judge for check in result.checks if check.judge is not None]
+    if not any(record.tokens_in is not None or record.cost_source or record.pending or record.budget_cap_usd for record in records):
+        return []  # old reports have no provenance fields; preserve their printed output
+    paid = [record for record in records if not record.cached and not record.pending]
+    parts = []
+    for field, label in (("tokens_in", "tokens in"), ("cached_input_tokens", "cached input tokens"), ("tokens_out", "tokens out")):
+        known = [getattr(record, field) for record in records if getattr(record, field) is not None]
+        if known:
+            parts.append(f"{sum(known):,} {label}")
+    for source, label in (("cli_reported", "CLI-reported"), ("local_estimate", "locally estimated")):
+        costs = [record.cost_usd for record in records if record.cost_source == source and record.cost_usd is not None]
+        if costs:
+            parts.append(f"${sum(costs):.4f} {label} ({len(costs)}/{len(paid)} charged rubrics)")
+    if paid and not any(record.cost_usd is not None for record in paid):
+        parts.append("USD cost unknown")
+    caps = sorted({record.budget_cap_usd for record in records if record.budget_cap_usd is not None})
+    if caps:
+        parts.append("/".join(f"${cap:.2f}" for cap in caps) + " configured cap per CLI judgment (not spend)")
+    if pending := sum(bool(record.pending) for record in records):
+        parts.append(f"{pending} pending (cost unknown)")
+    return ["  Judge usage: " + (", ".join(parts) if parts else "unknown")]
+
+
+def _measurement_summary(results: Sequence[TraceResult]) -> str:
+    measured = [result.mcp_footprint for result in results if result.mcp_footprint is not None]
+    if not measured:
+        return ""
+    lists = sum(any(item.complete and not item.redacted for item in mcp.lists) for mcp in measured)
+    replies = [reply for mcp in measured for reply in mcp.replies]
+    known = [reply.frame_bytes for reply in replies if reply.frame_bytes is not None]
+    lines = [
+        f"Observed MCP: complete unredacted lists in {lists}/{len(results)} traces; "
+        f"{sum(known):,} original tool reply frame bytes ({len(known)}/{len(replies)} answered)."
+    ]
+    usages = [result.agent_usage for result in results if result.agent_usage is not None and result.agent_usage.source != "replay"]
+    for field, label in (("input_tokens", "input"), ("cached_input_tokens", "cached input"), ("output_tokens", "output")):
+        counts = [getattr(usage, field) for usage in usages if getattr(usage, field) is not None]
+        if counts:
+            lines.append(f"Agent reported {label} tokens: {sum(counts):,} ({len(counts)}/{len(usages)} runs; missing is unknown).")
+    for source, label in (("cli_reported", "CLI-reported"), ("local_estimate", "locally estimated")):
+        costs = [u.cost_usd for u in usages if u.cost_source == source and u.cost_usd is not None]
+        if costs:
+            lines.append(f"Agent {label} spend: ${sum(costs):.4f} ({len(costs)}/{len(usages)} runs; missing is unknown).")
+    return "\n".join(lines)
 
 
 def _check_lines(check: CheckResult) -> list[str]:

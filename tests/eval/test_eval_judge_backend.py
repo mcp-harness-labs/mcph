@@ -686,7 +686,7 @@ def test_the_answer_of_codex_is_its_last_message_and_the_reply_says_how_many_tok
     reply = one(Judge(preset="codex"), "the prompt")
 
     assert json.loads(codex.read_text())["prompt"] == "the prompt"
-    assert reply == Reply("k", text='{"criteria": []}', tokens_out=30)  # it says no cost, and no model
+    assert reply == Reply("k", text='{"criteria": []}', tokens_in=1200, cached_input_tokens=1000, tokens_out=30)  # no cost or model
 
 
 def test_a_codex_that_fails_says_why(codex, monkeypatch):

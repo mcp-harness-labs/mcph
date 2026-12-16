@@ -1,0 +1,21 @@
+$ mcph eval report print reports/observed.json
+Checks of traces/cancel-an-order.jsonl (task cancel-an-order)
+  OK     expect_tools
+  SKIP   answer: a recorded trace has no answer: the final text of the agent is not part of the traffic
+  OK     no_tool_errors
+  OK     args_match_schema
+  OK     no_unknown_tools
+  OK     no_repeats
+  OFF    latency_under
+  OFF    response_size_under
+  OK     session_complete
+  OK     valid_frames
+  OFF    rubric.order-handling
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
+
+7 checks passed, 1 skipped, 3 off.

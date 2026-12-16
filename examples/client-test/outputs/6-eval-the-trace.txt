@@ -10,5 +10,11 @@ Checks of traces/cancel-order.jsonl (task cancel-order)
   OFF    response_size_under
   OK     session_complete
   OK     valid_frames
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
 
 7 checks passed, 1 skipped, 2 off.

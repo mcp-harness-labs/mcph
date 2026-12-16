@@ -20,7 +20,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -466,7 +466,7 @@ async def _run_all(
 def _checked(made: _Held, no_judge: bool, scored: Mapping[str, CheckResult]) -> TraceResult:
     """What the checks make of a run that was made, with the checks of its rubrics that the judge made (``scored``)."""
     run = made.run
-    return check_subject(
+    result = check_subject(
         made.path,
         made.subject,
         run.suite.suite.settings_for(run.task),
@@ -479,6 +479,9 @@ def _checked(made: _Held, no_judge: bool, scored: Mapping[str, CheckResult]) -> 
         scored=scored,
         custom_checks=run.custom_checks,
     )
+    if run.cell.runner_settings.preset == "claude" and result.agent_usage is not None:
+        result = replace(result, agent_usage=result.agent_usage.model_copy(update={"budget_cap_usd": run.cell.runner_settings.max_budget_usd}))
+    return result
 
 
 
@@ -516,7 +519,8 @@ async def _submit_batches(
     batches: list[BatchEntry] = []
     if asked:
         answers, batches = await submit_batch_runs(
-            [item for _, item in asked], config.base_dir / CACHE_DIR, use_cache=plan.use_cache, progress=progress
+            [item for _, item in asked], config.base_dir / CACHE_DIR,
+            indices=[index for index, _ in asked], use_cache=plan.use_cache, progress=progress
         )
         for (index, _), checks in zip(asked, answers, strict=True):
             scored[index] = checks

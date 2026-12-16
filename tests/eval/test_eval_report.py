@@ -1,5 +1,6 @@
 """The text of ``mcph eval``."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -167,7 +168,7 @@ def test_a_recorded_trace_has_no_line_about_a_run():
             {"agent": {"tokens": {"input_tokens": 27354, "cached_input_tokens": 23808, "output_tokens": 141, "reasoning_output_tokens": 12}}},
             "  ran agent in 1.5 s, exit code 0, 27,354 tokens in and 141 out",
         ),
-        ({"agent": {"tokens": {"output_tokens": 9}}}, "  ran agent in 1.5 s, exit code 0, 0 tokens in and 9 out"),
+        ({"agent": {"tokens": {"output_tokens": 9}}}, "  ran agent in 1.5 s, exit code 0, 9 tokens out"),
         ({"agent": {"tokens": {}}}, "  ran agent in 1.5 s, exit code 0"),
         ({"agent": {"tokens": "many"}}, "  ran agent in 1.5 s, exit code 0"),
     ],
@@ -596,6 +597,25 @@ def test_a_judge_that_judged_a_rubric_has_a_line_with_what_it_cost_after_the_che
     text = format_results([with_a_judge(judge_record())])
 
     assert text.endswith("\n\nJudge sonnet: 1 rubric judged, $0.0100, 100 tokens out.")
+
+
+def test_new_judge_usage_shows_provenance_pending_and_per_run_coverage():
+    paid = replace(judge_record(), tokens_in=42, cost_source="cli_reported")
+    pending = replace(judge_record("api", kind="openai", samples=0, tokens_out=None, cost_usd=None), pending=True)
+    text = format_results([with_a_judge(paid), with_a_judge(pending, path="pending.jsonl")])
+    assert "Judge usage: 42 tokens in, 100 tokens out, $0.0100 CLI-reported (1/1 charged rubrics)" in text
+    assert "Judge usage: 1 pending (cost unknown)" in text
+    assert "Judge api: 1 rubric judged (1 pending)." in text
+    assert "Judge sonnet: 1 rubric judged, $0.0100 (CLI-reported, 1/1 chargeable rubrics), 42 tokens in, 100 tokens out." in text
+
+
+def test_partial_judge_usage_is_labeled_in_the_aggregate():
+    first = replace(judge_record(), tokens_in=23, cost_source="cli_reported")
+    second = replace(judge_record(), tokens_in=None, tokens_out=None, cost_usd=None)
+    text = format_results([with_a_judge(first, second)])
+    assert "Judge sonnet: 2 rubrics judged, $0.0100 (CLI-reported, 1/2 chargeable rubrics), " in text
+    assert "23 tokens in (1/2 chargeable rubrics)" in text
+    assert "100 tokens out (1/2 chargeable rubrics)" in text
 
 
 def test_the_cost_has_four_decimals_and_the_tokens_have_a_separator_for_thousands():

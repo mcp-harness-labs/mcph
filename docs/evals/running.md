@@ -86,7 +86,7 @@ The blocks are followed by the **grids**, which are what to read first when ther
 ### What `mcph` writes
 
 - **A trace of every run**, `.mcph/traces/<run>-<suite>-<cell>-<task>-r<n>.jsonl`, next to `mcph.yaml` and out of Git. It is exactly the trace of [Inspecting Traces](../proxy/traces.md): `mcph trace print FILE` shows what the agent did.
-- **A report of the whole run**, a JSON file (its format is on [Run Report](../reference/run-report.md)), `.mcph/evals/<run>-<suites>.json`, or the file of `--report FILE`. `mcph eval report print FILE` prints it again, and `mcph eval report diff` compares two ([Printing Reports](report-print.md), [Comparing Reports](report-diff.md)). `--junit FILE` also writes JUnit XML, for the test reports of CI.
+- **A report of the whole run**, a JSON file (its format is on [Run Report](../reference/run-report.md)), `.mcph/evals/<run>-<suites>.json`, or the file of `--report FILE`. It saves the observed client-facing `tools/list` footprint, tool reply-frame bytes, and whatever agent and judge usage was actually reported. `mcph eval report print FILE` prints these again even without the traces; `mcph eval report diff` compares outcomes and scores, **not** these new measurements ([Printing Reports](report-print.md), [Comparing Reports](report-diff.md)). `--junit FILE` also writes JUnit XML, for the test reports of CI.
 
 ### What `mcph` does for each run
 
