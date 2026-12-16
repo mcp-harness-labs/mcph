@@ -26,7 +26,7 @@ Shareable **packs** bundle `doctor` rules and `eval` rubrics so every team's ser
 | **Inspect recorded traces** | [`mcph trace print`](proxy/traces.md#reading-a-trace) | Prints a trace in plain words: the tools offered, every call, what went wrong. |
 | **Test single prompts with an agent** | [`mcph agent test`](agents/client-test.md) | Runs one prompt with an agent (`claude`, `codex`, or from `agents:`) against your server and shows the answer and the calls. |
 | **Run multi-turn scored eval suites** | [`mcph eval run`](evals/running.md) | Runs tasks with an agent, as often as you say, checks each session and, if you ask for it, has a judge score it. |
-| **Compare eval reports for regressions** | [`mcph report diff`](evals/report-diff.md) | Says which tasks stopped passing, and which scores fell. |
+| **Compare eval reports for regressions** | [`mcph eval report diff`](evals/report-diff.md) | Says which tasks stopped passing, and which scores fell. |
 | **Extend rules & rubrics** | [`mcph pack`](extending/packs.md) | Packs hold rules for `doctor` and rubrics for `eval`. |
 
 ## Install

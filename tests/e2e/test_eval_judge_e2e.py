@@ -305,7 +305,7 @@ def test_a_report_that_is_printed_again_has_the_lines_of_the_judges(project, fak
     suite = judged_suite(project)
     report_of(project, suite)
 
-    printed = project.mcph("report", "print", str(project.root / "report.json"))
+    printed = project.mcph("eval", "report", "print", str(project.root / "report.json"))
 
     assert printed.exit_code == 0, printed.output
     assert printed.stdout.rstrip().splitlines()[-1] == "Judge sonnet: 1 rubric judged, $0.0123, 40 tokens out."
@@ -339,7 +339,7 @@ def test_a_task_that_is_run_twice_has_a_grid_of_the_mean_score_of_its_rubric_and
     assert f"\n{GRID}\n" in result.output and result.output.index("Results of each task of") < result.output.index(GRID)
     (outcome,) = report["outcomes"]
     assert outcome["scores"] == [{"rubric": "order-handling", "scored": 2, "mean": pytest.approx(2 / 3)}]
-    assert f"\n{GRID}\n" in project.mcph("report", "print", str(project.root / "report.json")).output
+    assert f"\n{GRID}\n" in project.mcph("eval", "report", "print", str(project.root / "report.json")).output
 
 
 def test_with_require_scores_a_rubric_whose_judge_failed_is_a_failure_and_the_report_says_so(project, fake_claude, judge_log, monkeypatch):
@@ -364,8 +364,8 @@ def test_a_fall_of_the_mean_score_between_two_runs_is_a_score_drop_and_fails_the
     monkeypatch.setenv("FAKE_CLAUDE_VERDICTS", "states_outcome=not_met")
     head = kept_report(project, "head.json", suite, "--no-cache")
 
-    shown = project.mcph("report", "diff", base, head, "--score-drop", "0.1")
-    failed = project.mcph("report", "diff", base, head, "--score-drop", "0.1", "--fail-on-regression", "--markdown")
+    shown = project.mcph("eval", "report", "diff", base, head, "--score-drop", "0.1")
+    failed = project.mcph("eval", "report", "diff", base, head, "--score-drop", "0.1", "--fail-on-regression", "--markdown")
 
     assert shown.exit_code == 0, shown.output
     assert "Regressions (1): tasks that passed in the base and do not pass in the head\n  order-tracking  lookup  agent/orders  OK -> FAIL\n" in shown.output
@@ -373,7 +373,7 @@ def test_a_fall_of_the_mean_score_between_two_runs_is_a_score_drop_and_fails_the
     assert "  order-tracking  lookup  agent/orders  order-handling  1.00 -> 0.67  -0.33 DROP\n" in shown.output
     assert shown.output.rstrip().endswith("Compared 1 mean score of rubrics: 1 changed, 0 unchanged; 1 score drop (a fall of 0.10 or more).")
     assert failed.exit_code == 1
-    assert failed.output.startswith("### mcph report diff: 1 regression, 1 score drop\n")
+    assert failed.output.startswith("### mcph eval report diff: 1 regression, 1 score drop\n")
     assert "| order-tracking | lookup | agent/orders | order-handling | 1.00 | **0.67** | -0.33 **DROP** |" in failed.output
 
 
@@ -384,10 +384,10 @@ def test_scores_that_another_judge_gave_cannot_be_compared_and_a_rubric_that_was
     monkeypatch.setenv("FAKE_CLAUDE_JUDGE_MODE", "invalid")
     not_scored = kept_report(project, "not-scored.json", suite, "--no-cache")
 
-    other = project.mcph("report", "diff", base, by_gpt, "--fail-on-regression")
-    dropped = project.mcph("report", "diff", base, by_gpt, "--score-drop", "0.1")
-    required = project.mcph("report", "diff", base, not_scored, "--require-scores")
-    allowed = project.mcph("report", "diff", base, not_scored)
+    other = project.mcph("eval", "report", "diff", base, by_gpt, "--fail-on-regression")
+    dropped = project.mcph("eval", "report", "diff", base, by_gpt, "--score-drop", "0.1")
+    required = project.mcph("eval", "report", "diff", base, not_scored, "--require-scores")
+    allowed = project.mcph("eval", "report", "diff", base, not_scored)
 
     assert other.exit_code == 0, other.output
     assert "Scores of order-handling are not comparable: the judge was sonnet (fake-judge-model) in the base and gpt (gpt-x) in the head. Pass and fail are compared as usual." in other.output

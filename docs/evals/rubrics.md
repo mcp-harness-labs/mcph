@@ -52,7 +52,7 @@ A passing rubric prints its score (and `(not gated)` when it cannot fail). A fai
   FAIL   rubric.order-handling: grounded (required): not met. The statement 'Order 1042 has shipped' is grounded in the tool result. However, the agent also states 'the specific location details aren't ...
 ```
 
-The answer was "Order 1042 has shipped. The system confirms it's been shipped, though the specific location details aren't included in the order information." The judge accepted the first sentence and faulted the second. You may think that is strict: the agent only said what the result lacks. **A judge applies the question you wrote**, so a verdict you disagree with is a reason to change the question (here: "a statement that something is not in the results is fine"), and the evidence is there to tell you which. `mcph report print` and the JSON report keep the whole of it.
+The answer was "Order 1042 has shipped. The system confirms it's been shipped, though the specific location details aren't included in the order information." The judge accepted the first sentence and faulted the second. You may think that is strict: the agent only said what the result lacks. **A judge applies the question you wrote**, so a verdict you disagree with is a reason to change the question (here: "a statement that something is not in the results is fine"), and the evidence is there to tell you which. `mcph eval report print` and the JSON report keep the whole of it.
 
 ## The mean score
 
@@ -130,7 +130,7 @@ When extending a rubric:
 - **Criteria matching a base ID** inherit unspecified fields (`question`, `needs`, `weight`, `required`) from the base criterion while overriding specified ones.
 - **`disabled: true`** on a base criterion ID excludes it from the judged and scored criteria list.
 - **New criteria** (IDs not in base) must define a `question`, and are appended to the criteria list.
-- **Provenance & Integrity:** The run report records the base pack provenance alongside the active rubric hash (`rubric: {hash: "...", pack: "core", pack_version: "1.1.0", extends: "core.mcp_session"}`), allowing `mcph report diff` to compare results accurately.
+- **Provenance & Integrity:** The run report records the base pack provenance alongside the active rubric hash (`rubric: {hash: "...", pack: "core", pack_version: "1.1.0", extends: "core.mcp_session"}`), allowing `mcph eval report diff` to compare results accurately.
 
 ### Without a judge, or with a name that is wrong
 

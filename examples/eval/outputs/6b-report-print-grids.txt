@@ -1,4 +1,4 @@
-$ mcph report print reports/base.json
+$ mcph eval report print reports/base.json
 Results of each task of orders in each cell:
                      haiku/orders
   where-is-my-order  1/2

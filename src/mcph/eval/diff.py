@@ -1,6 +1,6 @@
 """Comparing two run reports: which tasks passed in a cell before, and do not pass now.
 
-``mcph report diff BASE HEAD`` matches the *outcomes* of two reports (the runs of a task in a cell) by suite, task
+``mcph eval report diff BASE HEAD`` matches the *outcomes* of two reports (the runs of a task in a cell) by suite, task
 and cell. A **regression** is a task that passed in a cell in the base and does not pass in the head. A task
 passes when its pass rate reaches what is asked of it (its ``pass_rate``, or that of its suite), so what a
 suite accepts is not a regression: ``5/5`` to ``4/5`` where ``0.8`` is asked is a change, not a failure. The

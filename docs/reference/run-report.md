@@ -1,6 +1,6 @@
 # Run report
 
-`mcph eval` writes the results of a run as one JSON file: to `.mcph/evals/<run>-<suites>.json` by default, or to `FILE` with `--report FILE`. It is meant to be read back, by a comparison of two runs (`mcph report diff`, see [Comparing Reports](../evals/report-diff.md)), by `mcph report print`, which prints it as `mcph eval` did, by a CI job, by anything that wants to know what mcph checked and what it found, so the format is written down here and versioned.
+`mcph eval` writes the results of a run as one JSON file: to `.mcph/evals/<run>-<suites>.json` by default, or to `FILE` with `--report FILE`. It is meant to be read back, by a comparison of two runs (`mcph eval report diff`, see [Comparing Reports](../evals/report-diff.md)), by `mcph eval report print`, which prints it as `mcph eval` did, by a CI job, by anything that wants to know what mcph checked and what it found, so the format is written down here and versioned.
 
 The machine-readable form of this document is [run-report.schema.json](https://mcp-harness-labs.github.io/mcph/latest/schemas/run-report.schema.json), the JSON Schema of the report. It is generated from the models in `mcph.eval.json_report` (`python -m mcph.schema`, written to `schemas/run-report.schema.json` of the repository), and a test fails if the file and the models disagree.
 
@@ -56,7 +56,7 @@ The runs of one task of a suite in one cell of it. A task is run `repeat` times 
 | `pass_k` | boolean | Pass^k: every one of the `runs` passed, which says that the agent does the task reliably and not only sometimes. |
 | `required` | number | The pass rate that the task asks for (its `pass_rate`, or that of its suite; by default 1, every run). |
 | `passed` | boolean | `pass_rate` reaches `required`. |
-| `scores` | list | For each rubric that the task names, in the order of the checks of its runs: `rubric` (the name the task gives it: `order-handling`, `acme.session_hygiene`), `scored` (how many of the `runs` have a score for it) and `mean` (the mean of those scores, 0 to 1; missing when no run was scored). A run whose rubric was skipped (its judge failed, or nothing could be scored) has no score and is not in the mean. A rubric that every run left off (`--no-judge`) is not listed. Missing when the task names no rubric. `mcph report diff` compares the means of two reports. |
+| `scores` | list | For each rubric that the task names, in the order of the checks of its runs: `rubric` (the name the task gives it: `order-handling`, `acme.session_hygiene`), `scored` (how many of the `runs` have a score for it) and `mean` (the mean of those scores, 0 to 1; missing when no run was scored). A run whose rubric was skipped (its judge failed, or nothing could be scored) has no score and is not in the mean. A rubric that every run left off (`--no-judge`) is not listed. Missing when the task names no rubric. `mcph eval report diff` compares the means of two reports. |
 
 ### A cell
 

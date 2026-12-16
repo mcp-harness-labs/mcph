@@ -101,7 +101,7 @@ The [`examples/eval-batch`](https://github.com/mcp-harness-labs/mcph/tree/main/e
 For large evaluation matrices or headless CI pipelines, evaluations can be submitted in one step and collected later:
 
 1. **Submit:** `mcph eval --batch-submit` runs task suites against servers, submits the judgments to the provider Batch API, writes a partial report containing the batch ID, and exits immediately.
-2. **Collect:** `mcph report judge .mcph/evals/<report>.json` polls the provider until the batch finishes, downloads the verdicts into `.mcph/judge/`, scores the criteria, and finalizes the report.
+2. **Collect:** `mcph eval report judge .mcph/evals/<report>.json` polls the provider until the batch finishes, downloads the verdicts into `.mcph/judge/`, scores the criteria, and finalizes the report.
 
 ## Local Judges (Ollama & LiteLLM)
 
