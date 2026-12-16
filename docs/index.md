@@ -17,10 +17,10 @@ Shareable **packs** bundle `doctor` rules and `eval` rubrics so every team's ser
 |---|---|---|
 | **Inspect tool schemas & parameters** | [`mcph server inspect`](inspect/inspector.md) | Connects to a server, lists its tools, parses parameter details, and measures token weights. |
 | **Profile token consumption & bloat** | [`mcph server inspect --profile`](inspect/profiler.md) | Ranks tools by token footprint, reporting character/word counts and token estimation ranges. |
-| **Run pre-flight health checks** | [`mcph doctor run`](checks/doctor.md) | Starts a `stdio` server, or connects to an `http` one, completes the handshake, lists its tools and checks them against rules. |
-| **Profile tokens during doctor checks** | [`mcph doctor run --profile`](checks/profile.md) | Displays aggregate tool token footprints and per-tool token breakdowns during doctor checks. |
-| **List active diagnostic rules** | [`mcph doctor rules`](checks/rules.md#choosing-the-rules) | Lists the rules of the packs you use with the severity each has now. It starts no server. |
-| **Sign in to an OAuth server** | [`mcph server login`](checks/auth.md#signing-in) | Signs in through the browser and keeps the token, so that the other commands can use it. |
+| **Run pre-flight health checks** | [`mcph doctor run`](doctor/checks.md) | Starts a `stdio` server, or connects to an `http` one, completes the handshake, lists its tools and checks them against rules. |
+| **Profile tokens during doctor checks** | [`mcph doctor run --profile`](doctor/profile.md) | Displays aggregate tool token footprints and per-tool token breakdowns during doctor checks. |
+| **List active diagnostic rules** | [`mcph doctor rules`](doctor/rules.md#choosing-the-rules) | Lists the rules of the packs you use with the severity each has now. It starts no server. |
+| **Sign in to an OAuth server** | [`mcph server login`](doctor/auth.md#signing-in) | Signs in through the browser and keeps the token, so that the other commands can use it. |
 | **Record client-server traffic** | [`mcph proxy`](proxy/proxy.md) | Sits between the two and records every message to a trace. |
 | **Combine servers into one endpoint** | [`mcph proxy --target gateway`](proxy/gateway.md) | Serves every server of `mcph.yaml` behind one endpoint, with the server's name in front of each tool. |
 | **Inspect recorded traces** | [`mcph trace print`](proxy/traces.md#reading-a-trace) | Prints a trace in plain words: the tools offered, every call, what went wrong. |
@@ -170,6 +170,7 @@ mcph doctor run
 
 ## Next steps
 
+- **[Developer Workflow](getting-started/workflow.md):** from inspecting and diagnosing a server to observing clients, running evals and gating changes in CI.
 - **[Configuration & Auth](getting-started/configuration.md):** every key of `mcph.yaml`, the two kinds of server and how to authenticate to an `http` one.
 - **[Environment & Secrets](getting-started/environment.md):** how the variables and secrets that a server needs get to it.
 - **[CLI Reference](getting-started/cli.md):** every command and option, and the exit codes.

@@ -13,7 +13,7 @@ A server that uses OAuth wants a token from every client, and a client has to kn
 
 So a tool that knows nothing about OAuth, such as the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), a script, or a client that only has a URL field, can use a server that is behind a login. The proxy replaces any `Authorization` header the client sends with its own, and the token never reaches the client.
 
-This page follows the [`oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server) example, which runs a complete OAuth server that approves every sign-in. See [Authentication & OAuth](../checks/auth.md#signing-in) for how to start it.
+This page follows the [`oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server) example, which runs a complete OAuth server that approves every sign-in. See [Authentication & OAuth](../doctor/auth.md#signing-in) for how to start it.
 
 ## Signing in once
 
@@ -43,7 +43,7 @@ servers:
 --8<-- "examples/oauth-server/outputs/2-login.txt"
 ```
 
-The last line says whether a refresh token was issued. The details, `status`, `logout` and where the files are, are on [Authentication & OAuth](../checks/auth.md#signing-in).
+The last line says whether a refresh token was issued. The details, `status`, `logout` and where the files are, are on [Authentication & OAuth](../doctor/auth.md#signing-in).
 
 Without a login, the proxy still starts. It answers the client's requests with an error that says what to do, and says it on its standard error too (this is the whole standard error of the proxy, after a client asked once):
 

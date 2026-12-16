@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Records the outputs that the pages "Overview", "Configuration & Auth", "Running Doctor", "Rules" and the
+# Records the outputs that the pages "Overview", "Configuration & Auth", "Diagnostic Checks", "Rules" and the
 # CLI reference show for this server, into outputs/.
 #
 # Nothing here calls a model. `mcph doctor run` starts the server, which is `python server.py`. Run it

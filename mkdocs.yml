@@ -66,6 +66,7 @@ markdown_extensions:
 nav:
   - Getting Started:
       - Overview: index.md
+      - Developer Workflow: getting-started/workflow.md
       - Configuration & Auth: getting-started/configuration.md
       - Environment & Secrets: getting-started/environment.md
       - CLI Reference: getting-started/cli.md
@@ -74,11 +75,10 @@ nav:
       - Profiler: inspect/profiler.md
       - Schema Export & Snapshots: inspect/export.md
   - Doctor:
-      - Running Doctor: checks/doctor.md
-      - Checks: checks/checks.md
-      - Profile: checks/profile.md
-      - Rules: checks/rules.md
-      - Authentication & OAuth: checks/auth.md
+      - Diagnostic Checks: doctor/checks.md
+      - Profile: doctor/profile.md
+      - Rules: doctor/rules.md
+      - Authentication & OAuth: doctor/auth.md
   - Proxy & Gateway:
       - Recording & Relays: proxy/proxy.md
       - Authentication Through the Proxy: proxy/auth.md

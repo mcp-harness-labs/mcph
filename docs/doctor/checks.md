@@ -1,8 +1,15 @@
 # Diagnostic Checks
 
-`mcph doctor run` evaluates all configured MCP servers against the rules defined by packs in `extends`.
+`mcph doctor run` checks that your configured MCP servers start or connect, complete the MCP handshake and satisfy the diagnostic rules of the packs in `extends`. Use it during development or as a CI gate after [inspecting your server](../inspect/inspector.md). For the broader sequence from inspection through client testing and evals, see [Developer Workflow](../getting-started/workflow.md).
 
----
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `mcph doctor run` | Checks connectivity, the handshake and pack diagnostic rules. |
+| `mcph doctor run --profile` | Also displays tool token footprint breakdowns (see [Profile](profile.md)). |
+| `mcph doctor run --strict` | Treats warnings as failures (exit code `1`) for CI. |
+| `mcph doctor rules` | Lists loaded rules and their active severities without starting a server (see [Rules](rules.md)). |
 
 ## How it works
 

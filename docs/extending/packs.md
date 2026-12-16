@@ -52,7 +52,7 @@ extends:
 --8<-- "examples/acme-pack/outputs/1-pack-list.txt"
 ```
 
-A pack has a name and a version (`acme 1.0.0`), where it came from in parentheses, and its description. Rule ids and rubric ids look like `namespace.name`, and are unique across all the packs that are loaded. What the rules do, and how to list them and change how serious they are, is on [Rules](../checks/rules.md); `mcph doctor run` runs them (see [Running Doctor](../checks/doctor.md)).
+A pack has a name and a version (`acme 1.0.0`), where it came from in parentheses, and its description. Rule ids and rubric ids look like `namespace.name`, and are unique across all the packs that are loaded. What the rules do, and how to list them and change how serious they are, is on [Rules](../doctor/rules.md); `mcph doctor run` runs them (see [Diagnostic Checks](../doctor/checks.md)).
 
 ### The core pack
 
@@ -61,7 +61,7 @@ A pack has a name and a version (`acme 1.0.0`), where it came from in parenthese
 | Rule | Severity | Checks |
 |---|---|---|
 | `core.tool_name_snake_case` | warning | Tool names are `snake_case`, like `get_order` rather than `getOrder`. |
-| `oauth.metadata`, `oauth.issuer`, `oauth.pkce`, `oauth.registration` | error, and a warning for `oauth.registration` | The OAuth setup a server announces. See [Authentication & OAuth](../checks/auth.md#oauth-checks). |
+| `oauth.metadata`, `oauth.issuer`, `oauth.pkce`, `oauth.registration` | error, and a warning for `oauth.registration` | The OAuth setup a server announces. See [Authentication & OAuth](../doctor/auth.md#oauth-checks). |
 
 and one rubric, `core.mcp_session`, for `mcph eval`: questions about how an agent used the tools of a server (did it choose fitting tools and make no call for nothing, did it make up no argument, did it go on sensibly after a failure, does its answer agree with what the tools returned). A task names it, and a judge answers. Nothing applies it on its own.
 

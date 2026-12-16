@@ -82,4 +82,4 @@ The exported diff follows the versioned schema [`inspect-diff.schema.json`](http
 
 - [Inspector](inspector.md): Interactive schema inspection and tool parameter details.
 - [Profiler](profiler.md): Analyze token weight rankings, schema bloat, and context budgeting.
-- [Running Doctor](../checks/doctor.md): Run automated pre-flight checks and lint rules.
+- [Diagnostic Checks](../doctor/checks.md): Run automated pre-flight checks and lint rules.

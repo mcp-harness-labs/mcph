@@ -1,6 +1,6 @@
 # Rules
 
-What `mcph doctor run` checks is a list of **rules**. This page says what a rule is, which rules `mcph` has, and how to choose which of them matter. How to run `doctor` and read its output is on [Running Doctor](doctor.md); the rules of your own are written as described in [Authoring Packs](../extending/authoring.md).
+What `mcph doctor run` checks is a list of **rules**. This page says what a rule is, which rules `mcph` has, and how to choose which of them matter. How to run `doctor` and read its output is on [Diagnostic Checks](checks.md); the rules of your own are written as described in [Authoring Packs](../extending/authoring.md).
 
 ## What a rule is
 

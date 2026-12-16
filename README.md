@@ -142,7 +142,7 @@ All servers OK, 1 warning.
 
 Pass `--profile` to include tool token footprints in doctor runs: `mcph doctor run --profile`.
 
-*Docs:* [Running Doctor](https://mcp-harness-labs.github.io/mcph/latest/checks/doctor/) · [Configuring Rules](https://mcp-harness-labs.github.io/mcph/latest/checks/rules/) · [OAuth & Auth Checks](https://mcp-harness-labs.github.io/mcph/latest/checks/auth/) · *Examples:* [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), [`examples/oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server)
+*Docs:* [Diagnostic Checks](https://mcp-harness-labs.github.io/mcph/latest/doctor/checks/) · [Configuring Rules](https://mcp-harness-labs.github.io/mcph/latest/doctor/rules/) · [OAuth & Auth Checks](https://mcp-harness-labs.github.io/mcph/latest/doctor/auth/) · *Examples:* [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), [`examples/oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server)
 
 ### 4. Test with a real agent
 Ask an agent to use your server in a safe sandbox — no suite configuration needed:
@@ -241,11 +241,11 @@ mcph eval report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regr
 
 ## Key features & documentation
 
-Full guides, architecture details, and verified examples are on the **[Documentation Site](https://mcp-harness-labs.github.io/mcph/latest/)**.
+Full guides, architecture details, and verified examples are on the **[Documentation Site](https://mcp-harness-labs.github.io/mcph/latest/)**. Start with the [Developer Workflow](https://mcp-harness-labs.github.io/mcph/latest/getting-started/workflow/) to see how inspection, diagnostics, client traces, and evals fit together.
 
-- **[Server Diagnostics (`mcph doctor`)](https://mcp-harness-labs.github.io/mcph/latest/checks/doctor/)**  
+- **[Server Diagnostics (`mcph doctor`)](https://mcp-harness-labs.github.io/mcph/latest/doctor/checks/)**
   Pre-flight checks for `stdio` and Streamable HTTP servers. Validates handshake latency, tool schemas, RFC 9728 protected resource metadata, and OAuth 2.1 authorization servers (including automated `client_credentials` M2M).  
-  *Docs:* [Server Checks](https://mcp-harness-labs.github.io/mcph/latest/checks/doctor/) · [OAuth & Auth](https://mcp-harness-labs.github.io/mcph/latest/checks/auth/) · *Examples:* [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), [`examples/oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server)
+  *Docs:* [Diagnostic Checks](https://mcp-harness-labs.github.io/mcph/latest/doctor/checks/) · [OAuth & Auth](https://mcp-harness-labs.github.io/mcph/latest/doctor/auth/) · *Examples:* [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), [`examples/oauth-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/oauth-server)
 
 - **[Traffic Recorder & Gateway (`mcph proxy`)](https://mcp-harness-labs.github.io/mcph/latest/proxy/proxy/)**  
   Transparent proxy for debugging real client-server conversations. Records `.jsonl` session traces with automatic secret redaction. Combine multiple backend servers under a single endpoint with [`mcph proxy --target gateway`](https://mcp-harness-labs.github.io/mcph/latest/proxy/gateway/).  

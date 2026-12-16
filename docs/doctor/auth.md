@@ -1,6 +1,6 @@
 # Authentication & OAuth
 
-A server that needs authentication refuses a client that has no token. This page explains what `mcph doctor run` says when that happens, how it checks the OAuth setup a server announces, and how to sign in to a server that uses OAuth. The rules and the exit codes of `doctor` are on [Running Doctor](doctor.md).
+A server that needs authentication refuses a client that has no token. This page explains what `mcph doctor run` says when that happens, how it checks the OAuth setup a server announces, and how to sign in to a server that uses OAuth. The rules and exit codes of `doctor` are on [Diagnostic Checks](checks.md).
 
 ## Refusals
 

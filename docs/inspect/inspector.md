@@ -90,4 +90,4 @@ The gateway view applies prefixing (`<server>_<tool>`) to prevent tool collision
 
 - [Profiler](profiler.md): Analyze token weight rankings, schema bloat, and context budgeting.
 - [Schema Export & Snapshots](export.md): Export raw parameter schemas, full inspection JSON artifacts, and compare snapshots with `mcph server diff`.
-- [Running Doctor](../checks/doctor.md): Run automated pre-flight checks and lint rules.
+- [Diagnostic Checks](../doctor/checks.md): Run automated pre-flight checks and lint rules.
