@@ -20,9 +20,10 @@ Rules for AI agents working in this repository (`mcp-harness-labs/mcph`).
 3. **Do the work** on that branch. Never commit directly to `main`.
    - Run targeted test subsets during development to iterate quickly.
    - Run `make coverage` before committing to verify all tests and coverage pass.
-4. **Create a pull request** with `gh pr create`. Link the issue in the description (e.g. `Closes #123`).
-5. **Wait for the user's approval.** Never merge a PR until the user has explicitly approved it. Stop after creating the PR and ask for approval.
-6. **Merge the PR to `main`** with `gh pr merge` only after approval, then sync local `main` and delete the branch.
+4. **Update documentation and examples** for every user-facing change, in the same branch and PR. Keep runnable example configs current, update their recording scripts when commands change, and commit real recorded outputs rather than pasting unrecorded output into docs. Ask the user before running example steps that make live model/API calls.
+5. **Create a pull request** with `gh pr create`. Link the issue in the description (e.g. `Closes #123`).
+6. **Wait for the user's approval.** Never merge a PR until the user has explicitly approved it. Stop after creating the PR and ask for approval.
+7. **Merge the PR to `main`** with `gh pr merge` only after approval, then sync local `main` and delete the branch.
 
 ## Testing
 

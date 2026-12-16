@@ -218,6 +218,8 @@ Judge haiku: 4 rubrics judged, $0.0356, 4,097 tokens out.
 1 of 4 traces failed.
 ```
 
+Before running a matrix, use `mcph eval estimate [SUITE...]` for a simple overview of planned runs, upper-bound judge calls, and the selected servers' current tool-schema footprint; use `mcph eval run --dry-run` to tune it with run options **without running agents or judges**. Inspection does contact/start MCP servers; schema tokens are heuristic, not billed usage or a USD forecast. [Details](https://mcp-harness-labs.github.io/mcph/latest/evals/running/#inspecting-the-plan-before-running).
+
 Evaluate historical traces offline with `mcph eval run --trace .mcph/traces/` or configure golden regression suites with `preset: replay`.
 
 Gate CI on regressions by comparing run reports:

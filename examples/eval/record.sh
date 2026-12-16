@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Records the outputs that the pages of "Evals" show, into outputs/ and reports/.
 #
-# These are LIVE runs: a real session of `claude` (with `--model haiku`) and one of `codex` (with the
+# The first two commands inspect local tool definitions without running agents or judges. The rest
+# are LIVE runs: a real session of `claude` (with `--model haiku`) and one of `codex` (with the
 # small model `gpt-6-luna`), and a judge, `claude` with haiku. About ten runs, a few cents all in all, on
 # your plan or your API credit. Run it from this folder, with `mcph[gateway]`, `mcp>=2`, `claude` and
 # `codex` installed and signed in, and `python` on the PATH. The last commands read the files that the
@@ -23,6 +24,10 @@ record() {
     done
     { echo "\$$shown"; "$@" 2>&1; } | sed "s|$(cd ../.. && pwd)|/path/to|g" | tee "outputs/$file"
 }
+
+# 0. inspect the configured plan and try a tuned one, without running agents or judges
+record 0-eval-estimate.txt mcph eval estimate orders
+record 0-eval-dry-run.txt mcph eval run orders --dry-run --task where-is-my-order --repeat 1
 
 # 1. the suite `orders`, in the cell haiku/orders: 2 tasks x 2 repeats; the report is the BASE of the diff
 record 1-eval-orders.txt mcph eval run orders --report reports/base.json

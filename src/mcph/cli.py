@@ -53,10 +53,12 @@ from mcph.eval import (
 )
 from mcph.eval.checks import EvalCheck, require_judge
 from mcph.eval.config import SuiteConfig
+from mcph.eval.estimate import format_estimate, inspect_plan
 from mcph.eval.judge_backend import check_installed
 from mcph.eval.judge_cache import CACHE_DIR
 from mcph.eval.judging import Chosen, choose_judge, collect_batch_report
 from mcph.eval.json_report import BatchEntry
+from mcph.eval.live import Plan as EvalPlan
 from mcph.eval.live import chosen_suites, plan_prompt, plan_run, run_plan
 from mcph.eval.packs import pack_eval_checks, pack_rubrics
 from mcph.eval.rubric import ResolvedRubric
@@ -1042,6 +1044,38 @@ def eval_group(ctx: typer.Context, config: ConfigOption = None) -> None:
     pass
 
 
+def _show_estimate(config_obj: Config, plan: EvalPlan, *, timeout: float) -> None:
+    try:
+        snapshots = asyncio.run(inspect_plan(config_obj, plan, timeout=timeout))
+    except ServerError as exc:
+        typer.echo(f"Error: could not inspect eval targets: {exc.message}", err=True)
+        if exc.stderr_tail:
+            typer.echo(exc.stderr_tail, err=True)
+        raise typer.Exit(2) from None
+    typer.echo(format_estimate(plan, snapshots))
+
+
+@eval_app.command("estimate")
+def eval_estimate(
+    ctx: typer.Context,
+    suites: Annotated[list[str] | None, typer.Argument(help="The suites to estimate (all when omitted).", show_default=False)] = None,
+    config: ConfigOption = None,
+) -> None:
+    """Show the configured run plan and current tool-schema footprint without running agents or judges.
+
+    Inspection connects to (or starts) the selected MCP servers and lists their tools.
+    To tune the plan, use `mcph eval run --dry-run` with the run options.
+    """
+    try:
+        config_obj = _load_config_or_exit(ctx)
+        plan = plan_run(config_obj, chosen_suites(config_obj, list(suites or [])))
+    except EvalError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    _show_estimate(config_obj, plan, timeout=DEFAULT_TIMEOUT_SECONDS)
+    typer.echo("To tune this plan, use `mcph eval run --dry-run` with the run options.")
+
+
 @eval_app.command("run")
 def eval_run(
     ctx: typer.Context,
@@ -1162,6 +1196,14 @@ def eval_run(
             help="Submit uncached rubric judgments to provider Batch APIs, write a partial report, and exit.",
         ),
     ] = False,
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="Inspect the selected servers and show the plan without running agents or judges."),
+    ] = False,
+    timeout: Annotated[
+        float,
+        typer.Option("--timeout", min=0.1, help="Seconds to wait for each server inspection with --dry-run."),
+    ] = DEFAULT_TIMEOUT_SECONDS,
     report: Annotated[
         Path | None,
         typer.Option(
@@ -1248,6 +1290,10 @@ def eval_run(
             raise EvalError("--require-scores and --no-judge cannot be used together: --no-judge leaves the rubrics off, so none is scored")
         if batch_submit and no_judge:
             raise EvalError("--batch-submit and --no-judge cannot be used together: --no-judge leaves the rubrics off, so none is submitted")
+        if dry_run and (trace or report or junit):
+            raise EvalError("--dry-run cannot be used with --trace, --report or --junit: it does not check traces or write results")
+        if not dry_run and timeout != DEFAULT_TIMEOUT_SECONDS:
+            raise EvalError("--timeout: only for server inspection with --dry-run")
         if trace:
             if used := [flag for flag, values in chosen.items() if values]:
                 raise EvalError(f"{', '.join(used)}: only for running the tasks, not for checking a trace")
@@ -1291,6 +1337,9 @@ def eval_run(
                 batch=batch,
                 batch_submit=batch_submit,
             )
+            if dry_run:
+                _show_estimate(config_obj, plan, timeout=timeout)
+                return
             say(plan.describe())
             results = run_plan(config_obj, plan, progress=say)
             submitted_batches = getattr(plan, "submitted_batches", [])

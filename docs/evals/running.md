@@ -40,6 +40,22 @@ The `-c` of `mcph` can be passed anywhere (`mcph -c other/mcph.yaml eval run ...
 
 The first line is the plan: how many runs, and the most the runs of `claude` can cost (the `max_budget_usd` of every run, which a runner can set), then how many judgments follow. The runs are made one after the other, and then all the rubrics are judged together.
 
+### Inspecting the plan before running
+
+`mcph eval estimate [SUITE...]` is a simple overview of the configured suites: exact planned runs, maximum rubric judgments (including judge samples), and the current estimated tool-definition footprint of each target. It takes suite names but no tuning flags. To try a different task, agent, model, target, repeat count, judge, or batch setting **without executing the eval**, use `mcph eval run [SUITE...] --dry-run` and the normal run options. For example, from `examples/eval`, this is the output of `mcph eval estimate orders`:
+
+```console
+--8<-- "examples/eval/outputs/0-eval-estimate.txt"
+```
+
+To try the same suite with one task and one repeat without running an agent or judge:
+
+```console
+--8<-- "examples/eval/outputs/0-eval-dry-run.txt"
+```
+
+The command **does connect to or start the selected MCP servers** to ask for their current tools (the server may have side effects on startup or listing). It does **not** run agents or judges, submit batches, create traces, or write reports. `~` means a heuristic estimate of each tool definition as exposed to the client, *not* provider-reported input tokens or a cost forecast; it does not multiply schema size by turns. The dollar figures above are configured `max_budget_usd` **caps** for Claude runs and judgments, not an estimate of actual spend. Cached answers, duplicate requests and checks that need no judgment may reduce the number of judge calls. A replay-only plan does not contact servers. If a selected server cannot be inspected, the estimate exits with code `2` instead of showing partial results.
+
 ## Reading the result
 
 The result goes to the standard output when everything is done. **A run is written out as one block**: how it went, what the agent answered, and every check with `OK`, `FAIL`, `SKIP` (the trace lacks what the check needs) or `OFF` (the suite switched it off). The first run of `where-is-my-order` has one failed check, a rubric:
@@ -86,6 +102,7 @@ It does what `mcph agent test` does ([Interactive Testing](../agents/client-test
 | `--repeat N` | Every task N times in each cell, whatever the suites and the tasks say. |
 | `--judge NAME`, `--no-judge`, `--no-cache`, `--require-scores` | What happens to the rubrics: [Judges](judges.md). |
 | `--trace PATH` | A recorded trace file or directory to check, instead of running tasks with live agents. Repeat it for several. See [Recorded traces](suites.md#recorded-traces) and [Eval Runners](runners.md#offline-trace-replay). |
+| `--dry-run`, `--timeout SECONDS` | Inspect current tools and show the plan without running agents or judges; `--timeout` limits each server inspection. `--dry-run` cannot be combined with `--trace`, `--report`, or `--junit`. |
 | `--report FILE`, `--junit FILE` | Where the results are written. |
 
 ## Exit codes
