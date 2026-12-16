@@ -1,0 +1,9 @@
+$ mcph eval estimate orders
+4 runs: orders: 1 cell (haiku/orders) x 2 tasks x 2 repeats; the runs of claude cost at most $4.00; then up to 4 judgments by haiku (at most $2.00)
+Current tool definitions (heuristic, per tools/list; not billed tokens):
+  orders: 3 tools, ~183 schema tokens
+Planned cells:
+  orders / haiku/orders: 4 runs, 2 tasks, ~183 schema tokens per tools/list, up to 4 judgments by haiku
+Judgment counts are upper bounds; caches, deduplication and missing material can reduce actual calls.
+Inspection contacts/starts the selected MCP servers. No agent or judge runs; no USD forecast or report is produced.
+To tune this plan, use `mcph eval run --dry-run` with the run options.

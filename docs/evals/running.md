@@ -45,14 +45,13 @@ The first line is the plan: how many runs, and the most the runs of `claude` can
 `mcph eval estimate [SUITE...]` is a simple overview of the configured suites: exact planned runs, maximum rubric judgments (including judge samples), and the current estimated tool-definition footprint of each target. It takes suite names but no tuning flags. To try a different task, agent, model, target, repeat count, judge, or batch setting **without executing the eval**, use `mcph eval run [SUITE...] --dry-run` and the normal run options. For example, from `examples/eval`, this is the output of `mcph eval estimate orders`:
 
 ```console
-4 runs: orders: 1 cell (haiku/orders) x 2 tasks x 2 repeats; the runs of claude cost at most $4.00; then up to 4 judgments by haiku (at most $2.00)
-Current tool definitions (heuristic, per tools/list; not billed tokens):
-  orders: 3 tools, ~183 schema tokens
-Planned cells:
-  orders / haiku/orders: 4 runs, 2 tasks, ~183 schema tokens per tools/list, up to 4 judgments by haiku
-Judgment counts are upper bounds; caches, deduplication and missing material can reduce actual calls.
-Inspection contacts/starts the selected MCP servers. No agent or judge runs; no USD forecast or report is produced.
-To tune this plan, use `mcph eval run --dry-run` with the run options.
+--8<-- "examples/eval/outputs/0-eval-estimate.txt"
+```
+
+To try the same suite with one task and one repeat without running an agent or judge:
+
+```console
+--8<-- "examples/eval/outputs/0-eval-dry-run.txt"
 ```
 
 The command **does connect to or start the selected MCP servers** to ask for their current tools (the server may have side effects on startup or listing). It does **not** run agents or judges, submit batches, create traces, or write reports. `~` means a heuristic estimate of each tool definition as exposed to the client, *not* provider-reported input tokens or a cost forecast; it does not multiply schema size by turns. The dollar figures above are configured `max_budget_usd` **caps** for Claude runs and judgments, not an estimate of actual spend. Cached answers, duplicate requests and checks that need no judgment may reduce the number of judge calls. A replay-only plan does not contact servers. If a selected server cannot be inspected, the estimate exits with code `2` instead of showing partial results.
