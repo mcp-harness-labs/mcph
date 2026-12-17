@@ -68,6 +68,7 @@ from mcph.eval import (
 )
 from mcph.eval.checks import EvalCheck, require_judge
 from mcph.eval.config import SuiteConfig
+from mcph.eval.diff_json import format_diff_json
 from mcph.eval.estimate import format_estimate, inspect_plan
 from mcph.eval.judge_backend import check_installed
 from mcph.eval.judge_cache import CACHE_DIR
@@ -1664,6 +1665,10 @@ def report_diff(
         bool,
         typer.Option("--markdown", help="Write GitHub-flavored Markdown, for a pull request comment or $GITHUB_STEP_SUMMARY."),
     ] = False,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Write versioned JSON, including on a CI gate failure. Cannot be used with --markdown."),
+    ] = False,
     config: ConfigOption = None,
 ) -> None:
     """Compare two run reports, and say which tasks stopped passing.
@@ -1699,6 +1704,9 @@ def report_diff(
     cell that both have, or a --score-drop that is not between 0 and 1 or
     has no mean score to compare.
     """
+    if json_output and markdown:
+        typer.echo("Error: --json and --markdown cannot be used together", err=True)
+        raise typer.Exit(2)
     try:
         compared = diff_reports(
             read_run_report(base),
@@ -1707,13 +1715,17 @@ def report_diff(
             head_name=str(head),
             cells=cell or [],
             score_drop=score_drop,
-            require_scores=require_scores,
+            require_scores=require_scores or json_output,  # JSON reports skips even when they do not gate the run.
         )
+        if json_output:
+            output = format_diff_json(compared)
+        else:
+            output = format_diff_markdown(compared) if markdown else format_diff(compared)
     except EvalError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
-    typer.echo(format_diff_markdown(compared) if markdown else format_diff(compared))
-    failed = bool(fail_on_regression and (compared.regressions or compared.score_drops)) or bool(compared.unscored)
+    typer.echo(output)
+    failed = bool(fail_on_regression and (compared.regressions or compared.score_drops)) or bool(require_scores and compared.unscored)
     raise typer.Exit(1 if failed else 0)
 
 

@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "base_file": "base.json",
+  "head_file": "head.json",
+  "summary": {
+    "compared": 1,
+    "regressions": 1,
+    "improvements": 0,
+    "moved": 0,
+    "unchanged": 0,
+    "score_drops": 0,
+    "unscored_head": 0
+  },
+  "outcomes": [
+    {
+      "suite": "runtime",
+      "task": "lookup-order",
+      "cell": "recorded/orders",
+      "base": {
+        "runs": 1,
+        "runs_passed": 1,
+        "pass_rate": 1.0,
+        "required": 1.0,
+        "passed": true
+      },
+      "head": {
+        "runs": 2,
+        "runs_passed": 0,
+        "pass_rate": 0.0,
+        "required": 1.0,
+        "passed": false
+      },
+      "change": "regression",
+      "pass_rate_delta": -1.0,
+      "checks": [
+        {
+          "check": "no_tool_errors",
+          "failed_now": 2,
+          "failed_before": 0,
+          "problem": "seq 7  get_order {}: tool error: Error executing tool get_order: 1 validation error for get_orderArguments order…",
+          "criteria": []
+        },
+        {
+          "check": "args_match_schema",
+          "failed_now": 2,
+          "failed_before": 0,
+          "problem": "seq 7  get_order {}: 'order_id' is a required property",
+          "criteria": []
+        },
+        {
+          "check": "no_unknown_tools",
+          "failed_now": 2,
+          "failed_before": 0,
+          "problem": "seq 9  nope {}: the client had not been offered this tool",
+          "criteria": []
+        }
+      ],
+      "runtime": {
+        "metrics": [
+          {
+            "id": "mcp.peak_definition_bytes",
+            "label": "MCP peak definitions (estimated serialized bytes)",
+            "unit": "bytes",
+            "rubric": null,
+            "base": {
+              "value": 1085.0,
+              "known": 1,
+              "runs": 1,
+              "notes": []
+            },
+            "head": {
+              "value": 1085.0,
+              "known": 2,
+              "runs": 2,
+              "notes": []
+            },
+            "delta": 0.0,
+            "differences": []
+          },
+          {
+            "id": "mcp.peak_definition_tokens",
+            "label": "MCP peak definitions (heuristic tokens, not billed)",
+            "unit": "tokens",
+            "rubric": null,
+            "base": {
+              "value": 312.0,
+              "known": 1,
+              "runs": 1,
+              "notes": []
+            },
+            "head": {
+              "value": 312.0,
+              "known": 2,
+              "runs": 2,
+              "notes": []
+            },
+            "delta": 0.0,
+            "differences": []
+          },
+          {
+            "id": "mcp.reply_frame_bytes",
+            "label": "MCP replies (original frame bytes)",
+            "unit": "bytes",
+            "rubric": null,
+            "base": {
+              "value": 544.0,
+              "known": 1,
+              "runs": 1,
+              "notes": []
+            },
+            "head": {
+              "value": 909.0,
+              "known": 2,
+              "runs": 2,
+              "notes": []
+            },
+            "delta": 365.0,
+            "differences": []
+          },
+          {
+            "id": "agent.input_tokens",
+            "label": "Agent reported input tokens",
+            "unit": "tokens",
+            "rubric": null,
+            "base": {
+              "value": null,
+              "known": 0,
+              "runs": 1,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "head": {
+              "value": null,
+              "known": 0,
+              "runs": 2,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "delta": null,
+            "differences": []
+          },
+          {
+            "id": "agent.cached_input_tokens",
+            "label": "Agent reported cached input tokens",
+            "unit": "tokens",
+            "rubric": null,
+            "base": {
+              "value": null,
+              "known": 0,
+              "runs": 1,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "head": {
+              "value": null,
+              "known": 0,
+              "runs": 2,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "delta": null,
+            "differences": []
+          },
+          {
+            "id": "agent.output_tokens",
+            "label": "Agent reported output tokens",
+            "unit": "tokens",
+            "rubric": null,
+            "base": {
+              "value": null,
+              "known": 0,
+              "runs": 1,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "head": {
+              "value": null,
+              "known": 0,
+              "runs": 2,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "delta": null,
+            "differences": []
+          },
+          {
+            "id": "agent.cost.unspecified",
+            "label": "Agent USD cost",
+            "unit": "usd",
+            "rubric": null,
+            "base": {
+              "value": null,
+              "known": 0,
+              "runs": 1,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "head": {
+              "value": null,
+              "known": 0,
+              "runs": 2,
+              "notes": [
+                "replay: original agent usage and spend unknown"
+              ]
+            },
+            "delta": null,
+            "differences": []
+          }
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "only_base": [],
+  "only_head": [],
+  "scores": [],
+  "scores_only_base": [],
+  "scores_only_head": [],
+  "score_drop_threshold": null,
+  "unscored_head": []
+}

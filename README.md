@@ -237,6 +237,8 @@ Compare run reports to gate CI on task or rubric regressions. The diff also show
 mcph eval report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regression
 ```
 
+Add `--json` to save a [versioned diff for CI](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/#json-for-ci), even when a regression fails the gate.
+
 *Docs:* [Running Evals](https://mcp-harness-labs.github.io/mcph/latest/evals/running/) · [Suite Files](https://mcp-harness-labs.github.io/mcph/latest/evals/suites/) · [Eval Runners & Replay](https://mcp-harness-labs.github.io/mcph/latest/evals/runners/#offline-trace-replay) · [LLM Judges](https://mcp-harness-labs.github.io/mcph/latest/evals/judges/) · [Comparing Reports](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/) · *Example:* [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval)
 
 ## Key features & documentation

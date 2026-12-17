@@ -16,6 +16,7 @@ from mcph.extensions import pack_manifest_json_schema
 from mcph.inspect import inspect_diff_json_schema, inspect_snapshot_json_schema
 from mcph.schema import (
     DOCTOR_REPORT_SCHEMA_URL,
+    EVAL_REPORT_DIFF_SCHEMA_URL,
     EVAL_SUITE_SCHEMA_URL,
     INSPECT_DIFF_SCHEMA_URL,
     INSPECT_SNAPSHOT_SCHEMA_URL,
@@ -39,6 +40,7 @@ def test_schema_urls_are_constructed_properly():
     assert EVAL_SUITE_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json"
     assert TRACE_EVENT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/trace-event.schema.json"
     assert RUN_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/run-report.schema.json"
+    assert EVAL_REPORT_DIFF_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-report-diff.schema.json"
     assert INSPECT_SNAPSHOT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json"
     assert INSPECT_DIFF_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-diff.schema.json"
     assert DOCTOR_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/doctor-report.schema.json"
@@ -64,7 +66,7 @@ def test_inspect_diff_json_schema_matches_direct_call():
     assert inspect_diff_json_schema() == SCHEMAS["inspect-diff.schema.json"]()
 
 
-def test_generate_schemas_returns_all_eight_schemas():
+def test_generate_schemas_returns_all_expected_schemas():
     schemas = generate_schemas()
     assert set(schemas.keys()) == {
         "mcph.schema.json",
@@ -72,6 +74,7 @@ def test_generate_schemas_returns_all_eight_schemas():
         "eval-suite.schema.json",
         "trace-event.schema.json",
         "run-report.schema.json",
+        "eval-report-diff.schema.json",
         "inspect-snapshot.schema.json",
         "inspect-diff.schema.json",
         "doctor-report.schema.json",
@@ -148,6 +151,12 @@ def test_eval_suite_schema_validates_all_example_suites(suite_path: Path):
     validate(instance=data, schema=schema)
 
 
+def test_eval_report_diff_schema_validates_the_recorded_example():
+    name = "eval-report-diff.schema.json"
+    artifact = EXAMPLES_DIR / "eval" / "outputs" / "13-report-diff.json"
+    validate(instance=json.loads(artifact.read_text(encoding="utf-8")), schema=SCHEMAS[name]())
+
+
 @pytest.mark.parametrize(
     "invalid_config",
     [
@@ -218,6 +227,7 @@ def test_docs_hook_includes_all_schemas():
         "schemas/eval-suite.schema.json",
         "schemas/trace-event.schema.json",
         "schemas/run-report.schema.json",
+        "schemas/eval-report-diff.schema.json",
         "schemas/inspect-snapshot.schema.json",
         "schemas/inspect-diff.schema.json",
         "schemas/doctor-report.schema.json",

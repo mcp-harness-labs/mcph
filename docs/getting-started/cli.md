@@ -388,6 +388,7 @@ Saved runtime measurements are shown as per-run averages with coverage and delta
 | `--score-drop X` | Counts a fall of the mean score of a rubric by this much or more (a share of its weight, such as `0.1`) as a regression, though the task still passes. |
 | `--require-scores` | Exits with `1` when a rubric in a run of `HEAD` was skipped and so has no score. |
 | `--markdown` | Writes GitHub-flavored Markdown, for a pull request comment or `$GITHUB_STEP_SUMMARY`. |
+| `--json` | Writes one [versioned JSON document](../evals/report-diff.md#json-for-ci) to stdout on exit `0` or `1`. Cannot be combined with `--markdown`. |
 
 | Exit code | When |
 |---|---|
