@@ -9,7 +9,13 @@ Mean scores of each task of orders in each cell:
   where-is-my-order  order-handling  0.50
   cancel-an-order    order-handling  0.75
 
-Judge haiku: 4 rubrics judged (2 from the cache), $0.0293, 2,777 tokens out.
+Observed MCP: complete unredacted lists in 4/4 traces; 1,002 original tool reply frame bytes (4/4 answered).
+Agent reported input tokens: 72 (4/4 runs; missing is unknown).
+Agent reported cached input tokens: 18,264 (4/4 runs; missing is unknown).
+Agent reported output tokens: 810 (4/4 runs; missing is unknown).
+Agent CLI-reported spend: $0.0298 (4/4 runs; missing is unknown).
+
+Judge haiku: 4 rubrics judged (2 from the cache), $0.0287 (CLI-reported, 2/2 chargeable rubrics), 18 tokens in, 3,114 tokens out.
 
 2 of 4 traces failed.
 mcph eval: the report is in reports/head.json

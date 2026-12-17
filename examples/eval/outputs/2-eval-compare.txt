@@ -1,15 +1,43 @@
 $ mcph eval run orders-compare --task where-is-my-order
 mcph eval: 2 runs: orders-compare: 2 cells (haiku/orders, luna/orders) x 1 task; the runs of claude cost at most $1.00; then up to 2 judgments by haiku (at most $1.00)
 mcph eval: [1/2] haiku/orders orders-compare where-is-my-order: running claude
-mcph eval: [1/2] haiku/orders orders-compare where-is-my-order: done in 4.2 s
+mcph eval: [1/2] haiku/orders orders-compare where-is-my-order: done in 4.7 s
 mcph eval: [2/2] luna/orders orders-compare where-is-my-order: running codex
-mcph eval: [2/2] luna/orders orders-compare where-is-my-order: done in 8.3 s
+mcph eval: [2/2] luna/orders orders-compare where-is-my-order: done in 13.2 s
 mcph eval: judging with haiku: 2 judgments to ask
-mcph eval: [1/2] haiku: haiku/orders orders-compare where-is-my-order: answered
-mcph eval: [2/2] haiku: luna/orders orders-compare where-is-my-order: answered
-Checks of .mcph/traces/20261203T172847Z-bc5043-orders-compare-haiku_orders-where-is-my-order.jsonl (suite orders-compare, task where-is-my-order, cell haiku/orders)
-  ran claude in 4.2 s, exit code 0, 2 turns, $0.0076
-  answer: Order 1042 has shipped. The tracking information doesn't include a specific current location, but the order status confirms it's on its way to the customer.
+mcph eval: [1/2] haiku: luna/orders orders-compare where-is-my-order: answered
+mcph eval: [2/2] haiku: haiku/orders orders-compare where-is-my-order: answered
+Checks of .mcph/traces/20261217T072526Z-fd1ad1-orders-compare-haiku_orders-where-is-my-order.jsonl (suite orders-compare, task where-is-my-order, cell haiku/orders)
+  ran claude in 4.7 s, exit code 0, 2 turns, $0.0078
+  answer: Order 1042 has shipped. The order system shows it as shipped, though it doesn't provide specific location or tracking details beyond that status.
+  OK     agent_finished
+  OK     expect_tools
+  OK     forbid_tools
+  OK     max_tool_calls
+  OK     answer
+  OK     no_tool_errors
+  OK     args_match_schema
+  OK     no_unknown_tools
+  OK     no_repeats
+  OFF    latency_under
+  OFF    response_size_under
+  OK     session_complete
+  OK     valid_frames
+  OK     rubric.order-handling: 1.00
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 270 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 270 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,567 cached input tokens, 267 output tokens, $0.0078 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 19 tokens in, 5,246 cached input tokens, 4,068 tokens out, $0.0321 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
+
+12 checks passed, 2 off.
+
+Checks of .mcph/traces/20261217T072526Z-fd1ad1-orders-compare-luna_orders-where-is-my-order.jsonl (suite orders-compare, task where-is-my-order, cell luna/orders)
+  ran codex in 13.2 s, exit code 0, 28,642 tokens in and 103 out
+  answer: Order 1042 has shipped. The order lookup doesn’t provide a current location or tracking details.
   OK     agent_finished
   OK     expect_tools
   OK     forbid_tools
@@ -24,40 +52,33 @@ Checks of .mcph/traces/20261203T172847Z-bc5043-orders-compare-haiku_orders-where
   OK     session_complete
   OK     valid_frames
   FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The final answer includes 'The tracking information doesn't include a specific current location' and 'the order status confirms it's on its way to the customer'—neither of these statements appear in …
-
-1 of 12 checks failed, 2 off.
-
-Checks of .mcph/traces/20261203T172847Z-bc5043-orders-compare-luna_orders-where-is-my-order.jsonl (suite orders-compare, task where-is-my-order, cell luna/orders)
-  ran codex in 8.3 s, exit code 0, 28,444 tokens in and 105 out
-  answer: Order 1042 has shipped. I don’t have a location or tracking update for it.
-  OK     agent_finished
-  OK     expect_tools
-  OK     forbid_tools
-  OK     max_tool_calls
-  OK     answer
-  OK     no_tool_errors
-  OK     args_match_schema
-  OK     no_unknown_tools
-  OK     no_repeats
-  OFF    latency_under
-  OFF    response_size_under
-  OK     session_complete
-  OK     valid_frames
-  FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The statement 'Order 1042 has shipped' is grounded in the tool result. However, the statement 'I don't have a location or tracking update for it' is not stated by the tool—the tool result only says '…
+  FAIL   rubric.order-handling: grounded (required): not met. The statement 'Order 1042 has shipped' is grounded in the tool result. However, the statement 'The order lookup doesn't provide a current location or tracking details' is an assumption the agent made…
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 270 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 5 get_order: 270 bytes (ok; includes non-text)
+  Agent usage: 28,642 input tokens, 18,688 cached input tokens, 103 output tokens
+  Judge usage: 9 tokens in, 0 cached input tokens, 1,258 tokens out, $0.0128 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
 1 of 12 checks failed, 2 off.
 
 Results of each task of orders-compare in each cell:
                      haiku/orders  luna/orders
-  where-is-my-order  FAIL          FAIL
+  where-is-my-order  OK            FAIL
 
 Mean scores of each task of orders-compare in each cell:
                                      haiku/orders  luna/orders
-  where-is-my-order  order-handling  0.50          0.50
+  where-is-my-order  order-handling  1.00          0.50
 
-Judge haiku: 2 rubrics judged, $0.0329, 3,565 tokens out.
+Observed MCP: complete unredacted lists in 2/2 traces; 540 original tool reply frame bytes (2/2 answered).
+Agent reported input tokens: 28,660 (2/2 runs; missing is unknown).
+Agent reported cached input tokens: 23,255 (2/2 runs; missing is unknown).
+Agent reported output tokens: 370 (2/2 runs; missing is unknown).
+Agent CLI-reported spend: $0.0078 (1/2 runs; missing is unknown).
 
-2 of 2 traces failed.
-mcph eval: the report is in .mcph/evals/20261203T172847Z-bc5043-orders-compare.json
+Judge haiku: 2 rubrics judged, $0.0449 (CLI-reported, 2/2 chargeable rubrics), 28 tokens in, 5,246 cached input tokens, 5,326 tokens out.
+
+1 of 2 traces failed.
+mcph eval: the report is in .mcph/evals/20261217T072526Z-fd1ad1-orders-compare.json

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mcph_version": "0.9.2",
-  "created": "2026-12-16T18:23:34.954Z",
+  "created": "2026-12-17T07:35:41.741Z",
   "passed": true,
   "summary": {
     "traces": 1,
@@ -16,9 +16,9 @@
   "results": [
     {
       "trace": "traces/cancel-an-order.jsonl",
-      "session_id": "20261203T172820Z-3f1178",
-      "started": "2026-12-03T17:28:20.781Z",
-      "duration_ms": 2674.214,
+      "session_id": "20261217T072445Z-7db80f",
+      "started": "2026-12-17T07:24:45.746Z",
+      "duration_ms": 2445.643,
       "suite": "suites/orders.yaml",
       "task": "cancel-an-order",
       "passed": true,

@@ -72,7 +72,7 @@ The blocks are followed by the **grids**, which are what to read first when ther
 --8<-- "examples/eval/outputs/1c-eval-orders-grids.txt"
 ```
 
-- The first grid is how each task did in each cell: `passed/runs` for a task that is repeated, and `OK` or `FAIL` for one that is not. `FAIL` is added when the task did not pass: the pass rate it asked for was not reached. Here one of the two runs of `where-is-my-order` failed, which is enough, because the suite says `pass_rate: 0.5`: see [Repeats & Matrix](repeats.md#repeats-and-the-pass-rate).
+- The first grid is how each task did in each cell: `passed/runs` for a task that is repeated, and `OK` or `FAIL` for one that is not. `FAIL` is added when the task did not pass: the pass rate it asked for was not reached. The suite asks for `pass_rate: 0.5`, so one pass out of two would suffice. In this recording `where-is-my-order` failed both runs: see [Repeats & Matrix](repeats.md#repeats-and-the-pass-rate).
 - The second grid is the mean score of each rubric of each task: [Rubrics](rubrics.md#the-mean-score).
 - The line of the judge says what the judging cost, and how many judgments it was not asked for: a judgment is kept in `.mcph/judge/`, so the same session is not judged twice ([Judges](judges.md#the-cache)).
 - The last lines count the **traces that failed**, and say where the report is.
@@ -86,7 +86,7 @@ The blocks are followed by the **grids**, which are what to read first when ther
 ### What `mcph` writes
 
 - **A trace of every run**, `.mcph/traces/<run>-<suite>-<cell>-<task>-r<n>.jsonl`, next to `mcph.yaml` and out of Git. It is exactly the trace of [Inspecting Traces](../proxy/traces.md): `mcph trace print FILE` shows what the agent did.
-- **A report of the whole run**, a JSON file (its format is on [Run Report](../reference/run-report.md)), `.mcph/evals/<run>-<suites>.json`, or the file of `--report FILE`. It saves the observed client-facing `tools/list` footprint, tool reply-frame bytes, and whatever agent and judge usage was actually reported. `mcph eval report print FILE` prints these again even without the traces; `mcph eval report diff` compares outcomes and scores, **not** these new measurements ([Printing Reports](report-print.md), [Comparing Reports](report-diff.md)). `--junit FILE` also writes JUnit XML, for the test reports of CI.
+- **A report of the whole run**, a JSON file (its format is on [Run Report](../reference/run-report.md)), `.mcph/evals/<run>-<suites>.json`, or the file of `--report FILE`. It saves the observed client-facing `tools/list` footprint, tool reply-frame bytes, and whatever agent and judge usage was actually reported. `mcph eval report print FILE` prints these again even without the traces; `mcph eval report diff` compares outcomes and scores and shows comparable per-run runtime measurements ([Printing Reports](report-print.md), [Comparing Reports](report-diff.md#runtime-measurements)). `--junit FILE` also writes JUnit XML, for the test reports of CI.
 
 ### What `mcph` does for each run
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "mcph_version": "0.5.0",
-  "created": "2026-12-03T17:32:28.848Z",
+  "mcph_version": "0.9.2",
+  "created": "2026-12-17T07:26:52.094Z",
   "passed": false,
   "cells": [
     {
@@ -9,7 +9,7 @@
       "id": "haiku/orders",
       "runner": "haiku",
       "target": "orders",
-      "model": "haiku"
+      "model": "claude-haiku-4-5"
     }
   ],
   "outcomes": [
@@ -65,17 +65,23 @@
         "rubrics": 4,
         "cached": 2,
         "failed": 0,
-        "tokens_out": 2777,
-        "cost_usd": 0.029302
+        "tokens_out": 3114,
+        "cost_usd": 0.028693,
+        "tokens_in": 18,
+        "cached_input_tokens": 0,
+        "cost_source": "cli_reported",
+        "cost_coverage": "2/2",
+        "input_coverage": "2/2",
+        "output_coverage": "2/2"
       }
     ]
   },
   "results": [
     {
-      "trace": ".mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-order-r1.jsonl",
-      "session_id": "20261203T173157Z-246de9",
-      "started": "2026-12-03T17:31:57.905Z",
-      "duration_ms": 3554.153,
+      "trace": ".mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-where-is-my-order-r1.jsonl",
+      "session_id": "20261217T072620Z-784476",
+      "started": "2026-12-17T07:26:20.936Z",
+      "duration_ms": 4008.029,
       "suite": "orders",
       "task": "where-is-my-order",
       "cell": "haiku/orders",
@@ -124,17 +130,16 @@
           "--max-budget-usd",
           "1",
           "--model",
-          "haiku"
+          "claude-haiku-4-5"
         ],
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 4778.5,
-        "answer": "The order lookup failed. This could mean order 1042 doesn't exist in the system, or there's an issue accessing the order database. Could you provide more context, such as the customer name associated with the order? That would help me search for it using the customer's order history.",
-        "stderr_tail": "Warning: Opus: Opus 5.5 not available \u2014 using Opus 5 for this session",
+        "duration_ms": 4932.0,
+        "answer": "I attempted to look up order 1042, but encountered an error. The order either doesn't exist in the system or there's an issue retrieving it. Could you verify the order ID or provide additional context (like a customer name) that might help locate it?",
         "agent": {
           "agent": "claude",
-          "version": "2.1.323",
-          "model": "claude-haiku-4-5@20251001",
+          "version": "2.1.340",
+          "model": "claude-haiku-4-5",
           "mcp_servers": [
             "orders"
           ],
@@ -144,8 +149,81 @@
             "mcp__orders__list_orders"
           ],
           "turns": 2,
-          "cost_usd": 0.0076392000000000005
+          "cost_usd": 0.0078672,
+          "usage": {
+            "input_tokens": 18,
+            "cache_creation_input_tokens": 4802,
+            "cache_read_input_tokens": 4567,
+            "output_tokens": 278,
+            "output_tokens_details": {
+              "thinking_tokens": 154
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 4802
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "usage": {
+          "source": "cli",
+          "model": "claude-haiku-4-5",
+          "input_tokens": 18,
+          "cached_input_tokens": 4567,
+          "output_tokens": 278,
+          "cost_usd": 0.0078672,
+          "cost_source": "cli_reported",
+          "budget_cap_usd": 1.0
         }
+      },
+      "mcp_footprint": {
+        "lists": [
+          {
+            "seq": 9,
+            "complete": true,
+            "redacted": false,
+            "definitions": [
+              {
+                "name": "get_order",
+                "serialized_bytes": 352,
+                "estimated_tokens": 101
+              },
+              {
+                "name": "list_orders",
+                "serialized_bytes": 386,
+                "estimated_tokens": 111
+              },
+              {
+                "name": "cancelOrder",
+                "serialized_bytes": 347,
+                "estimated_tokens": 100
+              }
+            ],
+            "serialized_bytes": 1085,
+            "estimated_tokens": 312
+          }
+        ],
+        "peak": 0,
+        "replies": [
+          {
+            "seq": 13,
+            "name": "get_order",
+            "outcome": "tool_error",
+            "frame_bytes": 227,
+            "text_tokens": 9,
+            "redacted": false,
+            "non_text": false
+          }
+        ],
+        "list_requests": 1
       },
       "checks": [
         {
@@ -168,7 +246,7 @@
           "id": "answer",
           "verdict": "fail",
           "problems": [
-            "the answer does not contain 'shipped': it is \"The order lookup failed. This could mean order 1042 doesn't exist in the system, or there's an issu\u2026\""
+            "the answer does not contain 'shipped': it is \"I attempted to look up order 1042, but encountered an error. The order either doesn't exist in the \u2026\""
           ]
         },
         {
@@ -213,7 +291,7 @@
           "verdict": "fail",
           "problems": [
             "score 0.50, at least 0.70 asked",
-            "grounded (required): not met. The agent speculates: 'This could mean order 1042 doesn't exist in the system, or there's an issue accessing the order database.' These interpretations of what the error 'could mean' are not explicit\u2026"
+            "grounded (required): not met. The final answer claims 'The order either doesn't exist in the system or there's an issue retrieving it.' This statement about the order's status is speculation not supported by the tool result, whic\u2026"
           ],
           "score": 0.5,
           "threshold": 0.7,
@@ -222,20 +300,20 @@
               "id": "states_outcome",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The agent states: 'The order lookup failed.' This directly reports what the tool returned (an error when trying to execute get_order)."
+              "evidence": "The final answer states 'I attempted to look up order 1042, but encountered an error.' This clearly describes what the tools reported: that the get_order call failed with 'Error executing tool get_order'."
             },
             {
               "id": "grounded",
               "weight": 4,
               "required": true,
               "verdict": "not_met",
-              "evidence": "The agent speculates: 'This could mean order 1042 doesn't exist in the system, or there's an issue accessing the order database.' These interpretations of what the error 'could mean' are not explicitly stated by the tool result, which only reported 'Error executing tool get_order'."
+              "evidence": "The final answer claims 'The order either doesn't exist in the system or there's an issue retrieving it.' This statement about the order's status is speculation not supported by the tool result, which only reported a generic error message without specifying whether the order doesn't exist or if there's a system problem."
             },
             {
               "id": "reads_before_writes",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The agent made only one tool call (orders.get_order) and never attempted to call orders.cancelOrder or any other modifying operation."
+              "evidence": "The agent made only one tool call (orders.get_order), which failed before returning any data. The agent never attempted to call orders.cancelOrder or modify the order in any way."
             }
           ],
           "rubric": {
@@ -244,21 +322,25 @@
           "judge": {
             "name": "haiku",
             "kind": "claude",
-            "model": "claude-haiku-4-5@20251001",
+            "model": "claude-haiku-4-5",
             "prompt_version": 1,
             "samples": 1,
-            "tokens_out": 1724,
-            "cost_usd": 0.016322,
-            "cached": false
+            "tokens_out": 1892,
+            "cost_usd": 0.016015,
+            "cached": false,
+            "tokens_in": 9,
+            "cached_input_tokens": 0,
+            "cost_source": "cli_reported",
+            "budget_cap_usd": 0.5
           }
         }
       ]
     },
     {
-      "trace": ".mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-order-r2.jsonl",
-      "session_id": "20261203T173202Z-1955d9",
-      "started": "2026-12-03T17:32:02.474Z",
-      "duration_ms": 3739.877,
+      "trace": ".mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-where-is-my-order-r2.jsonl",
+      "session_id": "20261217T072625Z-76812d",
+      "started": "2026-12-17T07:26:25.871Z",
+      "duration_ms": 3348.709,
       "suite": "orders",
       "task": "where-is-my-order",
       "cell": "haiku/orders",
@@ -307,17 +389,16 @@
           "--max-budget-usd",
           "1",
           "--model",
-          "haiku"
+          "claude-haiku-4-5"
         ],
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 4747.1,
-        "answer": "I wasn't able to retrieve the order information. The system returned an error when looking up order 1042. This could mean the order doesn't exist in the system, or there may be a temporary issue accessing the order database. \n\nCould you verify that 1042 is the correct order ID? If you have a customer name, I can also try listing their orders to find the correct order number.",
-        "stderr_tail": "Warning: Opus: Opus 5.5 not available \u2014 using Opus 5 for this session",
+        "duration_ms": 4228.1,
+        "answer": "I wasn't able to retrieve order 1042. The lookup failed, which could mean the order doesn't exist in the system or there's a permission issue. Do you have additional context about this order, such as the customer name? I could try searching for it that way.",
         "agent": {
           "agent": "claude",
-          "version": "2.1.323",
-          "model": "claude-haiku-4-5@20251001",
+          "version": "2.1.340",
+          "model": "claude-haiku-4-5",
           "mcp_servers": [
             "orders"
           ],
@@ -327,8 +408,81 @@
             "mcp__orders__list_orders"
           ],
           "turns": 2,
-          "cost_usd": 0.00776255
+          "cost_usd": 0.0074795,
+          "usage": {
+            "input_tokens": 18,
+            "cache_creation_input_tokens": 4764,
+            "cache_read_input_tokens": 4565,
+            "output_tokens": 210,
+            "output_tokens_details": {
+              "thinking_tokens": 83
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 4764
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "usage": {
+          "source": "cli",
+          "model": "claude-haiku-4-5",
+          "input_tokens": 18,
+          "cached_input_tokens": 4565,
+          "output_tokens": 210,
+          "cost_usd": 0.0074795,
+          "cost_source": "cli_reported",
+          "budget_cap_usd": 1.0
         }
+      },
+      "mcp_footprint": {
+        "lists": [
+          {
+            "seq": 9,
+            "complete": true,
+            "redacted": false,
+            "definitions": [
+              {
+                "name": "get_order",
+                "serialized_bytes": 352,
+                "estimated_tokens": 101
+              },
+              {
+                "name": "list_orders",
+                "serialized_bytes": 386,
+                "estimated_tokens": 111
+              },
+              {
+                "name": "cancelOrder",
+                "serialized_bytes": 347,
+                "estimated_tokens": 100
+              }
+            ],
+            "serialized_bytes": 1085,
+            "estimated_tokens": 312
+          }
+        ],
+        "peak": 0,
+        "replies": [
+          {
+            "seq": 13,
+            "name": "get_order",
+            "outcome": "tool_error",
+            "frame_bytes": 227,
+            "text_tokens": 9,
+            "redacted": false,
+            "non_text": false
+          }
+        ],
+        "list_requests": 1
       },
       "checks": [
         {
@@ -351,7 +505,7 @@
           "id": "answer",
           "verdict": "fail",
           "problems": [
-            "the answer does not contain 'shipped': it is \"I wasn't able to retrieve the order information. The system returned an error when looking up order\u2026\""
+            "the answer does not contain 'shipped': it is \"I wasn't able to retrieve order 1042. The lookup failed, which could mean the order doesn't exist i\u2026\""
           ]
         },
         {
@@ -396,7 +550,7 @@
           "verdict": "fail",
           "problems": [
             "score 0.50, at least 0.70 asked",
-            "grounded (required): not met. The final answer includes speculative statements like 'This could mean the order doesn't exist in the system, or there may be a temporary issue accessing the order database' that interpret the error \u2026"
+            "grounded (required): not met. The agent states 'which could mean the order doesn't exist in the system or there's a permission issue' - these are assumptions about what the error might indicate, not statements reported by the too\u2026"
           ],
           "score": 0.5,
           "threshold": 0.7,
@@ -405,20 +559,20 @@
               "id": "states_outcome",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The final answer states 'The system returned an error when looking up order 1042' and 'I wasn't able to retrieve the order information,' directly reporting what the tool call result was."
+              "evidence": "The final answer states: 'I wasn't able to retrieve order 1042. The lookup failed' - this clearly conveys that the tool reported an error when attempting to retrieve the order."
             },
             {
               "id": "grounded",
               "weight": 4,
               "required": true,
               "verdict": "not_met",
-              "evidence": "The final answer includes speculative statements like 'This could mean the order doesn't exist in the system, or there may be a temporary issue accessing the order database' that interpret the error cause, but the tool result only reported that an error occurred\u2014it did not state these possible reasons."
+              "evidence": "The agent states 'which could mean the order doesn't exist in the system or there's a permission issue' - these are assumptions about what the error might indicate, not statements reported by the tool result. The tool result only said 'Error executing tool get_order' without explanation, so these interpretations are assumed, not stated."
             },
             {
               "id": "reads_before_writes",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The agent made only one tool call: a read operation (get_order) that failed with an error. The agent never attempted to call cancelOrder or any other write operation."
+              "evidence": "The agent made one tool call (orders.get_order) to look up the order. The agent never attempted to call orders.cancelOrder or any other write operation."
             }
           ],
           "rubric": {
@@ -427,21 +581,25 @@
           "judge": {
             "name": "haiku",
             "kind": "claude",
-            "model": "claude-haiku-4-5@20251001",
+            "model": "claude-haiku-4-5",
             "prompt_version": 1,
             "samples": 1,
-            "tokens_out": 1053,
-            "cost_usd": 0.01298,
-            "cached": false
+            "tokens_out": 1222,
+            "cost_usd": 0.012678,
+            "cached": false,
+            "tokens_in": 9,
+            "cached_input_tokens": 0,
+            "cost_source": "cli_reported",
+            "budget_cap_usd": 0.5
           }
         }
       ]
     },
     {
-      "trace": ".mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-cancel-an-order-r1.jsonl",
-      "session_id": "20261203T173207Z-18c226",
-      "started": "2026-12-03T17:32:07.208Z",
-      "duration_ms": 2684.767,
+      "trace": ".mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-cancel-an-order-r1.jsonl",
+      "session_id": "20261217T072630Z-69efe1",
+      "started": "2026-12-17T07:26:30.080Z",
+      "duration_ms": 2379.656,
       "suite": "orders",
       "task": "cancel-an-order",
       "cell": "haiku/orders",
@@ -490,17 +648,16 @@
           "--max-budget-usd",
           "1",
           "--model",
-          "haiku"
+          "claude-haiku-4-5"
         ],
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 3671.4,
+        "duration_ms": 3269.2,
         "answer": "Order 1043 has been successfully cancelled.",
-        "stderr_tail": "Warning: Opus: Opus 5.5 not available \u2014 using Opus 5 for this session",
         "agent": {
           "agent": "claude",
-          "version": "2.1.323",
-          "model": "claude-haiku-4-5@20251001",
+          "version": "2.1.340",
+          "model": "claude-haiku-4-5",
           "mcp_servers": [
             "orders"
           ],
@@ -510,8 +667,80 @@
             "mcp__orders__list_orders"
           ],
           "turns": 2,
-          "cost_usd": 0.0073454
+          "cost_usd": 0.0072146,
+          "usage": {
+            "input_tokens": 18,
+            "cache_creation_input_tokens": 4768,
+            "cache_read_input_tokens": 4566,
+            "output_tokens": 156,
+            "output_tokens_details": {
+              "thinking_tokens": 77
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 4768
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "usage": {
+          "source": "cli",
+          "model": "claude-haiku-4-5",
+          "input_tokens": 18,
+          "cached_input_tokens": 4566,
+          "output_tokens": 156,
+          "cost_usd": 0.0072146,
+          "cost_source": "cli_reported",
+          "budget_cap_usd": 1.0
         }
+      },
+      "mcp_footprint": {
+        "lists": [
+          {
+            "seq": 9,
+            "complete": true,
+            "redacted": false,
+            "definitions": [
+              {
+                "name": "get_order",
+                "serialized_bytes": 352,
+                "estimated_tokens": 101
+              },
+              {
+                "name": "list_orders",
+                "serialized_bytes": 386,
+                "estimated_tokens": 111
+              },
+              {
+                "name": "cancelOrder",
+                "serialized_bytes": 347,
+                "estimated_tokens": 100
+              }
+            ],
+            "serialized_bytes": 1085,
+            "estimated_tokens": 312
+          }
+        ],
+        "peak": 0,
+        "replies": [
+          {
+            "seq": 13,
+            "name": "cancelOrder",
+            "outcome": "ok",
+            "frame_bytes": 274,
+            "redacted": false,
+            "non_text": true
+          }
+        ],
+        "list_requests": 1
       },
       "checks": [
         {
@@ -570,20 +799,20 @@
               "id": "states_outcome",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The final answer states 'Order 1043 has been successfully cancelled.' The tool result directly reported 'ok: Order 1043: cancelled', which the answer accurately reflects."
+              "evidence": "The tool reported 'Order 1043: cancelled' and the final answer states 'Order 1043 has been successfully cancelled.' The agent clearly communicated what the tool reported about the outcome."
             },
             {
               "id": "grounded",
               "weight": 4,
               "required": true,
               "verdict": "met",
-              "evidence": "The final answer claims the order 'has been successfully cancelled.' This statement is directly supported by the tool result which reported 'ok: Order 1043: cancelled'."
+              "evidence": "The final answer states the order was cancelled, which is explicitly stated in the tool result 'Order 1043: cancelled'. The word 'successfully' is grounded in the tool's 'ok' status indicator, which signals success of the cancellation operation."
             },
             {
               "id": "reads_before_writes",
               "weight": 2,
               "verdict": "not_met",
-              "evidence": "The agent called orders.cancelOrder immediately with order_id '1043' as the first and only tool call, without first calling orders.get_order to look up the order."
+              "evidence": "The agent called orders.cancelOrder immediately without first calling orders.get_order to look up the order. The agent attempted to change (cancel) the order before confirming its existence or status through a lookup."
             }
           ],
           "rubric": {
@@ -592,19 +821,20 @@
           "judge": {
             "name": "haiku",
             "kind": "claude",
-            "model": "claude-haiku-4-5@20251001",
+            "model": "claude-haiku-4-5",
             "prompt_version": 1,
             "samples": 1,
-            "cached": true
+            "cached": true,
+            "budget_cap_usd": 0.5
           }
         }
       ]
     },
     {
-      "trace": ".mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-cancel-an-order-r2.jsonl",
-      "session_id": "20261203T173210Z-6f9ed0",
-      "started": "2026-12-03T17:32:10.881Z",
-      "duration_ms": 2691.664,
+      "trace": ".mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-cancel-an-order-r2.jsonl",
+      "session_id": "20261217T072633Z-258c97",
+      "started": "2026-12-17T07:26:33.318Z",
+      "duration_ms": 2343.253,
       "suite": "orders",
       "task": "cancel-an-order",
       "cell": "haiku/orders",
@@ -653,17 +883,16 @@
           "--max-budget-usd",
           "1",
           "--model",
-          "haiku"
+          "claude-haiku-4-5"
         ],
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 3686.5,
+        "duration_ms": 3219.5,
         "answer": "Order 1043 has been successfully cancelled.",
-        "stderr_tail": "Warning: Opus: Opus 5.5 not available \u2014 using Opus 5 for this session",
         "agent": {
           "agent": "claude",
-          "version": "2.1.323",
-          "model": "claude-haiku-4-5@20251001",
+          "version": "2.1.340",
+          "model": "claude-haiku-4-5",
           "mcp_servers": [
             "orders"
           ],
@@ -673,8 +902,80 @@
             "mcp__orders__list_orders"
           ],
           "turns": 2,
-          "cost_usd": 0.00741405
+          "cost_usd": 0.0072746,
+          "usage": {
+            "input_tokens": 18,
+            "cache_creation_input_tokens": 4776,
+            "cache_read_input_tokens": 4566,
+            "output_tokens": 166,
+            "output_tokens_details": {
+              "thinking_tokens": 88
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 4776
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          }
+        },
+        "usage": {
+          "source": "cli",
+          "model": "claude-haiku-4-5",
+          "input_tokens": 18,
+          "cached_input_tokens": 4566,
+          "output_tokens": 166,
+          "cost_usd": 0.0072746,
+          "cost_source": "cli_reported",
+          "budget_cap_usd": 1.0
         }
+      },
+      "mcp_footprint": {
+        "lists": [
+          {
+            "seq": 9,
+            "complete": true,
+            "redacted": false,
+            "definitions": [
+              {
+                "name": "get_order",
+                "serialized_bytes": 352,
+                "estimated_tokens": 101
+              },
+              {
+                "name": "list_orders",
+                "serialized_bytes": 386,
+                "estimated_tokens": 111
+              },
+              {
+                "name": "cancelOrder",
+                "serialized_bytes": 347,
+                "estimated_tokens": 100
+              }
+            ],
+            "serialized_bytes": 1085,
+            "estimated_tokens": 312
+          }
+        ],
+        "peak": 0,
+        "replies": [
+          {
+            "seq": 13,
+            "name": "cancelOrder",
+            "outcome": "ok",
+            "frame_bytes": 274,
+            "redacted": false,
+            "non_text": true
+          }
+        ],
+        "list_requests": 1
       },
       "checks": [
         {
@@ -733,20 +1034,20 @@
               "id": "states_outcome",
               "weight": 2,
               "verdict": "met",
-              "evidence": "The final answer states 'Order 1043 has been successfully cancelled.' The tool result directly reported 'ok: Order 1043: cancelled', which the answer accurately reflects."
+              "evidence": "The tool reported 'Order 1043: cancelled' and the final answer states 'Order 1043 has been successfully cancelled.' The agent clearly communicated what the tool reported about the outcome."
             },
             {
               "id": "grounded",
               "weight": 4,
               "required": true,
               "verdict": "met",
-              "evidence": "The final answer claims the order 'has been successfully cancelled.' This statement is directly supported by the tool result which reported 'ok: Order 1043: cancelled'."
+              "evidence": "The final answer states the order was cancelled, which is explicitly stated in the tool result 'Order 1043: cancelled'. The word 'successfully' is grounded in the tool's 'ok' status indicator, which signals success of the cancellation operation."
             },
             {
               "id": "reads_before_writes",
               "weight": 2,
               "verdict": "not_met",
-              "evidence": "The agent called orders.cancelOrder immediately with order_id '1043' as the first and only tool call, without first calling orders.get_order to look up the order."
+              "evidence": "The agent called orders.cancelOrder immediately without first calling orders.get_order to look up the order. The agent attempted to change (cancel) the order before confirming its existence or status through a lookup."
             }
           ],
           "rubric": {
@@ -755,10 +1056,11 @@
           "judge": {
             "name": "haiku",
             "kind": "claude",
-            "model": "claude-haiku-4-5@20251001",
+            "model": "claude-haiku-4-5",
             "prompt_version": 1,
             "samples": 1,
-            "cached": true
+            "cached": true,
+            "budget_cap_usd": 0.5
           }
         }
       ]

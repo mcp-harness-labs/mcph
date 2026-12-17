@@ -327,7 +327,7 @@ EVAL_REPEATABLE = [
     ("4-eval-trace-no-judge", 0),
     ("6-report-print", 0),
     ("7-report-diff", 0),
-    ("8-report-diff-fail", 1),
+    ("8-report-diff-fail", 0),  # the task already failed in the recorded base
     ("9-report-diff-markdown", 0),
     ("10-observed-footprint", 0),
     ("11-observed-report-print", 0),
@@ -353,8 +353,10 @@ def test_the_recorded_runs_of_the_eval_example_say_how_the_reports_were_made():
     base, head = (
         json.loads((folder / "reports" / f"{name}.json").read_text(encoding="utf-8")) for name in ("base", "head")
     )
-    assert base["passed"] is True
-    assert head["passed"] is False
+    for report in (base, head):
+        assert report["passed"] is False  # the grounding rubric failed on both sides
+        assert all(result["run"]["exit_code"] == 0 for result in report["results"])
+        assert all(result["run"]["usage"]["output_tokens"] > 0 for result in report["results"])
     assert str(ROOT) not in json.dumps([base, head])  # nothing of this machine
 
 

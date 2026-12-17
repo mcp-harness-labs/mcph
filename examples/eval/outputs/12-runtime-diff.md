@@ -1,7 +1,7 @@
 $ mcph eval report diff base.json head.json --markdown
 ### mcph eval report diff: 1 regression
 
-Base `base.json` (mcph 0.9.2, made 2026-12-17 06:48 UTC), head `head.json` (mcph 0.9.2, made 2026-12-17 06:48 UTC).
+Base `base.json` (mcph 0.9.2, made 2026-12-17 07:26 UTC), head `head.json` (mcph 0.9.2, made 2026-12-17 07:26 UTC).
 
 Compared 1 task in cells: 1 regression, 0 improvements, 0 other changes, 0 unchanged.
 
