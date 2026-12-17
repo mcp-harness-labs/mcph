@@ -35,7 +35,6 @@ When you run `mcph server inspect <server>`:
 - **`Server:`** The configured server name and transport (`stdio` or `http`).
 - **`Identity:`** The server name and version announced during handshake.
 - **`Protocol:`** The negotiated MCP protocol specification version.
-- **`Startup:`** Time taken to start the process and complete the handshake.
 - **`Tools:`** Total number of exposed tools and cumulative estimated token footprint.
 
 ### Tool headers
@@ -69,7 +68,6 @@ When combining multiple servers behind `--gateway`, inspect the aggregated gatew
 $ mcph server inspect gateway
 Server:   gateway (gateway)
 Protocol: MCP 2024-11-05
-Startup:  120 ms
 Tools:    7 tools, 2180 estimated tokens
 
 ## orders_get_order (220 tokens) [read-only]

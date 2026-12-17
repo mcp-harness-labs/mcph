@@ -202,8 +202,9 @@ Compares two server inspection JSON snapshots (saved via `mcph server inspect SE
 | `BASE` | Path to the base server inspect JSON snapshot. Required. |
 | `HEAD` | Path to the head server inspect JSON snapshot. Required. |
 | `--json` | Outputs the diff report as machine-readable JSON. |
+| `--strict` | Still outputs the diff report, but exits with `1` if any tool was added, removed, or changed. Works with `--json`. |
 
-Exits with `0` when the snapshots could be compared (whether changes were found or not), and with `2` if a file is missing, unreadable, not JSON, or of an unsupported schema version.
+Exits with `0` after a successful comparison unless `--strict` detects tool changes. Exits with `2` if a snapshot is missing, unreadable, or invalid.
 
 ### `mcph server example check`
 

@@ -386,7 +386,6 @@ def format_server_inspect(
         lines.append(f"Identity: {identity}")
     if snapshot.protocol_version:
         lines.append(f"Protocol: MCP {snapshot.protocol_version}")
-    lines.append(f"Startup:  {round(snapshot.startup_seconds * 1000)} ms")
     lines.append(
         f"Tools:    {len(snapshot.tools)} tools, {snapshot.tools_tokens} estimated tokens"
     )

@@ -75,7 +75,6 @@ $ mcph server inspect orders
 Server:   orders (stdio)
 Identity: orders-server 1.0.0
 Protocol: MCP 2024-11-05
-Startup:  85 ms
 Tools:    3 tools, 940 estimated tokens
 
 ## get_order (220 tokens) [read-only]
@@ -98,7 +97,6 @@ Profile tool schema weight rankings to identify bloated docstrings or deeply nes
 ```console
 $ mcph server inspect orders --profile
 Server:   orders (stdio)
-Startup:  85 ms
 Tools:    3 tools, 940 estimated tokens
 Stats:    3572 chars, 412 words, est: 893-1021 tokens
 
@@ -123,6 +121,8 @@ mcph server inspect orders --json > base.json
 mcph server inspect orders --json > head.json
 mcph server diff base.json head.json
 ```
+
+Add `--strict` to fail CI with exit status `1` if any tool definition changed. The diff is still printed, including with `--json`.
 
 For direct regression checks without a model, point a server's `examples` setting at a YAML file and run `mcph server example check orders`. Use `mcph server example capture orders --output-dir ./captures` to save actual replies for review (add `--force` to replace existing captures). `inspect orders --profile` also measures response size, estimated reply tokens, and latency for cases explicitly marked `profile: true`. Mark only calls that are safe to rerun.
 

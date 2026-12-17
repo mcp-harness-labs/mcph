@@ -1041,7 +1041,7 @@ def test_format_server_inspect_text():
     assert "Server:   orders (stdio)" in text
     assert "Identity: orders-server 2.1.0" in text
     assert "Protocol: MCP 2024-11-05" in text
-    assert "Startup:  85 ms" in text
+    assert "Startup:" not in text
     assert "Tools:    1 tools," in text
     assert "## get_order" in text
     assert "[read-only]" in text
@@ -1069,6 +1069,7 @@ def test_format_server_inspect_profile():
         transport="stdio",
     )
     text = format_server_inspect(snap, "orders", profile=True)
+    assert "Startup:" not in text
     assert "Token Profile:" in text
     assert "1. create_order" in text
     assert "### " not in text
@@ -1091,6 +1092,7 @@ def test_format_server_inspect_json():
     )
     json_text = format_server_inspect_json(snap, "test")
     assert '"server": "test"' in json_text
+    assert '"startup_seconds": 0.01' in json_text
     assert '"tools_count": 1' in json_text
     assert '"tools_tokens":' in json_text
 

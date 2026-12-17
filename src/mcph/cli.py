@@ -820,6 +820,10 @@ def server_diff(
             help="Output diff report as JSON.",
         ),
     ] = False,
+    strict: Annotated[
+        bool,
+        typer.Option("--strict", help="Exit with status 1 if tool definitions differ."),
+    ] = False,
     config: ConfigOption = None,
 ) -> None:
     """Compare two server inspection JSON snapshots and show tool definition differences."""
@@ -839,6 +843,9 @@ def server_diff(
     except InspectError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         raise typer.Exit(2) from None
+
+    if strict and diff.has_changes:
+        raise typer.Exit(1)
 
 
 def _load_config_or_exit(ctx: typer.Context) -> Config:
