@@ -36,6 +36,8 @@ class Finding:
     rule_id: str
     severity: Severity
     message: str
+    internal_error: bool = False
+    """The engine generated the message from an exception, not a rule's return value."""
 
 
 @dataclass(frozen=True)
@@ -151,7 +153,9 @@ async def run_rule(rule: Rule, context: RuleContext) -> RuleResult:
         return RuleResult.skipped(rule.id, str(skip))
     except Exception as exc:  # a broken rule must not end the run
         failure = f"the rule failed: {type(exc).__name__}: {exc}"
-        return RuleResult(rule.id, findings=(Finding(rule.id, Severity.ERROR, failure),))
+        return RuleResult(
+            rule.id, findings=(Finding(rule.id, Severity.ERROR, failure, internal_error=True),)
+        )
     return RuleResult(rule.id, findings=findings)
 
 

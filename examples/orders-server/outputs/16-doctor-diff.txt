@@ -1,0 +1,9 @@
+$ mcph doctor diff outputs/14-doctor-base.json outputs/15-doctor-head.json
+Effective rules:
+  'core.tool_name_snake_case': setting warn -> error (severity policy changed)
+  'oauth.registration': setting warn -> off (severity policy changed)
+
+Server 'orders':
+  'core.tool_name_snake_case': ran (1 warn, 0 error) -> ran (0 warn, 1 error)
+    BASE warn: "tool 'cancelOrder' is not snake_case (try 'cancel_order')"
+    HEAD error: "tool 'cancelOrder' is not snake_case (try 'cancel_order')"

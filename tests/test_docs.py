@@ -368,6 +368,7 @@ REPEATABLE_OUTPUTS = [
     ("orders-server", "11-config-many", 2),
     ("orders-server", "12-config-unknown-rule", 2),
     ("orders-server", "13-config-bad-severity", 2),
+    ("orders-server", "16-doctor-diff", 0),
     ("orders-with-key", "3-env-not-set", 1),
     ("orders-with-key", "4-dotenv-missing", 1),
     ("docs-server", "4-doctor-token-not-set", 1),

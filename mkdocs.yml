@@ -79,9 +79,10 @@ nav:
       - Schema Export & Snapshots: inspect/export.md
   - Doctor:
       - Diagnostic Checks: doctor/checks.md
-      - Profile: doctor/profile.md
       - Rules: doctor/rules.md
       - Authentication & OAuth: doctor/auth.md
+      - Profile: doctor/profile.md
+      - Exporting and Comparing Diagnostics: doctor/export.md
   - Proxy & Gateway:
       - Recording & Relays: proxy/proxy.md
       - Authentication Through the Proxy: proxy/auth.md

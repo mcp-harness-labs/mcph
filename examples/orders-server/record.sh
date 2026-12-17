@@ -30,6 +30,25 @@ init() {
     rm -r "$folder"
 }
 
+record_doctor_diff() {
+    local base=outputs/14-doctor-base.json head=outputs/15-doctor-head.json status=0
+    mcph doctor run --json > "$base" || return
+    mcph -c rules.yaml doctor run --json > "$head" || status=$?
+    if [[ "$status" != 1 ]]; then
+        printf 'Expected Doctor to exit with 1 for rules.yaml; got %s\n' "$status" >&2
+        return 1
+    fi
+    {
+        printf '$ mcph doctor diff %s %s\n' "$base" "$head"
+        mcph doctor diff "$base" "$head"
+    } > outputs/16-doctor-diff.txt
+}
+
+if [[ "${1:-}" == --doctor-diff-only ]]; then
+    record_doctor_diff
+    exit $?
+fi
+
 init 1-init-node.txt --server-cmd "node dist/server.js"
 init 2-init-python.txt --server-cmd "python src/server.py"
 
@@ -44,3 +63,4 @@ record 10-config-typo.txt mcph -c invalid-typo.yaml doctor run
 record 11-config-many.txt mcph -c invalid-many.yaml doctor run
 record 12-config-unknown-rule.txt mcph -c invalid-unknown-rule.yaml doctor run
 record 13-config-bad-severity.txt mcph -c invalid-severity.yaml doctor run
+record_doctor_diff

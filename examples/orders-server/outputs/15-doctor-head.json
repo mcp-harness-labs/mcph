@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "core.tool_name_snake_case": {
+      "setting": "error",
+      "pack": "core",
+      "pack_version": "1.1.0"
+    },
+    "oauth.metadata": {
+      "setting": "error",
+      "pack": "core",
+      "pack_version": "1.1.0"
+    },
+    "oauth.issuer": {
+      "setting": "error",
+      "pack": "core",
+      "pack_version": "1.1.0"
+    },
+    "oauth.pkce": {
+      "setting": "error",
+      "pack": "core",
+      "pack_version": "1.1.0"
+    },
+    "oauth.registration": {
+      "setting": "off",
+      "pack": "core",
+      "pack_version": "1.1.0"
+    }
+  },
+  "servers": {
+    "orders": {
+      "transport": "stdio",
+      "connection": "ok",
+      "rules": {
+        "core.tool_name_snake_case": {
+          "outcome": "ran",
+          "reason": null,
+          "findings": [
+            {
+              "severity": "error",
+              "message": "tool 'cancelOrder' is not snake_case (try 'cancel_order')"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "warnings": []
+}

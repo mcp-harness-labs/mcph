@@ -138,7 +138,7 @@ def test_a_rule_that_raises_is_reported_as_an_error_instead_of_ending_the_run(co
 
     assert result == RuleResult(
         "a.rule",
-        findings=(Finding("a.rule", Severity.ERROR, "the rule failed: ValueError: boom"),),
+        findings=(Finding("a.rule", Severity.ERROR, "the rule failed: ValueError: boom", internal_error=True),),
     )
 
 

@@ -1,7 +1,9 @@
 # src/mcph/cli.py
 import asyncio
 import os
+import sys
 import time
+from contextlib import nullcontext, redirect_stdout
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import partial
@@ -29,6 +31,12 @@ from mcph.doctor import (
     format_server_inspect_json,
     format_server_inspect_schema,
     run_doctor,
+)
+from mcph.doctor_report import (
+    DoctorReportError,
+    build_doctor_json_report,
+    format_doctor_diff,
+    read_doctor_json_report,
 )
 from mcph.inspect import (
     InspectError,
@@ -274,8 +282,11 @@ def run(
         typer.Option(
             "--profile",
             "-p",
-            help="Show estimated token budget breakdown for tools on each server.",
+            help="Show estimated token budget breakdown in the text report.",
         ),
+    ] = False,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Emit a versioned Doctor JSON report on stdout.")
     ] = False,
     config: ConfigOption = None,
 ) -> None:
@@ -287,11 +298,31 @@ def run(
     Exits with 1 if a server fails (or, with --strict, has warnings), and with 2
     if the config is invalid.
     """
-    config_obj = _load_config_or_exit(ctx)
-    registry = _load_extensions_or_exit(config_obj)
-    report = asyncio.run(run_doctor(config_obj, rules=registry.rules, timeout=timeout))
-    typer.echo(format_report(report, config_path=config_obj.path, profile=profile))
+    # Pack imports and rules can print; reserve stdout for the report in JSON mode.
+    with (redirect_stdout(sys.stderr) if json_output else nullcontext()):
+        config_obj = _load_config_or_exit(ctx)
+        registry = _load_extensions_or_exit(config_obj)
+        report = asyncio.run(run_doctor(config_obj, rules=registry.rules, timeout=timeout))
+    if json_output:
+        artifact = build_doctor_json_report(report, config_obj, registry.packs)
+        typer.echo(artifact.model_dump_json(indent=2))
+    else:
+        typer.echo(format_report(report, config_path=config_obj.path, profile=profile))
     raise typer.Exit(0 if report.passed(strict=strict) else 1)
+
+
+@doctor_app.command("diff")
+def doctor_diff(
+    base: Annotated[Path, typer.Argument(help="Baseline Doctor JSON report from `doctor run --json`.")],
+    head: Annotated[Path, typer.Argument(help="New Doctor JSON report from `doctor run --json`.")],
+    config: ConfigOption = None,
+) -> None:
+    """Compare two Doctor JSON reports offline; exits with 2 for invalid reports."""
+    try:
+        typer.echo(format_doctor_diff(read_doctor_json_report(base), read_doctor_json_report(head)))
+    except DoctorReportError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
 
 
 @doctor_app.command()
