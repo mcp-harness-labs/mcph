@@ -24,7 +24,11 @@ Under `structured_content`, objects match by subset: extra fields at any matched
 --8<-- "examples/inspector/outputs/8-example-check.txt"
 ```
 
-Cases run in file order on one session. An assertion mismatch names the case and the failing field. The command exits nonzero on a mismatch or execution failure, so it can run in CI. `--file path/to/examples.yaml` overrides the configured file and works without an `examples` setting.
+Cases run in file order on one session. An assertion mismatch names the case and the failing field. The command exits nonzero on a mismatch or execution failure, so it can run in CI. `--file path/to/examples.yaml` overrides the configured file and works without an `examples` setting. With a direct Streamable HTTP URL, `--file` is required and no `mcph.yaml` is read:
+
+```console
+--8<-- "examples/inspector/outputs/11-url-check.txt"
+```
 
 ## Capture replies
 
@@ -32,7 +36,7 @@ Cases run in file order on one session. An assertion mismatch names the case and
 mcph server example capture orders --output-dir ./captured-examples
 ```
 
-Capture runs the same calls but ignores assertions and permits cases without `expect`. It writes a JSON file per returned result, including tool errors, and reports execution failures separately. `--file` also works here.
+Capture runs the same calls but ignores assertions and permits cases without `expect`. It writes a JSON file per returned result, including tool errors, and reports execution failures separately. As with `check`, pass `--file tool-examples.yaml` when using a direct URL.
 
 By default, if a capture already exists, the command stops before calling any tools. To refresh existing captures, add `--force`:
 

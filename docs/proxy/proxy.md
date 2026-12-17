@@ -196,11 +196,18 @@ and the proxy says so:
 
 **The trace is one for the whole run**, whichever clients come and go. The format has no field for which client a frame belongs to, so when several clients use the proxy at the same time their frames are interleaved, and a response's `latency_ms` can pair wrongly if two of them use the same request id at the same moment.
 
-**Not supported:** a `stdio` server over HTTP (a client that connects by URL needs an `http` server in `mcph.yaml`), TLS, and CORS for web pages that call the proxy.
+**Not supported:** a `stdio` server over HTTP, TLS, and CORS for web pages that call the proxy.
 
 ## Without `mcph.yaml`
 
-To record a server that `mcph.yaml` does not describe, give the proxy its command after `--`. It is a `stdio` server, reached over stdio, and passed on byte for byte as above. There is no entry, so the server gets **the environment of the proxy** unchanged, and the client's own `env` setting is how it gets its variables.
+For a running Streamable HTTP server, set `--target` to its full endpoint URL. The client still reaches the proxy over stdio by default; `--transport http` changes the client-facing transport, not the upstream URL. If the server requires OAuth, [sign in by URL](auth.md#sign-in-by-url) first.
+
+```bash
+mcph proxy --target "$MCP_URL"
+mcph proxy --target "$MCP_URL" --transport http --port 8081
+```
+
+For a stdio server that `mcph.yaml` does not describe, give the proxy its command after `--`. It is a `stdio` server, reached over stdio, and passed on byte for byte as above. There is no entry, so the server gets **the environment of the proxy** unchanged, and the client's own `env` setting is how it gets its variables.
 
 === "Shell"
 

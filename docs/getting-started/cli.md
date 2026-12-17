@@ -146,14 +146,14 @@ Lists the rules of the packs under `extends` with their severity: the default, o
 mcph server login [OPTIONS] SERVER
 ```
 
-Signs in to an OAuth server (`auth: {type: oauth}`) through the browser and stores its token in a file that only you can read. `mcph doctor run` uses it. If the server issues a refresh token, `mcph` keeps it too and renews the token with it when it expires; otherwise run this again then.
+Signs in to an OAuth server and stores its token in a file that only you can read. A named server can use browser OAuth or configured `client_credentials`. A direct URL uses [OAuth discovery and browser sign-in](../proxy/auth.md#sign-in-by-url). If the server issues a refresh token, `mcph` keeps it and uses it to renew the token when needed.
 
 | Argument or option | What it does |
 |---|---|
-| `SERVER` | The name of the server in `mcph.yaml`. Required. |
+| `SERVER` | A server name in `mcph.yaml` or a full Streamable HTTP endpoint URL. Required. |
 | `--timeout SECONDS` | How long to wait for the sign-in in the browser to finish, at least `1` (default: `300`). |
 
-Exits with `1` if the sign-in fails, and with `2` for a server that is unknown or does not use OAuth.
+Exits with `1` if discovery or sign-in fails, and with `2` for an invalid URL or a named server that is unknown or does not use OAuth.
 
 ### `mcph server status`
 
@@ -181,8 +181,9 @@ Inspects an MCP server (or `gateway` for all servers), connecting to it, listing
 
 | Argument or option | What it does |
 |---|---|
-| `SERVER` | The name of the server in `mcph.yaml` (or `gateway`). Required. |
-| `-p`, `--profile` | Shows estimated definition token weight. In text mode for a named server, also runs cases marked for [response profiling](../inspect/profiler.md#profiling-live-tool-responses). |
+| `SERVER` | A server name in `mcph.yaml`, `gateway` for all configured servers, or a full Streamable HTTP endpoint URL. Required. |
+| `-p`, `--profile` | Shows estimated definition token weight. Also runs cases marked for [response profiling](../inspect/profiler.md#profiling-live-tool-responses) when text-mode inspection of a single server has an examples file. |
+| `--examples-file PATH` | Supplies a tool examples YAML file or overrides the server's `examples` path. Only with text-mode `--profile` for a single server. |
 | `--json` | Outputs server inspection details and schemas as JSON. |
 | `--schema` | Outputs only the input JSON schemas of the tools. |
 | `--timeout SECONDS` | Seconds to wait for the server to start and answer, at least `0.1` (default: `30`). |
@@ -212,7 +213,7 @@ Exits with `0` after a successful comparison unless `--strict` detects tool chan
 mcph server example check SERVER [--file PATH] [--timeout SECONDS]
 ```
 
-Runs each [tool example](../inspect/examples.md) in one session with the named server. `--file` overrides the server's `examples` path. `--timeout` bounds setup and each call (default: 30 seconds, minimum: 0.1). Exits with `0` if all assertions pass, `1` on a mismatch or execution failure, and `2` for invalid configuration or examples.
+Runs each [tool example](../inspect/examples.md) in one session with a configured server or a direct Streamable HTTP URL. `--file` overrides a configured server's `examples` path and is required for a direct URL. `--timeout` bounds setup and each call (default: 30 seconds, minimum: 0.1). Exits with `0` if all assertions pass, `1` on a mismatch or execution failure, and `2` for invalid configuration or examples.
 
 ### `mcph server example capture`
 
@@ -248,7 +249,7 @@ Checks a pack: its manifest, its rule files and the rules they define, and its r
 mcph proxy [OPTIONS] [-- COMMAND...]
 ```
 
-Records the traffic between an MCP client and a server into one trace, and runs until `SIGINT` or `SIGTERM`. Give the server as a command after `--` (a `stdio` server, passed on byte for byte), or name a server of `mcph.yaml` with `--target`, or serve every server at once with `--target gateway` (or `--gateway`).
+Records the traffic between an MCP client and a server into one trace, and runs until `SIGINT` or `SIGTERM`. Give the server as a command after `--` (a `stdio` server, passed on byte for byte), select a configured server or direct URL with `--target`, or serve every configured server at once with `--target gateway` (or `--gateway`).
 
 ```console
 $ mcph proxy -- uv run python src/server.py
@@ -260,16 +261,16 @@ $ mcph -c mcph.yaml proxy --target gateway
 | Option | What it does |
 |---|---|
 | `-- COMMAND...` | The command that starts the `stdio` server. |
-| `--target NAME` | A server of `mcph.yaml` to proxy, or `gateway` for all of them, instead of a command: a `stdio` server runs with its environment, an `http` server is reached with its `auth`. |
+| `--target NAME\|URL` | A server of `mcph.yaml`, a direct Streamable HTTP URL, or `gateway` for all configured servers, instead of a command. Direct URLs use a saved URL login if available. |
 | `--gateway` | Serves every server of `mcph.yaml` behind one endpoint (alias for `--target gateway`). The names of tools and prompts get the name of their server in front (`orders_get_order`). Needs the `gateway` extra: `pip install 'mcph[gateway]'`. |
 | `--namespace-tools` / `--no-namespace-tools` | With `--gateway` or `--target gateway`: put the server's name in front of tools and prompts (the default), or leave the names as the servers have them, so that collisions can be tried: the first server of `mcph.yaml` wins. |
-| `--transport stdio\|http` | How the client reaches the proxy: on the standard input and output (`stdio`, the default), or by URL over Streamable HTTP (`http`, for a server of `mcph.yaml` with `transport: http`, or for the gateway). |
+| `--transport stdio\|http` | How the client reaches the proxy: on the standard input and output (`stdio`, the default), or by URL over Streamable HTTP (`http`, for an HTTP upstream or for the gateway). |
 | `--host HOST` | With `--transport http`: the address to listen on (default: `127.0.0.1`). Only a loopback address, unless `--allow-remote` is given. |
 | `--port N` | With `--transport http`: the port (default: `8080`). `0` picks a free one; the URL is printed, and written to `--ready-file`. |
 | `--path PATH` | With `--transport http`: the URL path of the endpoint (default: `/mcp`). |
 | `--ready-file FILE` | With `--transport http`: a file that gets the URL once the proxy accepts connections, for a program that starts the proxy and has to wait for it. |
 | `--allow-remote` | With `--transport http`: allows a `--host` that is not a loopback address. The proxy sends your login of the server, so anyone who can reach it can use it. |
-| `--trace-out FILE` | Where to write the trace (default: `.mcph/traces/<session>.jsonl` next to `mcph.yaml`, or in the current directory). |
+| `--trace-out FILE` | Where to write the trace (default: `.mcph/traces/<session>.jsonl` next to `mcph.yaml`, or in the current directory for a direct URL or a command without config). |
 | `--no-redact` | Does not hide secrets in the trace. |
 
 With `stdio`, only the server's output goes to the standard output. A `stdio` server's standard error is the proxy's, signals are passed on to it, and the proxy exits with its exit code.

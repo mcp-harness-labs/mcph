@@ -26,6 +26,7 @@ from fastmcp.client.auth import BearerAuth
 
 from mcph.auth_probe import refusal_info
 from mcph.config import BearerAuthConfig, ClientCredentialsAuthConfig, HttpServerConfig, OAuthAuthConfig
+from mcph.direct_target import login_command
 from mcph.mcp_client import ServerError, _auth_message, _read_token, read_stored_token
 from mcph.oauth_m2m import get_client_credentials, obtain_token_with_client_credentials
 from mcph.oauth_refresh import RefreshError, refresh
@@ -126,7 +127,7 @@ class StoredTokenAuth(httpx2.Auth):
         except RefreshError as exc:
             self._fail(
                 f"the server rejected the stored token and refreshing it failed: {exc} "
-                f"(run `mcph server login {self._server.name}`)"
+                f"(run `{login_command(self._server)}`)"
             )
             return None
 

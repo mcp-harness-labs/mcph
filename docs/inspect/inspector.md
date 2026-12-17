@@ -14,6 +14,15 @@ Inspect any configured server in `mcph.yaml`:
 --8<-- "examples/inspector/outputs/1-inspect.txt"
 ```
 
+Or inspect a running Streamable HTTP server by its full endpoint URL, without a `mcph.yaml`:
+
+```bash
+mcph server inspect "$MCP_URL"
+mcph server inspect "$MCP_URL" --json > snapshot.json
+```
+
+A direct URL does not read project configuration. Don't include user information, a query string, or a fragment. If the endpoint advertises OAuth, [sign in by URL](../proxy/auth.md#sign-in-by-url) before inspecting.
+
 ---
 
 ## How it works
@@ -32,7 +41,7 @@ When you run `mcph server inspect <server>`:
 ## Output breakdown
 
 ### Server header
-- **`Server:`** The configured server name and transport (`stdio` or `http`).
+- **`Server:`** The configured server name or direct URL, and transport (`stdio` or `http`).
 - **`Identity:`** The server name and version announced during handshake.
 - **`Protocol:`** The negotiated MCP protocol specification version.
 - **`Tools:`** Total number of exposed tools and cumulative estimated token footprint.

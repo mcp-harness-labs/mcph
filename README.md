@@ -126,6 +126,8 @@ Add `--strict` to fail CI with exit status `1` if any tool definition changed. T
 
 For direct regression checks without a model, point a server's `examples` setting at a YAML file and run `mcph server example check orders`. Use `mcph server example capture orders --output-dir ./captures` to save actual replies for review (add `--force` to replace existing captures). `inspect orders --profile` also measures response size, estimated reply tokens, and latency for cases explicitly marked `profile: true`. Mark only calls that are safe to rerun.
 
+For a running Streamable HTTP server, use its URL instead of a name, with no `mcph.yaml` needed: `mcph server inspect "$MCP_URL" --profile`. Add `--examples-file tool-examples.yaml` to profile replies. Direct example checks and captures take the same URL with `--file tool-examples.yaml`, and the proxy takes `--target "$MCP_URL"`. If the endpoint advertises supported browser OAuth, sign in once with `mcph server login "$MCP_URL"`.
+
 *Docs:* [Inspector](https://mcp-harness-labs.github.io/mcph/latest/inspect/inspector/) · [Tool Token Profiler](https://mcp-harness-labs.github.io/mcph/latest/inspect/profiler/) · [Direct Tool Examples](https://mcp-harness-labs.github.io/mcph/latest/inspect/examples/)
 
 ### 3. Diagnose with Doctor

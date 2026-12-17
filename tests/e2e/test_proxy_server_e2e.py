@@ -18,7 +18,9 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
+from typer.testing import CliRunner
 
+from mcph.cli import app
 from mcph.trace import check_trace, is_complete, read_trace
 from proxy_clients import MCPH, TIMEOUT, PipeClient, finished, handshake, messages_of
 from stored_logins import expire_stored_token, replace_tokens, stored_login
@@ -223,6 +225,33 @@ def test_a_client_gets_the_same_through_the_relay_as_straight_from_the_server(
         if a.direction == "server_to_client"
     )
     assert events[-1].exit_code is None  # there is no server process
+
+
+@pytest.mark.parametrize("oauth", [False, True], ids=["anonymous", "cached-oauth"])
+def test_proxy_relays_a_direct_url_without_loading_config(
+    start_http_server, malformed_config_in_cwd, browser, tmp_path, oauth,
+):
+    url = start_http_server(**({"auth": "oauth"} if oauth else {}))
+    if oauth:
+        login = CliRunner().invoke(app, ["server", "login", url, "--timeout", "15"])
+        assert login.exit_code == 0, login.output
+
+    cwd = malformed_config_in_cwd.parent
+    client = PipeClient([*MCPH, "proxy", "--target", url], cwd=cwd, env=os.environ.copy(), directory=tmp_path)
+    try:
+        initialized = handshake(client)
+        assert initialized.get("result", {}).get("serverInfo", {}).get("name") == "e2e-server", initialized
+        reply = client.request(2, "tools/call", {"name": "get_order", "arguments": {}})
+        assert "result" in reply, reply
+        assert reply["result"]["content"][0]["text"] == "get_order called"
+        assert client.finish() == 0, client.stderr
+    finally:
+        client.stop()
+
+    [trace] = (cwd / ".mcph" / "traces").glob("*.jsonl")
+    events = finished(trace)
+    assert (events[0].upstream.transport, events[0].upstream.url) == ("http", url)
+    assert check_trace(events) == []
 
 
 def test_the_session_at_the_server_is_ended_when_the_client_leaves(

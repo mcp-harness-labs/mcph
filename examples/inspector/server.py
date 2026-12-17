@@ -1,3 +1,5 @@
+import sys
+
 from mcp.server.mcpserver import MCPServer
 
 mcp = MCPServer("orders-server", version="1.0.0")
@@ -22,4 +24,9 @@ def cancel_order(order_id: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    if sys.argv[1:] == ["--http"]:
+        import uvicorn
+
+        uvicorn.run(mcp.streamable_http_app(), host="127.0.0.1", port=8090)
+    else:
+        mcp.run()

@@ -7,7 +7,7 @@ import sys
 import threading
 import time
 import webbrowser
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -129,6 +129,16 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Project:
     # Never run from the project directory, to prove paths do not depend on cwd.
     monkeypatch.chdir(elsewhere)
     return Project(root)
+
+
+@pytest.fixture
+def malformed_config_in_cwd(project: Project) -> Iterator[Path]:
+    """Direct URL commands must neither load nor rewrite this config."""
+    path = Path.cwd() / "mcph.yaml"
+    original = b"servers: [\n"
+    path.write_bytes(original)
+    yield path
+    assert path.read_bytes() == original
 
 
 @pytest.fixture

@@ -242,6 +242,37 @@ def test_text_profile_runs_only_opted_in_cases_in_the_inspection_session(demo):
     assert connections == [1]
 
 
+def test_profile_examples_file_overrides_named_servers_configured_examples(demo, tmp_path):
+    run, configured, inputs, _, _ = demo
+    configured.write_text("invalid: [", encoding="utf-8")
+    override = tmp_path / "override.yaml"
+    _write(override, _case(
+        "override-sample", "SKU-123", expect={"structured_content": {"item": {"id": "SKU-123"}}}, profile=True,
+    ))
+
+    result = run("inspect", "inventory", "--profile", "--examples-file", str(override))
+
+    assert result.exit_code == 0, result.output
+    assert "override-sample: ~" in result.output
+    assert inputs == ["SKU-123"]
+
+
+@pytest.mark.parametrize("args", [
+    ("inventory",),
+    ("inventory", "--profile", "--json"),
+    ("inventory", "--profile", "--schema"),
+    ("gateway", "--profile"),
+], ids=["no-profile", "json", "schema", "gateway"])
+def test_examples_file_is_only_valid_for_single_server_text_profile(demo, args):
+    run, file, inputs, _, connections = demo
+
+    result = run("inspect", *args, "--examples-file", str(file))
+
+    assert result.exit_code == 2, result.output
+    assert "--examples-file requires text-mode --profile for a single server" in result.stderr
+    assert inputs == connections == []
+
+
 @pytest.mark.parametrize(("estimates", "suffix"), [
     ({"SKU-123": 0}, " + ~0 reply tokens"),
     ({"SKU-123": 6, "SKU-456": 14}, " + ~10 reply tokens (avg of 2)"),

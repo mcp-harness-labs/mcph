@@ -81,6 +81,30 @@ def test_auth_subgroup_is_removed():
     assert "No such command 'auth'" in ANSI.sub("", result.output)
 
 
+# --- direct targets -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("target", "message"), [
+    ("https:///mcp", "Expected a valid http:// or https://"),
+    ("http://127.0.0.1:not-a-port/mcp", "Expected a valid http:// or https://"),
+    ("http://[::1/mcp", "Expected a valid http:// or https://"),
+    ("http://[v1.foo]:1/mcp", "Expected a valid http:// or https://"),
+    ("ftp://127.0.0.1:1/mcp", "Expected a valid http:// or https://"),
+    ("http://user:private-test-secret@127.0.0.1:1/mcp", "cannot contain user information"),
+    ("http://127.0.0.1:1/mcp?key=private-test-secret", "cannot contain user information"),
+    ("http://127.0.0.1:1/mcp#private-test-secret", "cannot contain user information"),
+    ("http://127.0.0.1:1/mcp?", "cannot contain user information"),
+    ("http://127.0.0.1:1/mcp#", "cannot contain user information"),
+], ids=["no-host", "bad-port", "bad-ipv6", "unsupported-ip-literal", "wrong-scheme", "userinfo", "query", "fragment", "empty-query", "empty-fragment"])
+def test_inspect_rejects_invalid_or_credential_bearing_urls_without_echoing_them(target, message):
+    result = runner.invoke(app, ["server", "inspect", target, "--timeout", "1"])
+
+    assert result.exit_code == 2, result.output
+    assert message in result.stderr
+    assert target not in result.output
+    assert "private-test-secret" not in result.output
+
+
 # --- status -------------------------------------------------------------------------------
 
 

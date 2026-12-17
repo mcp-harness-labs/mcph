@@ -4,7 +4,7 @@ Demonstrates interactive tool inspection, definition and response profiling, dir
 
 ## Files
 
-- `server.py`: Base MCP server (version 1.0.0) exposing three tools with behavioral annotations (`get_order`, `list_orders`, `cancel_order`).
+- `server.py`: Base MCP server (version 1.0.0) exposing three tools with behavioral annotations (`get_order`, `list_orders`, `cancel_order`). Runs over stdio by default, or Streamable HTTP on loopback port 8090 with `--http`.
 - `server_v2.py`: Evolved MCP server (version 1.1.0) with updated descriptions, an added `status` parameter on `list_orders`, an `idempotent` annotation on `cancel_order`, and a newly added `export_orders` tool.
 - `mcph.yaml`: Configures the base `orders` server and references `tool-examples.yaml`.
 - `mcph-v2.yaml`: Configures the evolved `orders` server.
@@ -53,3 +53,14 @@ mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v
 # Machine-readable JSON diff
 mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --json
 ```
+
+### 6. Use a direct URL
+
+Start the same server with `python server.py --http`. In another terminal, use an empty directory and copy only `tool-examples.yaml` into it:
+
+```bash
+mcph server inspect http://127.0.0.1:8090/mcp --profile --examples-file tool-examples.yaml
+mcph server example check http://127.0.0.1:8090/mcp --file tool-examples.yaml
+```
+
+Run `./record.sh --direct-only` to start the server and record just these two commands automatically. Stop a manually started example server before recording, so port 8090 is free.

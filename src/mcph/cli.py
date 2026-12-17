@@ -13,6 +13,7 @@ from typing import Annotated, TypeGuard
 import typer
 
 from mcph import __version__
+from mcph.auth_probe import probe_auth
 from mcph.config import (
     DEFAULT_CONFIG_NAME,
     ClientCredentialsAuthConfig,
@@ -24,6 +25,7 @@ from mcph.config import (
     default_config_path,
     load_config,
 )
+from mcph.direct_target import DirectHttpServer, direct_http_server
 from mcph.doctor import (
     format_report,
     format_rules,
@@ -410,7 +412,7 @@ def verify(
 
 
 server_app = typer.Typer(
-    help="Work with the servers of mcph.yaml.",
+    help="Work with the servers of mcph.yaml and direct MCP URLs.",
     no_args_is_help=True,
 )
 app.add_typer(server_app, name="server")
@@ -423,6 +425,9 @@ def server_group(ctx: typer.Context, config: ConfigOption = None) -> None:
 
 ServerArgument = Annotated[
     str, typer.Argument(help="Name of the server in mcph.yaml.", show_default=False)
+]
+ServerTargetArgument = Annotated[
+    str, typer.Argument(help="Name of the server in mcph.yaml or a direct Streamable HTTP URL.", show_default=False)
 ]
 
 server_example_app = typer.Typer(help="Check or capture direct MCP tool examples.", no_args_is_help=True)
@@ -437,7 +442,7 @@ def server_example_group(ctx: typer.Context, config: ConfigOption = None) -> Non
 @server_app.command()
 def login(
     ctx: typer.Context,
-    server: ServerArgument,
+    server: ServerTargetArgument,
     timeout: Annotated[
         float,
         typer.Option(
@@ -448,17 +453,30 @@ def login(
 ) -> None:
     """Sign in to an OAuth server and store its token.
 
-    For servers configured with client credentials, mcph acquires the token
-    headlessly without opening a browser. For browser-based OAuth, it opens
-    your browser. The token is kept in a file only you can read, and `mcph doctor run`
-    uses it.
+    Give a server name or a full Streamable HTTP URL. Direct URLs use OAuth
+    discovery and open your browser. Named servers configured with client
+    credentials acquire a token without opening a browser. The token is stored
+    in a file only you can read and reused on later connections.
     """
-    config_obj = _load_config_or_exit(ctx)
-    target = _oauth_server_or_exit(ctx, server)
-    creds = get_client_credentials(target, base_dir=config_obj.base_dir)
+    direct = _direct_http_or_exit(server)
+    if direct is None:
+        config_obj = _load_config_or_exit(ctx)
+        target = _oauth_server_or_exit(config_obj, server)
+        base_dir = config_obj.base_dir
+    else:
+        target, base_dir = direct, Path.cwd()
+    label = direct.url if direct is not None else target.name
+    creds = get_client_credentials(target, base_dir=base_dir)
 
     async def _do_login() -> None:
-        async with managed_server_process(target, base_dir=config_obj.base_dir, timeout=timeout):
+        async with managed_server_process(target, base_dir=base_dir, timeout=timeout):
+            if direct is not None:
+                auth = await probe_auth(direct.url, timeout=min(timeout, DEFAULT_TIMEOUT_SECONDS))
+                if auth is None or not auth.authorization_servers:
+                    raise LoginError(
+                        "the endpoint did not advertise an OAuth authorization server; "
+                        "if it needs configured credentials, use a named server in mcph.yaml"
+                    )
             if creds is not None:
                 def announce_m2m(endpoint: str) -> None:
                     typer.echo(
@@ -476,13 +494,21 @@ def login(
                 typer.echo(f"Logged in to {target.name}; the token {token.describe()} (client_credentials grant).")
                 return
 
-            typer.echo(f"Signing in to {target.name} ({target.url})")
+            destination = label if direct is not None else f"{label} ({target.url})"
+            typer.echo(f"Signing in to {destination}")
 
             def announce(url: str) -> None:
                 typer.echo(f"Opening your browser. If it does not open, visit:\n  {url}")
 
-            token = await sign_in(target, TokenStore(), announce=announce, timeout=timeout)
-            typer.echo(f"Logged in to {target.name}; the token {token.describe()}.")
+            try:
+                token = await sign_in(target, TokenStore(), announce=announce, timeout=timeout)
+            except LoginError as exc:
+                if direct is None:
+                    raise
+                raise LoginError(
+                    f"{exc} (if the provider requires OAuth settings, configure this server in mcph.yaml)"
+                ) from exc
+            typer.echo(f"Logged in to {label}; the token {token.describe()}.")
             if token.refreshable:
                 typer.echo("mcph renews it with the refresh token that the server issued.")
             else:
@@ -514,7 +540,7 @@ def status(
     """Show which OAuth servers are logged in, when the token expires, and whether a refresh token is kept."""
     config_obj = _load_config_or_exit(ctx)
     if server is not None:
-        servers = [_oauth_server_or_exit(ctx, server)]
+        servers = [_oauth_server_or_exit(config_obj, server)]
     else:
         servers = [s for s in config_obj.servers if _uses_oauth(s)]
     if not servers:
@@ -541,7 +567,7 @@ def status(
 @server_app.command()
 def logout(ctx: typer.Context, server: ServerArgument, config: ConfigOption = None) -> None:
     """Delete the stored token of an OAuth server."""
-    target = _oauth_server_or_exit(ctx, server)
+    target = _oauth_server_or_exit(_load_config_or_exit(ctx), server)
     if TokenStore().delete(target):
         typer.echo(f"Logged out of {target.name}.")
     else:
@@ -556,16 +582,18 @@ ServerTimeoutOption = Annotated[
 ]
 
 
-def _read_examples(config: Config, target: ServerConfig, file: Path | None = None) -> tuple[ToolExample, ...]:
+def _read_examples(base_dir: Path, target: ServerConfig, file: Path | None = None) -> tuple[ToolExample, ...]:
     if file is None:
+        if isinstance(target, DirectHttpServer):
+            raise ToolExampleError("A direct URL requires `--file` with tool examples.")
         if target.examples is None:
             raise ToolExampleError(f"No examples file for {target.name!r}; configure `examples` or pass `--file`.")
-        file = config.base_dir / Path(target.examples).expanduser()
+        file = base_dir / Path(target.examples).expanduser()
     return load_examples(file)
 
 
 async def _run_tool_examples(
-    config: Config,
+    base_dir: Path,
     target: ServerConfig,
     examples: tuple[ToolExample, ...],
     *,
@@ -574,7 +602,7 @@ async def _run_tool_examples(
     force: bool = False,
 ) -> int:
     failed = 0
-    async with connect_server(target, cwd=config.base_dir, timeout=timeout) as session:
+    async with connect_server(target, cwd=base_dir, timeout=timeout) as session:
         for example in examples:
             try:
                 reply = await session.call_tool(example.tool, example.arguments)
@@ -603,10 +631,9 @@ def _run_tool_examples_or_exit(
     output_dir: Path | None = None,
     force: bool = False,
 ) -> None:
-    config = _load_config_or_exit(ctx)
-    target = _find_server_or_exit(config, server)
+    target, base_dir = _server_target_or_exit(ctx, server)
     try:
-        examples = _read_examples(config, target, file)
+        examples = _read_examples(base_dir, target, file)
         if output_dir is None:
             for example in examples:
                 if example.expect is None:
@@ -620,7 +647,7 @@ def _run_tool_examples_or_exit(
 
     try:
         failed = asyncio.run(
-            _run_tool_examples(config, target, examples, timeout=timeout, captures=captures, force=force)
+            _run_tool_examples(base_dir, target, examples, timeout=timeout, captures=captures, force=force)
         )
     except ServerError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
@@ -637,7 +664,7 @@ def _run_tool_examples_or_exit(
 @server_example_app.command("check")
 def server_example_check(
     ctx: typer.Context,
-    server: ServerArgument,
+    server: ServerTargetArgument,
     file: ExampleFileOption = None,
     timeout: ServerTimeoutOption = DEFAULT_TIMEOUT_SECONDS,
     config: ConfigOption = None,
@@ -649,7 +676,7 @@ def server_example_check(
 @server_example_app.command("capture")
 def server_example_capture(
     ctx: typer.Context,
-    server: ServerArgument,
+    server: ServerTargetArgument,
     output_dir: Annotated[Path, typer.Option("--output-dir", help="Directory for the JSON captures.")],
     file: ExampleFileOption = None,
     timeout: ServerTimeoutOption = DEFAULT_TIMEOUT_SECONDS,
@@ -666,7 +693,7 @@ def inspect(
     server: Annotated[
         str,
         typer.Argument(
-            help="Name of the server in mcph.yaml (or 'gateway' for all servers).",
+            help="Server name from mcph.yaml, 'gateway' for all servers, or a direct Streamable HTTP URL.",
             show_default=False,
         ),
     ],
@@ -675,9 +702,13 @@ def inspect(
         typer.Option(
             "--profile",
             "-p",
-            help="Profile tool definitions and, for a named server, run examples marked for response profiling.",
+            help="Profile tool definitions and run examples marked for response profiling, if supplied.",
         ),
     ] = False,
+    examples_file: Annotated[
+        Path | None,
+        typer.Option("--examples-file", help="Tool examples YAML for text-mode profiling of a single server."),
+    ] = None,
     json_output: Annotated[
         bool,
         typer.Option(
@@ -702,18 +733,22 @@ def inspect(
     config: ConfigOption = None,
 ) -> None:
     """Inspect an MCP server, its tools, parameter schemas, and estimated token footprint."""
-    config_obj = _load_config_or_exit(ctx)
+    if examples_file is not None and (not profile or json_output or schema_only or server == "gateway"):
+        typer.echo("Error: --examples-file requires text-mode --profile for a single server.", err=True)
+        raise typer.Exit(2)
 
-    async def _inspect_single(target: ServerConfig) -> tuple[ServerSnapshot, dict[str, list[ReplySample]] | None]:
-        if not profile or json_output or schema_only or target.examples is None:
-            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), None
+    async def _inspect_single(
+        target: ServerConfig, base_dir: Path
+    ) -> tuple[ServerSnapshot, dict[str, list[ReplySample]] | None]:
+        if not profile or json_output or schema_only or (examples_file is None and target.examples is None):
+            return await snapshot_server(target, cwd=base_dir, timeout=timeout), None
 
-        examples = [example for example in _read_examples(config_obj, target) if example.profile]
+        examples = [example for example in _read_examples(base_dir, target, examples_file) if example.profile]
         replies: dict[str, list[ReplySample]] = {}
         if not examples:
-            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), replies
+            return await snapshot_server(target, cwd=base_dir, timeout=timeout), replies
 
-        async with connect_server(target, cwd=config_obj.base_dir, timeout=timeout) as session:
+        async with connect_server(target, cwd=base_dir, timeout=timeout) as session:
             snapshot = await session.snapshot()
             for example in examples:
                 samples = replies.setdefault(example.tool, [])
@@ -734,7 +769,7 @@ def inspect(
                 samples.append(ReplySample(example.name, tokens=tokens, size_bytes=size, latency_ms=round(reply.seconds * 1000)))
         return snapshot, replies
 
-    async def _inspect_gateway() -> ServerSnapshot:
+    async def _inspect_gateway(config_obj: Config) -> ServerSnapshot:
         if not config_obj.servers:
             typer.echo("Error: no servers configured in mcph.yaml", err=True)
             raise typer.Exit(2)
@@ -771,10 +806,11 @@ def inspect(
     response_profile: dict[str, list[ReplySample]] | None = None
     try:
         if server == "gateway":
-            snapshot = asyncio.run(_inspect_gateway())
+            config_obj = _load_config_or_exit(ctx)
+            snapshot = asyncio.run(_inspect_gateway(config_obj))
         else:
-            target_server = _find_server_or_exit(config_obj, server)
-            snapshot, response_profile = asyncio.run(_inspect_single(target_server))
+            target_server, base_dir = _server_target_or_exit(ctx, server)
+            snapshot, response_profile = asyncio.run(_inspect_single(target_server, base_dir))
     except ServerError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         if exc.stderr_tail:
@@ -891,8 +927,28 @@ def _find_server_or_exit(config: Config, name: str) -> ServerConfig:
     raise typer.Exit(2)
 
 
-def _oauth_server_or_exit(ctx: typer.Context, name: str) -> HttpServerConfig:
-    server = _find_server_or_exit(_load_config_or_exit(ctx), name)
+def _direct_http_or_exit(value: str) -> DirectHttpServer | None:
+    try:
+        return direct_http_server(value)
+    except ConfigError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
+
+
+def _server_target_or_exit(ctx: typer.Context, value: str) -> tuple[ServerConfig, Path]:
+    direct = _direct_http_or_exit(value)
+    if direct is not None:
+        if not TokenStore().directory(direct).is_dir():
+            # Without a saved login, connect anonymously. Only `server login`
+            # may initiate browser authentication.
+            direct = direct.model_copy(update={"auth": None})
+        return direct, Path.cwd()
+    config = _load_config_or_exit(ctx)
+    return _find_server_or_exit(config, value), config.base_dir
+
+
+def _oauth_server_or_exit(config: Config, name: str) -> HttpServerConfig:
+    server = _find_server_or_exit(config, name)
     if not _uses_oauth(server):
         typer.echo(
             f"Error: server {name!r} does not use OAuth login "
@@ -918,8 +974,7 @@ def proxy(
         str | None,
         typer.Option(
             "--target",
-            help="A server of mcph.yaml to proxy (or 'gateway' for all servers), instead of a command: a stdio server "
-            "runs with its environment, an http server is reached with its auth.",
+            help="A configured server, 'gateway' for all configured servers, or a direct Streamable HTTP URL.",
             show_default=False,
         ),
     ] = None,
@@ -958,8 +1013,7 @@ def proxy(
         typer.Option(
             "--transport",
             help="How the client reaches the proxy: on the standard input and output "
-            "(stdio), or by URL over Streamable HTTP (http, for a server of mcph.yaml "
-            "with transport http, or for the gateway).",
+            "(stdio), or by URL over Streamable HTTP (http, for an HTTP upstream or for the gateway).",
         ),
     ] = Transport.STDIO,
     host: Annotated[
@@ -1030,9 +1084,12 @@ def proxy(
     with its auth (an OAuth login is renewed as it expires). Put it in a
     client's config: mcph -c /path/to/mcph.yaml proxy --target docs
 
-    A client that connects by URL needs --transport http, for a server of
-    mcph.yaml that is itself an http server: mcph proxy --target docs
-    --transport http --port 8081 serves it at http://127.0.0.1:8081/mcp.
+    Or target an already-running server without mcph.yaml:
+    mcph proxy --target https://example.com/mcp
+
+    A client that connects by URL needs --transport http and an http upstream:
+    mcph proxy --target docs --transport http --port 8081 serves it at
+    http://127.0.0.1:8081/mcp.
     The proxy runs until SIGINT or SIGTERM and records everything in one trace.
 
     With --target gateway (or --gateway) the client sees every server of mcph.yaml at once, over
@@ -1100,8 +1157,7 @@ def proxy(
             raise typer.Exit(1) from None
         base = config_obj.base_dir
     elif target_name is not None:
-        config_obj = _load_config_or_exit(ctx)
-        target_server = _find_server_or_exit(config_obj, target_name)
+        target_server, base = _server_target_or_exit(ctx, target_name)
         if listen is not None and not isinstance(target_server, HttpServerConfig):
             typer.echo(
                 f"Error: --transport http serves a server with `transport: http`, and {target_name!r} "
@@ -1111,11 +1167,10 @@ def proxy(
             )
             raise typer.Exit(2)
         try:
-            plan = plan_for(target_server, config_obj.base_dir, listen=listen)
+            plan = plan_for(target_server, base, listen=listen)
         except ProxyError as exc:
             typer.echo(f"Error: {exc}", err=True)
             raise typer.Exit(1) from None
-        base = config_obj.base_dir
     else:
         assert command is not None
         plan = Plan(
