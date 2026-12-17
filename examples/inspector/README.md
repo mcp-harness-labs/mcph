@@ -47,8 +47,8 @@ mcph -c mcph-v2.yaml server inspect orders --json > outputs/5-inspect-snapshot-v
 ### 5. Comparing snapshots
 
 ```bash
-# Human-readable diff
-mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json
+# Human-readable diff; exits with status 1 because these tool definitions differ
+mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --strict
 
 # Machine-readable JSON diff
 mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --json

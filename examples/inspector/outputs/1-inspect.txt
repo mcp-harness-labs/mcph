@@ -2,7 +2,6 @@ $ mcph server inspect orders
 Server:   orders (stdio)
 Identity: orders-server 1.0.0
 Protocol: MCP 2026-07-28
-Startup:  85 ms
 Tools:    3 tools, 208 estimated tokens
 
 ## get_order (62 tokens)

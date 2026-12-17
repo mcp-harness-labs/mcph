@@ -1,4 +1,4 @@
-$ mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json
+$ mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --strict
 Base: outputs/4-inspect-snapshot-v1.json (orders, version 1.0.0, stdio, 3 tools, ~208 estimated tokens)
 Head: outputs/5-inspect-snapshot-v2.json (orders, version 1.1.0, stdio, 4 tools, ~292 estimated tokens)
 
@@ -19,3 +19,5 @@ Modified tools (2):
 
 Unchanged tools (1):
   cancel_order
+
+Exit status: 1

@@ -46,9 +46,11 @@ mcph server inspect orders --json > base.json
 # ... make schema/tool changes ...
 mcph -c mcph-v2.yaml server inspect orders --json > head.json
 
-# Compare snapshots offline without running the server
-mcph server diff base.json head.json
+# Compare snapshots offline and fail on tool definition changes
+mcph server diff base.json head.json --strict
 ```
+
+`--strict` is useful in CI: it prints the same diff but exits with status `1` if any tool was added, removed, or changed. It also works with `--json`. Omit `--strict` to report changes without failing.
 
 ```console
 --8<-- "examples/inspector/outputs/6-server-diff.txt"
@@ -74,7 +76,7 @@ The exported diff follows the versioned schema [`inspect-diff.schema.json`](http
 - **Schema normalization:** JSON Schema dictionary keys are normalized recursively, preventing false diffs caused solely by key reordering.
 - **Detailed changes:** Diffs highlight description/title updates, added/removed/modified parameters, required property changes, output schema additions/removals, and behavioral annotation hints (`[read-only]`, `[destructive]`, `[idempotent]`, `[open-world]`).
 - **Token deltas:** Measures per-tool and total server estimated definition-token weight deltas.
-- **Exit codes:** Exits with `0` when snapshots are successfully compared (regardless of whether changes exist), and `2` if a snapshot file is missing, unreadable, not JSON, or of an unsupported schema version.
+- **Exit codes:** `0` for a successful comparison, `1` if `--strict` is set and there are tool definition changes, and `2` if a snapshot is missing, unreadable, or invalid. Changes to server metadata or token estimates alone do not fail strict mode.
 
 ---
 
