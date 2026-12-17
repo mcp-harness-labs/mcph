@@ -47,6 +47,10 @@ def demo(tmp_path, monkeypatch):
             raise ToolError("Item not found")
         return {"item": {"id": item_id, "status": "available", "timestamp": "ignored"}}
 
+    @server.tool
+    def other() -> str:
+        return "not profiled"
+
     def transport(**kwargs):
         assert kwargs["cwd"] == str(config_dir)
         connections.append(1)
@@ -195,15 +199,44 @@ def test_text_profile_runs_only_opted_in_cases_in_the_inspection_session(demo):
 
     assert result.exit_code == 0, result.output
     assert "Token Profile:" in result.output
-    assert "Response Profile (live examples):" in result.output
-    assert "sample (lookup):" in result.output and "bytes, ~" in result.output and "reply tokens" in result.output
-    assert "sample-failed (lookup): FAILED — tool returned isError: true" in result.output
+    tool_blocks = result.output.strip().split("\n\n")
+    lookup = next(block for block in tool_blocks if ". lookup " in block)
+    assert "reply tokens (1 of 2 samples)" in lookup.splitlines()[0]
+    assert "├─ input_schema:" in lookup
+    assert "├─ reply:        sample: ~" in lookup and "tokens," in lookup and "bytes," in lookup
+    assert "└─ reply:        sample-failed: FAILED — tool returned isError: true" in lookup
+    other = next(block for block in tool_blocks if ". other " in block)
+    assert "└─ input_schema:" in other
+    assert "reply:" not in other
+    assert "Response Profile" not in result.output
     assert "regression-only" not in result.output
     assert methods.count("tools/list") == 1
     assert methods.count("tools/call") == 2
     assert methods.index("tools/list") < methods.index("tools/call")
     assert inputs == ["SKU-123", "missing"]
     assert connections == [1]
+
+
+@pytest.mark.parametrize(("estimates", "suffix"), [
+    ({"SKU-123": 0}, " + ~0 reply tokens"),
+    ({"SKU-123": 6, "SKU-456": 14}, " + ~10 reply tokens (avg of 2)"),
+    ({"SKU-123": 6, "SKU-456": 14, "SKU-789": None}, " + ~10 reply tokens (avg of 2 of 3 samples)"),
+    ({"SKU-123": None}, " + reply tokens unavailable"),
+])
+def test_profile_tool_header_summarizes_only_available_reply_estimates(demo, monkeypatch, estimates, suffix):
+    run, file, _, _, _ = demo
+    _write(file, *(_case(sku, sku, expect={"is_error": False}, profile=True) for sku in estimates))
+    monkeypatch.setattr(
+        "mcph.cli.estimate_reply_tokens", lambda result: estimates[result["structuredContent"]["item"]["id"]],
+    )
+
+    static = run("inspect", "gateway", "--profile")
+    live = run("inspect", "inventory", "--profile")
+
+    assert static.exit_code == live.exit_code == 0
+    static_header = next(line for line in static.output.splitlines() if ". lookup " in line)
+    live_header = next(line for line in live.output.splitlines() if ". lookup " in line)
+    assert live_header == static_header + suffix
 
 
 @pytest.mark.parametrize("args", [
@@ -219,7 +252,7 @@ def test_metadata_inspection_does_not_read_or_execute_examples(demo, args):
     result = run("inspect", *args)
 
     assert result.exit_code == 0, result.output
-    assert "Response Profile" not in result.output
+    assert "reply:" not in result.output
     assert "tools/list" in methods
     assert "tools/call" not in methods
     assert inputs == []

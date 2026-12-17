@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -28,6 +29,17 @@ from mcph.trace.analysis import result_text
 
 class ToolExampleError(Exception):
     """An example file or capture could not be loaded or written."""
+
+
+@dataclass(frozen=True)
+class ReplySample:
+    """A live example's measurements, or why it could not be measured."""
+
+    name: str
+    tokens: int | None = None
+    size_bytes: int | None = None
+    latency_ms: int | None = None
+    error: str | None = None
 
 
 def _not_null(value: Any) -> Any:

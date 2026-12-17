@@ -24,6 +24,7 @@ Pass `--profile` (or `-p`) to `mcph server inspect`:
 
 ### Tool ranking & visual distribution
 Each tool is ranked by its relative token weight:
+
 - **Rank & Share:** Sorted in descending order with percentage share of the server's total tool budget (e.g. `43.6%`).
 - **Visual Bar:** Proportional distribution indicator `[█████]`.
 - **Sub-Component Attribution:**
@@ -37,7 +38,9 @@ Each tool is ranked by its relative token weight:
 
 If a named server has an `examples` file in `mcph.yaml`, text-mode `mcph server inspect NAME --profile` also runs the cases in that file marked `profile: true`. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the configuration.
 
-The **Response Profile** is separate from the definition ranking. It reports compact UTF-8 bytes of the MCP result (not wire overhead), estimated reply tokens, and per-call latency excluding setup. The estimator counts returned text, or compact structured JSON if no text is returned, without counting both. It reports unavailable for content it cannot estimate. These are not billed model tokens. Failed calls are shown as failed samples rather than measured as small replies.
+A sampled tool's heading shows `+ … reply tokens` after the definition footprint. When multiple examples have token estimates, the heading shows their rounded average. Failed calls and unavailable estimates don't contribute to the average. The ranking, percentages, and bars still measure tool definitions only; reply sizes depend on the arguments.
+
+Each sampled tool also gets a `reply` line per example under its input schema, with estimated reply tokens, compact UTF-8 bytes of the MCP result (not wire overhead), and per-call latency excluding setup. The estimator counts returned text, or compact structured JSON if no text is returned, without counting both. It reports unavailable for content it cannot estimate. These are not billed model tokens. Failed calls are shown as failed samples rather than measured as small replies.
 
 Plain inspection, JSON and schema exports, gateway inspection, and `mcph doctor run --profile` do not execute examples.
 

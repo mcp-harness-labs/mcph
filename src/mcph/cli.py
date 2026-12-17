@@ -121,6 +121,7 @@ from mcph.scaffold import (
 from mcph.server_process import managed_server_process
 from mcph.token_store import TokenStore, TokenStoreError
 from mcph.tool_examples import (
+    ReplySample,
     ToolExample,
     ToolExampleError,
     capture_paths,
@@ -698,37 +699,35 @@ def inspect(
     """Inspect an MCP server, its tools, parameter schemas, and estimated token footprint."""
     config_obj = _load_config_or_exit(ctx)
 
-    async def _inspect_single(target: ServerConfig) -> tuple[ServerSnapshot, list[str]]:
+    async def _inspect_single(target: ServerConfig) -> tuple[ServerSnapshot, dict[str, list[ReplySample]] | None]:
         if not profile or json_output or schema_only or target.examples is None:
-            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), []
+            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), None
 
         examples = [example for example in _read_examples(config_obj, target) if example.profile]
-        lines = ["Response Profile (live examples):"]
+        replies: dict[str, list[ReplySample]] = {}
         if not examples:
-            snapshot = await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout)
-            return snapshot, [*lines, "  No examples marked with `profile: true`."]
+            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), replies
 
         async with connect_server(target, cwd=config_obj.base_dir, timeout=timeout) as session:
             snapshot = await session.snapshot()
             for example in examples:
-                label = f"  {example.name} ({example.tool}):"
+                samples = replies.setdefault(example.tool, [])
                 try:
                     reply = await session.call_tool(example.tool, example.arguments)
                 except ToolCallError as exc:
-                    lines.append(f"{label} FAILED — {exc}")
+                    samples.append(ReplySample(example.name, error=str(exc)))
                     continue
                 if reply.result.get("isError", False):
-                    lines.append(f"{label} FAILED — tool returned isError: true")
+                    samples.append(ReplySample(example.name, error="tool returned isError: true"))
                     continue
                 try:
                     size = serialized_result_bytes(reply.result)
                     tokens = estimate_reply_tokens(reply.result)
                 except (ValueError, TypeError, RecursionError):
-                    lines.append(f"{label} FAILED — result is not serializable as JSON")
+                    samples.append(ReplySample(example.name, error="result is not serializable as JSON"))
                     continue
-                estimate = "reply tokens unavailable" if tokens is None else f"~{tokens} reply tokens"
-                lines.append(f"{label} {size} bytes, {estimate}, {round(reply.seconds * 1000)} ms")
-        return snapshot, lines
+                samples.append(ReplySample(example.name, tokens=tokens, size_bytes=size, latency_ms=round(reply.seconds * 1000)))
+        return snapshot, replies
 
     async def _inspect_gateway() -> ServerSnapshot:
         if not config_obj.servers:
@@ -764,7 +763,7 @@ def inspect(
             transport="gateway",
         )
 
-    response_profile: list[str] = []
+    response_profile: dict[str, list[ReplySample]] | None = None
     try:
         if server == "gateway":
             snapshot = asyncio.run(_inspect_gateway())
@@ -785,9 +784,7 @@ def inspect(
     elif schema_only:
         typer.echo(format_server_inspect_schema(snapshot))
     else:
-        typer.echo(format_server_inspect(snapshot, server, profile=profile))
-        if response_profile:
-            typer.echo("\n" + "\n".join(response_profile))
+        typer.echo(format_server_inspect(snapshot, server, profile=profile, response_profile=response_profile))
 
 
 @server_app.command("diff")

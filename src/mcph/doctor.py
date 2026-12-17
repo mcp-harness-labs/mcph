@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from statistics import mean
 from typing import Any
 
 from mcph.auth_probe import AuthInfo
@@ -38,6 +39,7 @@ from mcph.rules import (
     is_off,
     run_rule,
 )
+from mcph.tool_examples import ReplySample
 
 NO_RULES = (
     "no rules are loaded, so the servers were only reached, not checked: "
@@ -344,11 +346,34 @@ def _plural(count: int, noun: str) -> str:
     return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
 
 
+def _reply_summary(samples: Sequence[ReplySample]) -> str:
+    if not samples:
+        return ""
+    estimates = [s.tokens for s in samples if s.error is None and s.tokens is not None]
+    if not estimates:
+        return " + reply tokens unavailable"
+    label = f" + ~{mean(estimates):.0f} reply tokens"
+    count = len(estimates)
+    if count == 1:
+        return label if len(samples) == 1 else f"{label} (1 of {len(samples)} samples)"
+    if count < len(samples):
+        return f"{label} (avg of {count} of {len(samples)} samples)"
+    return f"{label} (avg of {count})"
+
+
+def _format_reply_sample(sample: ReplySample) -> str:
+    if sample.error is not None:
+        return f"{sample.name}: FAILED — {sample.error}"
+    estimate = "tokens unavailable" if sample.tokens is None else f"~{sample.tokens} tokens"
+    return f"{sample.name}: {estimate}, {sample.size_bytes} bytes, {sample.latency_ms} ms"
+
+
 def format_server_inspect(
     snapshot: ServerSnapshot,
     server_name: str,
     *,
     profile: bool = False,
+    response_profile: Mapping[str, Sequence[ReplySample]] | None = None,
 ) -> str:
     """Format an interactive inspection of a server snapshot for developer CLI output."""
     lines: list[str] = [
@@ -366,12 +391,10 @@ def format_server_inspect(
         f"Tools:    {len(snapshot.tools)} tools, {snapshot.tools_tokens} estimated tokens"
     )
 
+    remaining_replies = dict(response_profile or {})
     if not snapshot.tools:
-        lines.append("")
-        lines.append("  (no tools exposed)")
-        return "\n".join(lines)
-
-    if profile:
+        lines.extend(["", "  (no tools exposed)"])
+    elif profile:
         total_serialized = "".join(
             serialize_tool_definition(t.name, t.description, t.input_schema)
             for t in snapshot.tools
@@ -398,15 +421,18 @@ def format_server_inspect(
             tool_stat = compute_tool_stats(tool.name, tool.description, tool.input_schema)
             desc_tokens = estimate_description_tokens(tool.description)
             schema_tokens = estimate_schema_tokens(tool.input_schema)
+            samples = remaining_replies.pop(tool.name, ())
             lines.extend(
                 [
                     "",
-                    f"{idx}. {tool.name:<{width}} — {tool.estimated_tokens} tokens ({pct:.1f}%) [{bar}]",
+                    f"{idx}. {tool.name:<{width}} — {tool.estimated_tokens} tokens ({pct:.1f}%) [{bar}]{_reply_summary(samples)}",
                     f"   ├─ stats:        {tool_stat.chars} chars, {tool_stat.words} words, est: {tool_stat.tokens_min}-{tool_stat.tokens_max} tokens",
                     f"   ├─ description:  {desc_tokens} tokens",
-                    f"   └─ input_schema: {schema_tokens} tokens",
                 ]
             )
+            branches = [f"input_schema: {schema_tokens} tokens", *(f"reply:        {_format_reply_sample(s)}" for s in samples)]
+            lines.extend(f"   ├─ {branch}" for branch in branches[:-1])
+            lines.append(f"   └─ {branches[-1]}")
     else:
         for tool in snapshot.tools:
             annotations = _format_annotations(tool.annotations)
@@ -426,6 +452,15 @@ def format_server_inspect(
                 lines.append(tool.description)
             else:
                 lines.append("  (none)")
+
+    if profile and response_profile is not None:
+        if not response_profile:
+            lines.extend(["", "No examples marked with `profile: true`."])
+        elif remaining_replies:
+            lines.extend(["", "Replies for tools not listed by the server:"])
+            lines.extend(
+                f"  {tool}: {_format_reply_sample(sample)}" for tool, samples in remaining_replies.items() for sample in samples
+            )
 
     return "\n".join(lines)
 
