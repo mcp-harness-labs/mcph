@@ -111,6 +111,7 @@ nav:
   - Reference:
       - Trace Format: reference/trace-format.md
       - Run Report: reference/run-report.md
+      - JSON Schemas: reference/json-schemas.md
       - Releases: https://github.com/mcp-harness-labs/mcph/releases
 
 extra:
