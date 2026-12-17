@@ -48,6 +48,7 @@ This example exits with `0`: neither task passed less often, and neither mean sc
 | `--require-scores` | Exit with `1` when a rubric in a run of the head was skipped, so that it has no score. |
 | `--cell ID` | Compare only the cells with this id, such as `haiku/orders` (repeat it for several). |
 | `--markdown` | Write GitHub-flavored Markdown, for a comment of a pull request or `$GITHUB_STEP_SUMMARY`. |
+| `--json` | Write versioned JSON for CI or scripts. Cannot be combined with `--markdown`. |
 
 ## Scores
 
@@ -84,6 +85,36 @@ mcph eval report diff base.json head.json --markdown --fail-on-regression >> "$G
 ```
 
 Where `base.json` comes from is yours to decide: the report of the run on `main`, kept as an artifact, is the usual choice.
+
+## JSON for CI
+
+Use `--json` when a later CI step or another program needs the comparison data. This CI step writes an artifact from two saved run reports and still fails the job if a task regresses:
+
+```bash
+mcph eval report diff base.json head.json --json --fail-on-regression > eval-diff.json
+```
+
+A completed comparison writes one JSON document to stdout, with exit code `0` or `1` according to the usual gates. Run the artifact upload step even when a gate fails if you want to keep the diff. Exit code `2` means a usage or comparison error: the diagnostic goes to stderr and no JSON is written. `--cell` filters the JSON just like it filters the other formats.
+
+The output has `schema_version: 1` and follows [eval-report-diff.schema.json](https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-report-diff.schema.json). Readers should ignore unknown fields and reject schema versions they do not support. The main fields are:
+
+| Field | What it contains |
+|---|---|
+| `base_file`, `head_file` | The paths supplied to the command. |
+| `summary` | Counts of matched outcomes by change, score drops, and groups of skipped head scores. |
+| `outcomes` | Every matched suite, task, and cell, with run counts, pass rates, thresholds, and change (`regression`, `improvement`, `moved`, or `same`). Regressions include failing checks and unmet rubric criteria. |
+| `only_base`, `only_head` | Outcome identifiers that were not matched. |
+| `scores` | Every matched rubric, with each side's mean and scored/total run counts, plus any comparability differences. A missing mean or unavailable delta is `null`. `score_drop_threshold` is `null` unless requested. |
+| `scores_only_base`, `scores_only_head` | Rubric identifiers present on only one side of a matched outcome. |
+| `unscored_head` | Skipped head scores grouped by suite, task, cell, rubric, and reason, with repeat numbers. Always included; only `--require-scores` makes skips fail the gate. |
+
+Each outcome's `runtime` is `null` if neither report has runtime measurements for it. Otherwise each metric is identified by `id` and, for judge metrics, `rubric`; use these rather than the display label. IDs distinguish MCP footprint, agent and judge token counters, and cost provenance (`cli_reported`, `local_estimate`, or `unspecified`). Each side contains its per-run average, the number of runs with a measurement (`known`), the total `runs`, and any coverage `notes`. Setup differences are in `differences`. Unavailable values and deltas are `null`; measured zero is a number.
+
+??? example "JSON recorded from a failing regression gate using offline replay"
+
+    ```json
+    --8<-- "examples/eval/outputs/13-report-diff.json"
+    ```
 
 ## When it cannot compare
 

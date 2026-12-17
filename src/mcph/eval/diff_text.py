@@ -146,18 +146,19 @@ def _coverage(average: Average, usd: bool) -> str:
 def _runtime_rows(metrics: Sequence[MetricChange]) -> list[tuple[str, str, str, str]]:
     rows = []
     for metric in metrics:
+        usd = metric.unit == "usd"
         if metric.delta is not None:
-            change = _measurement_value(metric.delta, usd=metric.usd, delta=True)
+            change = _measurement_value(metric.delta, usd=usd, delta=True)
         else:
             reasons = [*metric.differences]
             by_reason: dict[str, list[str]] = {}
             for name, side in (("base", metric.base), ("head", metric.head)):
                 if not side.complete:
-                    for note in side.notes or ("missing or partial measurements",):
+                    for note in side.notes:
                         by_reason.setdefault(note, []).append(name)
             reasons.extend(f"{' and '.join(names)}: {note}" for note, names in by_reason.items())
             change = "no delta: " + "; ".join(reasons)
-        rows.append((metric.label, _coverage(metric.base, metric.usd), _coverage(metric.head, metric.usd), change))
+        rows.append((metric.label, _coverage(metric.base, usd), _coverage(metric.head, usd), change))
     return rows
 
 

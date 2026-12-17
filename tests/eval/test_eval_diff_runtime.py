@@ -1,5 +1,6 @@
 """Runtime comparisons use matched, persisted evidence, not traces or budgets."""
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -64,6 +65,28 @@ def test_averages_use_repeats_not_totals_and_do_not_gate_cli(tmp_path, markdown)
     assert all(part in out.stdout for part in ("40 (1/1)", "60 (2/2)", "+20"))
     assert "| Metric | Base | Head | Change |" in out.stdout if markdown else "| Metric |" not in out.stdout
     assert "$25.00" not in out.stdout
+
+
+def test_json_runtime_includes_units_coverage_and_why_a_delta_is_unavailable(tmp_path):
+    base = report_of(_measured([_footprint()], [_usage()]))
+    head = report_of(_measured([_footprint(size=42), _footprint(size=42, reply=None)], [_usage(), _usage(tokens=None)]))
+    paths = [tmp_path / "base.json", tmp_path / "head.json"]
+    for path, report in zip(paths, (base, head), strict=True):
+        path.write_text(format_run_report(report))
+    out = CliRunner().invoke(app, ["eval", "report", "diff", *map(str, paths), "--json", "--fail-on-regression"])
+    assert out.exit_code == 0 and out.stderr == "", out.output
+    runtime = json.loads(out.stdout)["outcomes"][0]["runtime"]
+    assert runtime["notes"] == ["observed tool names or definition sizes changed"]
+    metrics = {metric["id"]: metric for metric in runtime["metrics"]}
+    definitions = metrics["mcp.peak_definition_bytes"]
+    assert (definitions["unit"], definitions["delta"], definitions["rubric"]) == ("bytes", 12, None)
+    replies = metrics["mcp.reply_frame_bytes"]
+    assert replies["delta"] is None and replies["differences"] == runtime["notes"]
+    assert replies["head"] == {"value": 40, "known": 1, "runs": 2, "notes": ["some tool calls have no saved reply size"]}
+    assert metrics["agent.input_tokens"]["head"]["notes"] == ["missing or partial measurements"]
+    assert metrics["agent.output_tokens"]["head"]["value"] == 0  # observed zero is not null
+    assert metrics["agent.cached_input_tokens"]["head"]["value"] is None
+    assert metrics["agent.cost.cli_reported"]["unit"] == "usd"
 
 
 def test_new_vs_old_and_partial_fields_do_not_supply_deltas():

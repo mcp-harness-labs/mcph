@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+from jsonschema import validate
 from result_builders import SONNET, judge_record, passed, report_of, result, runs, scored_runs, varied_results
 from typer.testing import CliRunner
 
@@ -297,6 +298,99 @@ def test_a_rubric_of_the_base_that_was_skipped_is_no_matter_when_scores_are_requ
     base, head = two(tmp_path, [scored_runs([{}, None])], [scored_runs([{}, {}])])
 
     assert diff(base, head, "--require-scores").exit_code == 0
+
+
+# --- JSON diff -------------------------------------------------------------------------------------------------------------------
+
+
+def json_diff(base, head, *options, exit_code=0):
+    out = diff(base, head, "--json", *options)
+    assert out.exit_code == exit_code, out.output
+    assert out.stderr == ""
+    return json.loads(out.stdout)
+
+
+def test_json_matches_outcomes_and_keeps_regression_details_when_a_gate_fails(tmp_path):
+    base, head = two(tmp_path, [scored_runs([{}]), runs([True], task="old"), runs([True], runner="other")],
+                     [scored_runs([{"grounded": CriterionVerdict.NOT_MET}]), runs([True], task="new"), runs([False], runner="other")])
+    selected = ("--cell", "sonnet/orders")
+    payload = json_diff(base, head, *selected, "--fail-on-regression", exit_code=1)
+    assert payload == json_diff(base, head, *selected)
+
+    schema = Path(__file__).resolve().parents[1] / "schemas" / "eval-report-diff.schema.json"
+    validate(payload, json.loads(schema.read_text(encoding="utf-8")))
+    assert (payload["schema_version"], payload["base_file"], payload["head_file"]) == (1, base, head)
+    assert payload["summary"]["compared"] == payload["summary"]["regressions"] == 1
+    outcome, = payload["outcomes"]
+    assert outcome["change"] == "regression" and outcome["pass_rate_delta"] == -1.0
+    assert outcome["base"] == {"passed": True, "runs": 1, "runs_passed": 1, "pass_rate": 1.0, "required": 1.0}
+    assert outcome["head"] == {"passed": False, "runs": 1, "runs_passed": 0, "pass_rate": 0.0, "required": 1.0}
+    assert outcome["runtime"] is None
+    check, = outcome["checks"]
+    assert (check["check"], check["failed_before"], check["failed_now"]) == ("rubric.order-handling", 0, 1)
+    assert check["criteria"] == [{"criterion": "grounded", "unmet_before": 0, "unmet_now": 1}]
+    assert [item["task"] for item in payload["only_base"]] == ["old"]
+    assert [item["task"] for item in payload["only_head"]] == ["new"]
+
+
+def test_json_score_drop_emits_comparable_means_and_fails_only_with_regression_gate(tmp_path):
+    base, head = two(tmp_path, *FALLEN)
+    options = ("--score-drop", "0.1")
+    payload = json_diff(base, head, *options, "--fail-on-regression", exit_code=1)
+    assert payload == json_diff(base, head, *options)
+    assert payload["score_drop_threshold"] == .1
+    assert payload["summary"]["score_drops"] == 1 and payload["summary"]["regressions"] == 0
+    score, = payload["scores"]
+    assert score["comparable"] and score["drop"]
+    assert score["base"] == {"mean": 1.0, "scored": 2, "runs": 2}
+    assert score["head"] == {"mean": .875, "scored": 2, "runs": 2}
+    assert score["delta"] == -.125 and score["differences"] == []
+
+
+def test_json_distinguishes_missing_scores_from_incompatible_means(tmp_path):
+    haiku = judge_record("haiku", model="another-model")
+    base, head = two(tmp_path,
+                     [scored_runs([{}]), scored_runs([{}], task="skipped"), scored_runs([{}], task="swapped", rubric="old")],
+                     [scored_runs([{}], judge=haiku), scored_runs([None], task="skipped"), scored_runs([{}], task="swapped", rubric="new")])
+    payload = json_diff(base, head, "--require-scores", exit_code=1)
+    assert payload == json_diff(base, head)
+    incompatible, skipped = payload["scores"]
+    assert incompatible["delta"] is None and not incompatible["comparable"]
+    assert incompatible["base"]["mean"] == incompatible["head"]["mean"] == 1.0
+    assert "another-model" in incompatible["differences"][0]
+    assert skipped["delta"] is None and not skipped["comparable"]
+    assert skipped["head"] == {"mean": None, "scored": 0, "runs": 1}
+    assert skipped["differences"] == []
+    assert [item["rubric"] for item in payload["scores_only_base"]] == ["old"]
+    assert [item["rubric"] for item in payload["scores_only_head"]] == ["new"]
+    assert payload["unscored_head"] == [{"suite": "order-cancellation", "task": "skipped", "cell": "sonnet/orders",
+                                         "rubric": "order-handling", "repeats": [1],
+                                         "reason": "the judge failed: it did not answer in time"}]
+
+
+@pytest.mark.parametrize(("options", "reason"), [
+    (["--markdown"], "--json and --markdown cannot be used together"),
+    (["--cell", "unknown"], "no cell 'unknown' in either report"),
+    (["--score-drop", "0.1"], "the two reports have no rubric"),
+])
+def test_json_errors_have_no_document_and_use_stderr(tmp_path, options, reason):
+    base, head = two(tmp_path, *REGRESSED)
+    out = diff(base, head, "--json", *options)
+    assert out.exit_code == 2
+    assert out.stdout == ""
+    assert reason in out.stderr
+
+
+def test_json_rejects_nonfinite_pass_rates_without_emitting_a_document(tmp_path):
+    base, head = two(tmp_path, *REGRESSED)
+    path = Path(head)
+    data = json.loads(path.read_text())
+    data["outcomes"][0]["pass_rate"] = float("nan")
+    path.write_text(json.dumps(data))
+
+    out = diff(base, head, "--json")
+    assert out.exit_code == 2 and out.stdout == ""
+    assert "finite number" in out.stderr
 
 
 # --- mcph eval report judge -------------------------------------------------------------------------------------------------------

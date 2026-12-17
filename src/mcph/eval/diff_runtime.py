@@ -7,11 +7,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from math import isfinite
 from statistics import mean
+from typing import Literal
 
 from mcph.eval.json_report import BatchEntry, CellEntry, CheckEntry, OutcomeEntry, RunReport, TraceEntry
 from mcph.eval.measure import MCPFootprint, ToolListSize
 
 _Number = int | float
+MetricUnit = Literal["bytes", "tokens", "usd"]
 _COSTS = (("cli_reported", "CLI-reported USD"), ("local_estimate", "locally estimated USD"))
 
 
@@ -35,11 +37,13 @@ class Average:
 
 @dataclass(frozen=True)
 class MetricChange:
+    id: str
     label: str
+    unit: MetricUnit
     base: Average
     head: Average
     differences: tuple[str, ...] = ()
-    usd: bool = False
+    rubric: str | None = None
 
     @property
     def delta(self) -> float | None:
@@ -101,13 +105,16 @@ def _average(readings: Sequence[_Reading], runs: int) -> Average:
     notes = dict.fromkeys(r.note for r in readings if r.note)
     if len(readings) != runs:
         notes["result count does not match the report"] = None
+    if not notes and (len(values) != runs or not runs):
+        notes["missing or partial measurements"] = None
     return Average(mean(values) if values else None, len(values), runs, tuple(notes))
 
 
-def _metric[T](label: str, sides: tuple[_Side, _Side], groups: tuple[Sequence[T], Sequence[T]], read: Callable[[T], _Reading],
-               differences: tuple[str, ...], *, usd: bool = False) -> MetricChange:
+def _metric[T](metric_id: str, label: str, unit: MetricUnit, sides: tuple[_Side, _Side],
+               groups: tuple[Sequence[T], Sequence[T]], read: Callable[[T], _Reading],
+               differences: tuple[str, ...], *, rubric: str | None = None) -> MetricChange:
     base, head = (_average([read(item) for item in group], side.runs) for side, group in zip(sides, groups, strict=True))
-    return MetricChange(label, base, head, differences, usd)
+    return MetricChange(metric_id, label, unit, base, head, differences, rubric)
 
 
 def _peak(footprint: MCPFootprint) -> ToolListSize | None:
@@ -266,27 +273,32 @@ def compare_runtime(base: _Side, head: _Side) -> RuntimeDiff | None:
 
     metrics = []
     if footprint:
-        for field, label in (("serialized_bytes", "MCP peak definitions (estimated serialized bytes)"),
-                             ("estimated_tokens", "MCP peak definitions (heuristic tokens, not billed)"),
-                             ("replies", "MCP replies (original frame bytes)")):
-            metrics.append(_metric(label, sides, entries, lambda t: _footprint(t, field), workload if field == "replies" else shared))
+        for field, metric_id, label, unit in (
+            ("serialized_bytes", "mcp.peak_definition_bytes", "MCP peak definitions (estimated serialized bytes)", "bytes"),
+            ("estimated_tokens", "mcp.peak_definition_tokens", "MCP peak definitions (heuristic tokens, not billed)", "tokens"),
+            ("replies", "mcp.reply_frame_bytes", "MCP replies (original frame bytes)", "bytes"),
+        ):
+            metrics.append(_metric(metric_id, label, unit, sides, entries, lambda t: _footprint(t, field),
+                                   workload if field == "replies" else shared))
     if agent:
-        for field, label in (("input_tokens", "input tokens"), ("cached_input_tokens", "cached input tokens"), ("output_tokens", "output tokens")):
-            metrics.append(_metric(f"Agent reported {label}", sides, entries, lambda t: _agent(t, field, None), workload))
-        if not any(t.run and t.run.usage and t.run.usage.cost_source for t in all_entries):
-            metrics.append(_metric("Agent USD cost", sides, entries, lambda t: _agent(t, "cost_usd", "unspecified"), workload, usd=True))
-        else:
-            for source, label in _COSTS:
-                if any(t.run and t.run.usage and t.run.usage.cost_source == source for t in all_entries):
-                    metrics.append(_metric(f"Agent {label}", sides, entries, lambda t: _agent(t, "cost_usd", source), workload, usd=True))
+        for field in ("input_tokens", "cached_input_tokens", "output_tokens"):
+            metrics.append(_metric(f"agent.{field}", f"Agent reported {field.replace('_', ' ')}", "tokens",
+                                   sides, entries, lambda t: _agent(t, field, None), workload))
+        sources = {t.run.usage.cost_source for t in all_entries if t.run and t.run.usage} - {None}
+        for source, label in ([(source, label) for source, label in _COSTS if source in sources]
+                              if sources else [("unspecified", "USD cost")]):
+            metrics.append(_metric(f"agent.cost.{source}", f"Agent {label}", "usd",
+                                   sides, entries, lambda t: _agent(t, "cost_usd", source), workload))
 
     for check_id in dict.fromkeys(c.id for c in checks if c.id.startswith("rubric.")):
         groups = _judgments(base, check_id), _judgments(head, check_id)
         judge_context = (*workload, *_judge_context(groups))
         name = check_id.removeprefix("rubric.")
-        for field, label in (("tokens_in", "input tokens"), ("cached_input_tokens", "cached input tokens"), ("tokens_out", "output tokens")):
-            metrics.append(_metric(f"Judge ({name}) reported {label}", sides, groups, lambda j: _judge(j, field, None), judge_context))
+        for field, key in (("tokens_in", "input_tokens"), ("cached_input_tokens", "cached_input_tokens"), ("tokens_out", "output_tokens")):
+            metrics.append(_metric(f"judge.{key}", f"Judge ({name}) reported {key.replace('_', ' ')}", "tokens",
+                                   sides, groups, lambda j: _judge(j, field, None), judge_context, rubric=name))
         sources = {c.judge.cost_source for c in checks if c.id == check_id and c.judge}
         for source, label in [(source, label) for source, label in _COSTS if source in sources] or [("unspecified", "USD cost")]:
-            metrics.append(_metric(f"Judge ({name}) {label}", sides, groups, lambda j: _judge(j, "cost_usd", source), judge_context, usd=True))
+            metrics.append(_metric(f"judge.cost.{source}", f"Judge ({name}) {label}", "usd",
+                                   sides, groups, lambda j: _judge(j, "cost_usd", source), judge_context, rubric=name))
     return RuntimeDiff(tuple(metrics), exposure)

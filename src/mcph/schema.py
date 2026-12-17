@@ -7,6 +7,7 @@ from typing import Any
 from mcph import DOCS_URL
 from mcph.config import config_json_schema
 from mcph.doctor_report import doctor_report_json_schema
+from mcph.eval.diff_json import eval_diff_json_schema
 from mcph.eval.json_report import report_json_schema
 from mcph.eval.suite import suite_json_schema
 from mcph.extensions.pack import pack_manifest_json_schema
@@ -19,6 +20,7 @@ MCPH_PACK_SCHEMA_URL = f"{SCHEMA_BASE_URL}/mcph-pack.schema.json"
 EVAL_SUITE_SCHEMA_URL = f"{SCHEMA_BASE_URL}/eval-suite.schema.json"
 TRACE_EVENT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/trace-event.schema.json"
 RUN_REPORT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/run-report.schema.json"
+EVAL_REPORT_DIFF_SCHEMA_URL = f"{SCHEMA_BASE_URL}/eval-report-diff.schema.json"
 INSPECT_SNAPSHOT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/inspect-snapshot.schema.json"
 INSPECT_DIFF_SCHEMA_URL = f"{SCHEMA_BASE_URL}/inspect-diff.schema.json"
 DOCTOR_REPORT_SCHEMA_URL = f"{SCHEMA_BASE_URL}/doctor-report.schema.json"
@@ -29,6 +31,7 @@ SCHEMAS: dict[str, Callable[[], dict[str, Any]]] = {
     "eval-suite.schema.json": suite_json_schema,
     "trace-event.schema.json": event_json_schema,
     "run-report.schema.json": report_json_schema,
+    "eval-report-diff.schema.json": eval_diff_json_schema,
     "inspect-snapshot.schema.json": inspect_snapshot_json_schema,
     "inspect-diff.schema.json": inspect_diff_json_schema,
     "doctor-report.schema.json": doctor_report_json_schema,
