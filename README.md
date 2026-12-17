@@ -124,7 +124,9 @@ mcph server inspect orders --json > head.json
 mcph server diff base.json head.json
 ```
 
-*Docs:* [Inspector](https://mcp-harness-labs.github.io/mcph/latest/inspect/inspector/) · [Tool Token Profiler](https://mcp-harness-labs.github.io/mcph/latest/inspect/profiler/)
+For direct regression checks without a model, point a server's `examples` setting at a YAML file and run `mcph server example check orders`. Use `mcph server example capture orders --output-dir ./captures` to save actual replies for review. `inspect orders --profile` also measures response size, estimated reply tokens, and latency for cases explicitly marked `profile: true`. Mark only calls that are safe to rerun.
+
+*Docs:* [Inspector](https://mcp-harness-labs.github.io/mcph/latest/inspect/inspector/) · [Tool Token Profiler](https://mcp-harness-labs.github.io/mcph/latest/inspect/profiler/) · [Direct Tool Examples](https://mcp-harness-labs.github.io/mcph/latest/inspect/examples/)
 
 ### 3. Diagnose with Doctor
 Run automated pre-flight checks to verify startup, MCP handshake, tool naming conventions, and OAuth 2.1 metadata:

@@ -33,6 +33,14 @@ Each tool is ranked by its relative token weight:
 
 ---
 
+## Profiling live tool responses
+
+If a named server has an `examples` file in `mcph.yaml`, text-mode `mcph server inspect NAME --profile` also runs the cases in that file marked `profile: true`. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the configuration.
+
+The **Response Profile** is separate from the definition ranking. It reports compact UTF-8 bytes of the MCP result (not wire overhead), estimated reply tokens, and per-call latency excluding setup. The estimator counts returned text, or compact structured JSON if no text is returned, without counting both. It reports unavailable for content it cannot estimate. These are not billed model tokens. Failed calls are shown as failed samples rather than measured as small replies.
+
+Plain inspection, JSON and schema exports, gateway inspection, and `mcph doctor run --profile` do not execute examples.
+
 ## Pre-flight profiling with `mcph doctor`
 
 You can also profile tool token footprints during pre-flight checks by passing `--profile` to `mcph doctor run`:

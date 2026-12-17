@@ -22,3 +22,6 @@ Token Profile:
    ├─ stats:        213 chars, 5 words, est: 53-61 tokens
    ├─ description:  7 tokens
    └─ input_schema: 39 tokens
+
+Response Profile (live examples):
+  get-shipped-order (get_order): 241 bytes, ~6 reply tokens, 1 ms

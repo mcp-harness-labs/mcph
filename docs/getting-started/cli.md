@@ -42,6 +42,8 @@ $ mcph --help
 | [`mcph server logout`](#mcph-server-logout) | Deletes the stored token of a server. |
 | [`mcph server inspect`](#mcph-server-inspect) | Inspects a server, its tools, parameter schemas, and estimated token footprint. |
 | [`mcph server diff`](#mcph-server-diff) | Compares two server inspection JSON snapshots and shows tool definition differences. |
+| [`mcph server example check`](#mcph-server-example-check) | Calls tools with known arguments and checks the results. |
+| [`mcph server example capture`](#mcph-server-example-capture) | Calls tools with known arguments and saves their results for review. |
 | [`mcph proxy`](#mcph-proxy) | Records the traffic between a client and a server, or serves every server behind one endpoint. |
 | [`mcph trace print`](#mcph-trace-print) | Prints a recorded trace in plain words. |
 | [`mcph trace check`](#mcph-trace-check) | Validates recorded traces for schema, protocol, lifecycle, and integrity rules. |
@@ -180,12 +182,12 @@ Inspects an MCP server (or `gateway` for all servers), connecting to it, listing
 | Argument or option | What it does |
 |---|---|
 | `SERVER` | The name of the server in `mcph.yaml` (or `gateway`). Required. |
-| `-p`, `--profile` | Shows estimated token weight breakdown for tools and schemas. |
+| `-p`, `--profile` | Shows estimated definition token weight. In text mode for a named server, also runs cases marked for [response profiling](../inspect/profiler.md#profiling-live-tool-responses). |
 | `--json` | Outputs server inspection details and schemas as JSON. |
 | `--schema` | Outputs only the input JSON schemas of the tools. |
 | `--timeout SECONDS` | Seconds to wait for the server to start and answer, at least `0.1` (default: `30`). |
 
-Exits with `0` on success, `1` if the server fails to start or respond, and `2` if `mcph.yaml` is invalid or `SERVER` is unknown.
+Exits with `0` on success (failed profile samples are informational), `1` if the server fails to start or list tools, and `2` if the configuration or profiling file is invalid or `SERVER` is unknown.
 
 ### `mcph server diff`
 
@@ -202,6 +204,22 @@ Compares two server inspection JSON snapshots (saved via `mcph server inspect SE
 | `--json` | Outputs the diff report as machine-readable JSON. |
 
 Exits with `0` when the snapshots could be compared (whether changes were found or not), and with `2` if a file is missing, unreadable, not JSON, or of an unsupported schema version.
+
+### `mcph server example check`
+
+```
+mcph server example check SERVER [--file PATH] [--timeout SECONDS]
+```
+
+Runs each [tool example](../inspect/examples.md) in one session with the named server. `--file` overrides the server's `examples` path. `--timeout` bounds setup and each call (default: 30 seconds, minimum: 0.1). Exits with `0` if all assertions pass, `1` on a mismatch or execution failure, and `2` for invalid configuration or examples.
+
+### `mcph server example capture`
+
+```
+mcph server example capture SERVER --output-dir DIRECTORY [--file PATH] [--timeout SECONDS]
+```
+
+Runs the tool examples and saves one JSON request and result file per returned tool result. Does not check assertions or overwrite a file. The `--file` and `--timeout` options work as for `check`. Exits with `0` when all captures were written (including tool error results), `1` on an execution or write failure, and `2` for invalid input or an unusable output path found before execution.
 
 ### `mcph pack list`
 

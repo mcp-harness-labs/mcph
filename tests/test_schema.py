@@ -24,6 +24,7 @@ from mcph.schema import (
     MCPH_SCHEMA_URL,
     RUN_REPORT_SCHEMA_URL,
     SCHEMAS,
+    TOOL_EXAMPLES_SCHEMA_URL,
     TRACE_EVENT_SCHEMA_URL,
     generate_schemas,
     update_schemas,
@@ -44,6 +45,7 @@ def test_schema_urls_are_constructed_properly():
     assert INSPECT_SNAPSHOT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json"
     assert INSPECT_DIFF_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-diff.schema.json"
     assert DOCTOR_REPORT_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/doctor-report.schema.json"
+    assert TOOL_EXAMPLES_SCHEMA_URL == "https://mcp-harness-labs.github.io/mcph/latest/schemas/tool-examples.schema.json"
 
 
 def test_config_json_schema_matches_direct_call():
@@ -72,6 +74,7 @@ def test_generate_schemas_returns_all_expected_schemas():
         "mcph.schema.json",
         "mcph-pack.schema.json",
         "eval-suite.schema.json",
+        "tool-examples.schema.json",
         "trace-event.schema.json",
         "run-report.schema.json",
         "eval-report-diff.schema.json",
@@ -151,6 +154,11 @@ def test_eval_suite_schema_validates_all_example_suites(suite_path: Path):
     validate(instance=data, schema=schema)
 
 
+def test_tool_examples_schema_validates_the_inspector_example():
+    data = yaml.safe_load((EXAMPLES_DIR / "inspector" / "tool-examples.yaml").read_text(encoding="utf-8"))
+    validate(instance=data, schema=SCHEMAS["tool-examples.schema.json"]())
+
+
 def test_eval_report_diff_schema_validates_the_recorded_example():
     name = "eval-report-diff.schema.json"
     artifact = EXAMPLES_DIR / "eval" / "outputs" / "13-report-diff.json"
@@ -225,6 +233,7 @@ def test_docs_hook_includes_all_schemas():
         "schemas/mcph.schema.json",
         "schemas/mcph-pack.schema.json",
         "schemas/eval-suite.schema.json",
+        "schemas/tool-examples.schema.json",
         "schemas/trace-event.schema.json",
         "schemas/run-report.schema.json",
         "schemas/eval-report-diff.schema.json",

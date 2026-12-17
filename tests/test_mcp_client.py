@@ -1,5 +1,6 @@
 import asyncio
 import time
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import pytest
@@ -545,12 +546,17 @@ def test_snapshot_http_server_with_command_starts_and_stops_process(tmp_path, mo
 
     monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FakeProcess())
 
-    async def fake_snapshot(transport, *, kind, connecting, timeout, secrets=()):
+    @asynccontextmanager
+    async def fake_connect(transport, *, kind, connecting, timeout, secrets=()):
         assert len(started) == 1
         assert len(stopped) == 0
-        return mcp_client.ServerSnapshot("server", "1.0", "2024-11-05", 0.1, ())
 
-    monkeypatch.setattr(mcp_client, "_snapshot", fake_snapshot)
+        async def snapshot():
+            return mcp_client.ServerSnapshot("server", "1.0", "2024-11-05", 0.1, ())
+
+        yield SimpleNamespace(snapshot=snapshot)
+
+    monkeypatch.setattr(mcp_client, "_connect_transport", fake_connect)
 
     server = HttpServerConfig(
         name="local-http",
@@ -572,11 +578,13 @@ def test_snapshot_http_server_with_command_starts_and_stops_process(tmp_path, mo
 
 def snapshot_of(server: FastMCP):
     """The snapshot mcph takes of an in-memory server."""
-    return asyncio.run(
-        mcp_client._snapshot(
+    async def snapshot():
+        async with mcp_client._connect_transport(
             FastMCPTransport(server), kind="stdio", connecting="connecting", timeout=10
-        )
-    )
+        ) as session:
+            return await session.snapshot()
+
+    return asyncio.run(snapshot())
 
 
 def tool_of(server: FastMCP, name: str) -> ToolInfo:
@@ -717,12 +725,17 @@ def started(monkeypatch):
         def __init__(self, **kwargs):
             made.update(kwargs)
 
-    async def fake_snapshot(transport, **kwargs):
+    @asynccontextmanager
+    async def fake_connect(transport, **kwargs):
         made["started"] = True
-        return "a snapshot"
+
+        async def snapshot():
+            return "a snapshot"
+
+        yield SimpleNamespace(snapshot=snapshot)
 
     monkeypatch.setattr(mcp_client, "StdioTransport", FakeTransport)
-    monkeypatch.setattr(mcp_client, "_snapshot", fake_snapshot)
+    monkeypatch.setattr(mcp_client, "_connect_transport", fake_connect)
     return made
 
 

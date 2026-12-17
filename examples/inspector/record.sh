@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Records the outputs of Inspector and Server Diff into outputs/.
+# Records the outputs of Inspector, Server Diff, and direct tool examples into outputs/.
 #
 # Nothing here calls a model. Run it from this folder, with `mcph` and `mcp>=2`
 # installed and `python` on the PATH.
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p outputs
 
@@ -31,3 +31,9 @@ record_raw 4-inspect-snapshot-v1.json mcph server inspect orders --json
 record_raw 5-inspect-snapshot-v2.json mcph -c mcph-v2.yaml server inspect orders --json
 record 6-server-diff.txt mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json
 record_raw 7-server-diff.json mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --json
+record 8-example-check.txt mcph server example check orders
+
+capture_dir=$(mktemp -d)
+trap 'rm -rf "$capture_dir"' EXIT
+mcph server example capture orders --output-dir "$capture_dir" >/dev/null
+cp "$capture_dir/get-shipped-order.json" outputs/9-example-capture.json

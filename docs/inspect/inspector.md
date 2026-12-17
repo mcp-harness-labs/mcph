@@ -88,6 +88,7 @@ The gateway view applies prefixing (`<server>_<tool>`) to prevent tool collision
 
 ## Next
 
-- [Profiler](profiler.md): Analyze token weight rankings, schema bloat, and context budgeting.
+- [Profiler](profiler.md): Analyze definition footprints and measure live replies from selected examples.
+- [Direct Tool Examples](examples.md): Check or capture what a tool returns for exact arguments.
 - [Schema Export & Snapshots](export.md): Export raw parameter schemas, full inspection JSON artifacts, and compare snapshots with `mcph server diff`.
 - [Diagnostic Checks](../doctor/checks.md): Run automated pre-flight checks and lint rules.

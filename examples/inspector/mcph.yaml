@@ -7,3 +7,4 @@ servers:
     transport: stdio
     command: python
     args: ["server.py"]
+    examples: tool-examples.yaml

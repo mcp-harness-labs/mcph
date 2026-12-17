@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/tool-examples.schema.json
+examples:
+  - name: get-shipped-order
+    tool: get_order
+    arguments:
+      order_id: "1042"
+    expect:
+      structured_content:
+        result: "Order 1042: shipped"
+    profile: true
+
+  - name: list-customer-orders
+    tool: list_orders
+    arguments:
+      customer_id: demo
+    expect:
+      structured_content:
+        result: ["1042", "1043"]

@@ -91,7 +91,9 @@ from mcph.mcp_client import (
     DEFAULT_TIMEOUT_SECONDS,
     ServerError,
     ServerSnapshot,
+    ToolCallError,
     ToolInfo,
+    connect_server,
     snapshot_server,
 )
 from mcph.oauth_login import DEFAULT_LOGIN_TIMEOUT_SECONDS, LoginError
@@ -118,6 +120,16 @@ from mcph.scaffold import (
 )
 from mcph.server_process import managed_server_process
 from mcph.token_store import TokenStore, TokenStoreError
+from mcph.tool_examples import (
+    ToolExample,
+    ToolExampleError,
+    capture_paths,
+    check_example,
+    estimate_reply_tokens,
+    load_examples,
+    serialized_result_bytes,
+    write_capture,
+)
 from mcph.trace import (
     Redactor,
     TraceError,
@@ -412,6 +424,14 @@ ServerArgument = Annotated[
     str, typer.Argument(help="Name of the server in mcph.yaml.", show_default=False)
 ]
 
+server_example_app = typer.Typer(help="Check or capture direct MCP tool examples.", no_args_is_help=True)
+server_app.add_typer(server_example_app, name="example")
+
+
+@server_example_app.callback()
+def server_example_group(ctx: typer.Context, config: ConfigOption = None) -> None:
+    pass
+
 
 @server_app.command()
 def login(
@@ -527,6 +547,113 @@ def logout(ctx: typer.Context, server: ServerArgument, config: ConfigOption = No
         typer.echo(f"{target.name} was not logged in.")
 
 
+ExampleFileOption = Annotated[
+    Path | None, typer.Option("--file", help="Examples YAML file (default: the server's examples path).")
+]
+ServerTimeoutOption = Annotated[
+    float, typer.Option(min=0.1, help="Seconds to wait for the server to start and answer.")
+]
+
+
+def _read_examples(config: Config, target: ServerConfig, file: Path | None = None) -> tuple[ToolExample, ...]:
+    if file is None:
+        if target.examples is None:
+            raise ToolExampleError(f"No examples file for {target.name!r}; configure `examples` or pass `--file`.")
+        file = config.base_dir / Path(target.examples).expanduser()
+    return load_examples(file)
+
+
+async def _run_tool_examples(
+    config: Config,
+    target: ServerConfig,
+    examples: tuple[ToolExample, ...],
+    *,
+    timeout: float,
+    captures: dict[str, Path] | None = None,
+) -> int:
+    failed = 0
+    async with connect_server(target, cwd=config.base_dir, timeout=timeout) as session:
+        for example in examples:
+            try:
+                reply = await session.call_tool(example.tool, example.arguments)
+            except ToolCallError as exc:
+                typer.echo(f"ERROR  {example.name} ({example.tool}): {exc}", err=True)
+                failed += 1
+                continue
+            if captures is not None:
+                path = captures[example.name]
+                write_capture(path, example, reply.result)
+                typer.echo(f"SAVED  {example.name} ({example.tool}): {path}")
+            elif mismatch := check_example(example, reply.result):
+                typer.echo(f"FAIL   {example.name} ({example.tool}): {mismatch}")
+                failed += 1
+            else:
+                typer.echo(f"PASS   {example.name} ({example.tool})")
+    return failed
+
+
+def _run_tool_examples_or_exit(
+    ctx: typer.Context,
+    server: str,
+    file: Path | None,
+    timeout: float,
+    *,
+    output_dir: Path | None = None,
+) -> None:
+    config = _load_config_or_exit(ctx)
+    target = _find_server_or_exit(config, server)
+    try:
+        examples = _read_examples(config, target, file)
+        if output_dir is None:
+            for example in examples:
+                if example.expect is None:
+                    raise ToolExampleError(f"Example {example.name!r} needs an `expect` block for `check`.")
+            captures = None
+        else:
+            captures = capture_paths(examples, output_dir)
+    except ToolExampleError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
+
+    try:
+        failed = asyncio.run(_run_tool_examples(config, target, examples, timeout=timeout, captures=captures))
+    except ServerError as exc:
+        typer.echo(f"Error: {exc.message}", err=True)
+        if exc.stderr_tail:
+            typer.echo(exc.stderr_tail, err=True)
+        raise typer.Exit(1) from None
+    except ToolExampleError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(1) from None
+    if failed:
+        raise typer.Exit(1)
+
+
+@server_example_app.command("check")
+def server_example_check(
+    ctx: typer.Context,
+    server: ServerArgument,
+    file: ExampleFileOption = None,
+    timeout: ServerTimeoutOption = DEFAULT_TIMEOUT_SECONDS,
+    config: ConfigOption = None,
+) -> None:
+    """Run actual tool calls and check their results against the examples file."""
+    _run_tool_examples_or_exit(ctx, server, file, timeout)
+
+
+@server_example_app.command("capture")
+def server_example_capture(
+    ctx: typer.Context,
+    server: ServerArgument,
+    output_dir: Annotated[Path, typer.Option("--output-dir", help="Directory for the JSON captures.")],
+    file: ExampleFileOption = None,
+    timeout: ServerTimeoutOption = DEFAULT_TIMEOUT_SECONDS,
+    config: ConfigOption = None,
+) -> None:
+    """Run actual tool calls and save their requests and results without overwriting."""
+    _run_tool_examples_or_exit(ctx, server, file, timeout, output_dir=output_dir)
+
+
 @server_app.command(name="inspect")
 def inspect(
     ctx: typer.Context,
@@ -542,7 +669,7 @@ def inspect(
         typer.Option(
             "--profile",
             "-p",
-            help="Show estimated token weight breakdown for tools and schemas.",
+            help="Profile tool definitions and, for a named server, run examples marked for response profiling.",
         ),
     ] = False,
     json_output: Annotated[
@@ -571,8 +698,37 @@ def inspect(
     """Inspect an MCP server, its tools, parameter schemas, and estimated token footprint."""
     config_obj = _load_config_or_exit(ctx)
 
-    async def _inspect_single(target: ServerConfig) -> ServerSnapshot:
-        return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout)
+    async def _inspect_single(target: ServerConfig) -> tuple[ServerSnapshot, list[str]]:
+        if not profile or json_output or schema_only or target.examples is None:
+            return await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout), []
+
+        examples = [example for example in _read_examples(config_obj, target) if example.profile]
+        lines = ["Response Profile (live examples):"]
+        if not examples:
+            snapshot = await snapshot_server(target, cwd=config_obj.base_dir, timeout=timeout)
+            return snapshot, [*lines, "  No examples marked with `profile: true`."]
+
+        async with connect_server(target, cwd=config_obj.base_dir, timeout=timeout) as session:
+            snapshot = await session.snapshot()
+            for example in examples:
+                label = f"  {example.name} ({example.tool}):"
+                try:
+                    reply = await session.call_tool(example.tool, example.arguments)
+                except ToolCallError as exc:
+                    lines.append(f"{label} FAILED — {exc}")
+                    continue
+                if reply.result.get("isError", False):
+                    lines.append(f"{label} FAILED — tool returned isError: true")
+                    continue
+                try:
+                    size = serialized_result_bytes(reply.result)
+                    tokens = estimate_reply_tokens(reply.result)
+                except (ValueError, TypeError, RecursionError):
+                    lines.append(f"{label} FAILED — result is not serializable as JSON")
+                    continue
+                estimate = "reply tokens unavailable" if tokens is None else f"~{tokens} reply tokens"
+                lines.append(f"{label} {size} bytes, {estimate}, {round(reply.seconds * 1000)} ms")
+        return snapshot, lines
 
     async def _inspect_gateway() -> ServerSnapshot:
         if not config_obj.servers:
@@ -608,17 +764,21 @@ def inspect(
             transport="gateway",
         )
 
+    response_profile: list[str] = []
     try:
         if server == "gateway":
             snapshot = asyncio.run(_inspect_gateway())
         else:
             target_server = _find_server_or_exit(config_obj, server)
-            snapshot = asyncio.run(_inspect_single(target_server))
+            snapshot, response_profile = asyncio.run(_inspect_single(target_server))
     except ServerError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         if exc.stderr_tail:
             typer.echo(exc.stderr_tail, err=True)
         raise typer.Exit(1) from None
+    except ToolExampleError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
 
     if json_output:
         typer.echo(format_server_inspect_json(snapshot, server))
@@ -626,6 +786,8 @@ def inspect(
         typer.echo(format_server_inspect_schema(snapshot))
     else:
         typer.echo(format_server_inspect(snapshot, server, profile=profile))
+        if response_profile:
+            typer.echo("\n" + "\n".join(response_profile))
 
 
 @server_app.command("diff")
