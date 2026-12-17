@@ -18,8 +18,6 @@ Each stage works independently or together as a pipeline:
 
 Shareable **packs** bundle `doctor` rules and `eval` rubrics so every team's servers meet the same quality bar, regardless of implementation language.
 
-> **Early development:** Commands and `mcph.yaml` may still change between 0.x releases.
-
 ## Install
 
 ```bash
@@ -28,7 +26,7 @@ uvx mcph --help                 # or run directly without installing
 pip install 'mcph[gateway]'     # with multi-server gateway support
 ```
 
-CI runs the test suite on Python 3.12, 3.13, 3.14, and 3.15.
+CI runs the test suite on Ubuntu with Python 3.12, 3.13, 3.14, and 3.15. Native Windows is not supported; on Windows, run `mcph` inside WSL2.
 
 ## Quick start
 
