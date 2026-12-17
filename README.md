@@ -28,6 +28,8 @@ uvx mcph --help                 # or run directly without installing
 pip install 'mcph[gateway]'     # with multi-server gateway support
 ```
 
+CI runs the test suite on Python 3.12, 3.13, 3.14, and 3.15.
+
 ## Quick start
 
 ### 1. Initialize
