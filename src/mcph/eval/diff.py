@@ -25,6 +25,7 @@ from enum import StrEnum
 from typing import NamedTuple
 
 from mcph.eval.checks import CriterionVerdict, Verdict, rubric_name
+from mcph.eval.diff_runtime import RuntimeDiff, RuntimeReport, compare_runtime
 from mcph.eval.json_report import CheckEntry, OutcomeEntry, RunReport, ScoreEntry
 from mcph.eval.outcome import TOLERANCE
 from mcph.eval.suite import EvalError
@@ -99,6 +100,7 @@ class OutcomeDiff:
     change: Change
     checks: tuple[CheckChange, ...] = ()
     """For a regression: the checks that failed in the runs of the head, in the order that they first failed."""
+    runtime: RuntimeDiff | None = None
 
 
 SHOWN_AT = 0.005
@@ -242,7 +244,12 @@ def diff_reports(
             + (" among the cells chosen" if cells else "")
             + " (a task is told by its suite, its id and its cell)"
         )
-    compared = tuple(_outcome_diff(where, before[where], now[where], base, head) for where in both)
+    base_runtime, head_runtime = RuntimeReport(base), RuntimeReport(head)
+    compared = tuple(
+        replace(_outcome_diff(where, before[where], now[where], base, head),
+                runtime=compare_runtime(base_runtime.side(before[where]), head_runtime.side(now[where])))
+        for where in both
+    )
     scores, only_base, only_head = _score_changes(both, before, now, base, head, score_drop)
     if score_drop is not None and not any(change.comparable and change.delta is not None for change in scores):
         raise EvalError(_nothing_to_compare(scores))

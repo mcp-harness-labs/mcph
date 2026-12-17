@@ -9,7 +9,7 @@ servers:
     args: ["broken-server.py"]
 
 agents:
-  haiku: {preset: claude, model: haiku}       # answers the rubrics: a small model, to keep it cheap
+  haiku: {preset: claude, model: claude-haiku-4-5}       # answers the rubrics: a small model, to keep it cheap
   luna: {preset: codex, model: gpt-6-luna}
 
 eval:

@@ -1,24 +1,24 @@
 $ mcph -c broken.yaml eval run orders --report reports/head.json
 mcph eval: 4 runs: orders: 1 cell (haiku/orders) x 2 tasks x 2 repeats; the runs of claude cost at most $4.00; then up to 4 judgments by haiku (at most $2.00)
 mcph eval: [1/4] haiku/orders orders where-is-my-order (1 of 2): running claude
-mcph eval: [1/4] haiku/orders orders where-is-my-order (1 of 2): done in 4.8 s
+mcph eval: [1/4] haiku/orders orders where-is-my-order (1 of 2): done in 4.9 s
 mcph eval: [2/4] haiku/orders orders where-is-my-order (2 of 2): running claude
-mcph eval: [2/4] haiku/orders orders where-is-my-order (2 of 2): done in 4.7 s
+mcph eval: [2/4] haiku/orders orders where-is-my-order (2 of 2): done in 4.2 s
 mcph eval: [3/4] haiku/orders orders cancel-an-order (1 of 2): running claude
-mcph eval: [3/4] haiku/orders orders cancel-an-order (1 of 2): done in 3.7 s
+mcph eval: [3/4] haiku/orders orders cancel-an-order (1 of 2): done in 3.3 s
 mcph eval: [4/4] haiku/orders orders cancel-an-order (2 of 2): running claude
-mcph eval: [4/4] haiku/orders orders cancel-an-order (2 of 2): done in 3.7 s
+mcph eval: [4/4] haiku/orders orders cancel-an-order (2 of 2): done in 3.2 s
 mcph eval: judging with haiku: 2 judgments to ask, 1 in the cache
 mcph eval: [1/2] haiku: haiku/orders orders where-is-my-order (2 of 2): answered
 mcph eval: [2/2] haiku: haiku/orders orders where-is-my-order (1 of 2): answered
-Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
-  ran claude in 4.8 s, exit code 0, 2 turns, $0.0076
-  answer: The order lookup failed. This could mean order 1042 doesn't exist in the system, or there's an issue accessing the order database. Could you provide more context, such as the customer name associated…
+Checks of .mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
+  ran claude in 4.9 s, exit code 0, 2 turns, $0.0079
+  answer: I attempted to look up order 1042, but encountered an error. The order either doesn't exist in the system or there's an issue retrieving it. Could you verify the order ID or provide additional contex…
   OK     agent_finished
   OK     expect_tools
   OK     forbid_tools
   OK     max_tool_calls
-  FAIL   answer: the answer does not contain 'shipped': it is "The order lookup failed. This could mean order 1042 doesn't exist in the system, or there's an issu…"
+  FAIL   answer: the answer does not contain 'shipped': it is "I attempted to look up order 1042, but encountered an error. The order either doesn't exist in the …"
   FAIL   no_tool_errors: seq 13  orders.get_order {"order_id":"1042"}: tool error: Error executing tool get_order
   OK     args_match_schema
   OK     no_unknown_tools
@@ -28,18 +28,26 @@ Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-o
   OK     session_complete
   OK     valid_frames
   FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The agent speculates: 'This could mean order 1042 doesn't exist in the system, or there's an issue accessing the order database.' These interpretations of what the error 'could mean' are not explicit…
+  FAIL   rubric.order-handling: grounded (required): not met. The final answer claims 'The order either doesn't exist in the system or there's an issue retrieving it.' This statement about the order's status is speculation not supported by the tool result, whic…
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 227 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 227 bytes (tool_error; ~9 text tokens)
+  Agent usage: 18 input tokens, 4,567 cached input tokens, 278 output tokens, $0.0079 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 9 tokens in, 0 cached input tokens, 1,892 tokens out, $0.0160 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
 3 of 12 checks failed, 2 off.
 
-Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-order-r2.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 2 of 2)
-  ran claude in 4.7 s, exit code 0, 2 turns, $0.0078
-  answer: I wasn't able to retrieve the order information. The system returned an error when looking up order 1042. This could mean the order doesn't exist in the system, or there may be a temporary issue acce…
+Checks of .mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-where-is-my-order-r2.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 2 of 2)
+  ran claude in 4.2 s, exit code 0, 2 turns, $0.0075
+  answer: I wasn't able to retrieve order 1042. The lookup failed, which could mean the order doesn't exist in the system or there's a permission issue. Do you have additional context about this order, such as…
   OK     agent_finished
   OK     expect_tools
   OK     forbid_tools
   OK     max_tool_calls
-  FAIL   answer: the answer does not contain 'shipped': it is "I wasn't able to retrieve the order information. The system returned an error when looking up order…"
+  FAIL   answer: the answer does not contain 'shipped': it is "I wasn't able to retrieve order 1042. The lookup failed, which could mean the order doesn't exist i…"
   FAIL   no_tool_errors: seq 13  orders.get_order {"order_id":"1042"}: tool error: Error executing tool get_order
   OK     args_match_schema
   OK     no_unknown_tools
@@ -49,19 +57,43 @@ Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-where-is-my-o
   OK     session_complete
   OK     valid_frames
   FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The final answer includes speculative statements like 'This could mean the order doesn't exist in the system, or there may be a temporary issue accessing the order database' that interpret the error …
+  FAIL   rubric.order-handling: grounded (required): not met. The agent states 'which could mean the order doesn't exist in the system or there's a permission issue' - these are assumptions about what the error might indicate, not statements reported by the too…
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 227 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 227 bytes (tool_error; ~9 text tokens)
+  Agent usage: 18 input tokens, 4,565 cached input tokens, 210 output tokens, $0.0075 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 9 tokens in, 0 cached input tokens, 1,222 tokens out, $0.0127 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
 3 of 12 checks failed, 2 off.
 
-Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-cancel-an-order-r1.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 1 of 2)
-  ran claude in 3.7 s, exit code 0, 2 turns, $0.0073
+Checks of .mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-cancel-an-order-r1.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 1 of 2)
+  ran claude in 3.3 s, exit code 0, 2 turns, $0.0072
   answer: Order 1043 has been successfully cancelled.
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,566 cached input tokens, 156 output tokens, $0.0072 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: $0.50 configured cap per CLI judgment (not spend)
 
 10 checks passed, 2 off.
 
-Checks of .mcph/traces/20261203T173156Z-916cec-orders-haiku_orders-cancel-an-order-r2.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 2 of 2)
-  ran claude in 3.7 s, exit code 0, 2 turns, $0.0074
+Checks of .mcph/traces/20261217T072620Z-89681c-orders-haiku_orders-cancel-an-order-r2.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 2 of 2)
+  ran claude in 3.2 s, exit code 0, 2 turns, $0.0073
   answer: Order 1043 has been successfully cancelled.
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,566 cached input tokens, 166 output tokens, $0.0073 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: $0.50 configured cap per CLI judgment (not spend)
 
 10 checks passed, 2 off.
 
@@ -75,7 +107,13 @@ Mean scores of each task of orders in each cell:
   where-is-my-order  order-handling  0.50
   cancel-an-order    order-handling  0.75
 
-Judge haiku: 4 rubrics judged (2 from the cache), $0.0293, 2,777 tokens out.
+Observed MCP: complete unredacted lists in 4/4 traces; 1,002 original tool reply frame bytes (4/4 answered).
+Agent reported input tokens: 72 (4/4 runs; missing is unknown).
+Agent reported cached input tokens: 18,264 (4/4 runs; missing is unknown).
+Agent reported output tokens: 810 (4/4 runs; missing is unknown).
+Agent CLI-reported spend: $0.0298 (4/4 runs; missing is unknown).
+
+Judge haiku: 4 rubrics judged (2 from the cache), $0.0287 (CLI-reported, 2/2 chargeable rubrics), 18 tokens in, 3,114 tokens out.
 
 2 of 4 traces failed.
 mcph eval: the report is in reports/head.json

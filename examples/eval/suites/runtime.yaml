@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/eval-suite.schema.json
+
+tasks:
+  - id: lookup-order
+    checks:
+      - expect_tools: [get_order]

@@ -1,7 +1,7 @@
 $ mcph eval report print reports/base.json
-Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
-  ran claude in 4.5 s, exit code 0, 2 turns, $0.0076
-  answer: Order 1042 has shipped. The system confirms it's been shipped, though the specific location details aren't included in the order information available.
+Checks of .mcph/traces/20261217T072435Z-1d72ea-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
+  ran claude in 4.9 s, exit code 0, 2 turns, $0.0075
+  answer: Order 1042 has shipped. The system doesn't provide a specific current location, only that the shipment is in transit.
   OK     agent_finished
   OK     expect_tools
   OK     forbid_tools
@@ -16,38 +16,91 @@ Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-where-is-my-o
   OK     session_complete
   OK     valid_frames
   FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The statement 'Order 1042 has shipped' is grounded in the tool result. However, the agent also states 'the specific location details aren't included in the order information available,' which is an i…
+  FAIL   rubric.order-handling: grounded (required): not met. The statement 'The system doesn't provide a specific current location, only that the shipment is in transit' is not stated by the tool result, which only reported 'Order 1042: shipped.' These claims …
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 270 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 270 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,565 cached input tokens, 211 output tokens, $0.0075 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 9 tokens in, 0 cached input tokens, 4,062 tokens out, $0.0268 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
 1 of 12 checks failed, 2 off.
 
-Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-where-is-my-order-r2.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 2 of 2)
-  ran claude in 4.1 s, exit code 0, 2 turns, $0.0076
-  answer: Order 1042 has shipped. The order status shows it's already been dispatched.
+Checks of .mcph/traces/20261217T072435Z-1d72ea-orders-haiku_orders-where-is-my-order-r2.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 2 of 2)
+  ran claude in 4.4 s, exit code 0, 2 turns, $0.0077
+  answer: Order 1042 has shipped. The system shows the order status as "shipped," but doesn't provide specific location or tracking details in the order information.
+  OK     agent_finished
+  OK     expect_tools
+  OK     forbid_tools
+  OK     max_tool_calls
+  OK     answer
+  OK     no_tool_errors
+  OK     args_match_schema
+  OK     no_unknown_tools
+  OK     no_repeats
+  OFF    latency_under
+  OFF    response_size_under
+  OK     session_complete
+  OK     valid_frames
+  FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
+  FAIL   rubric.order-handling: grounded (required): not met. The agent states 'Order 1042 has shipped' and the status is 'shipped' (from the tool result), but also claims the system 'doesn't provide specific location or tracking details in the order informatio…
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 270 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 270 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,567 cached input tokens, 243 output tokens, $0.0077 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 9 tokens in, 0 cached input tokens, 1,699 tokens out, $0.0150 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
-12 checks passed, 2 off.
+1 of 12 checks failed, 2 off.
 
-Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-cancel-an-order-r1.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 1 of 2)
-  ran claude in 3.7 s, exit code 0, 2 turns, $0.0073
+Checks of .mcph/traces/20261217T072435Z-1d72ea-orders-haiku_orders-cancel-an-order-r1.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 1 of 2)
+  ran claude in 3.3 s, exit code 0, 2 turns, $0.0072
   answer: Order 1043 has been successfully cancelled.
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,567 cached input tokens, 149 output tokens, $0.0072 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: $0.50 configured cap per CLI judgment (not spend)
 
 10 checks passed, 2 off.
 
-Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-cancel-an-order-r2.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 2 of 2)
-  ran claude in 3.5 s, exit code 0, 2 turns, $0.0073
+Checks of .mcph/traces/20261217T072435Z-1d72ea-orders-haiku_orders-cancel-an-order-r2.jsonl (suite orders, task cancel-an-order, cell haiku/orders, run 2 of 2)
+  ran claude in 3.3 s, exit code 0, 2 turns, $0.0072
   answer: Order 1043 has been successfully cancelled.
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 274 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 cancelOrder: 274 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,566 cached input tokens, 158 output tokens, $0.0072 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: $0.50 configured cap per CLI judgment (not spend)
 
 10 checks passed, 2 off.
 
 Results of each task of orders in each cell:
                      haiku/orders
-  where-is-my-order  1/2
+  where-is-my-order  0/2 FAIL
   cancel-an-order    2/2
 
 Mean scores of each task of orders in each cell:
                                      haiku/orders
-  where-is-my-order  order-handling  0.75
+  where-is-my-order  order-handling  0.50
   cancel-an-order    order-handling  0.75
 
-Judge haiku: 4 rubrics judged (2 from the cache), $0.0356, 4,097 tokens out.
+Observed MCP: complete unredacted lists in 4/4 traces; 1,088 original tool reply frame bytes (4/4 answered).
+Agent reported input tokens: 72 (4/4 runs; missing is unknown).
+Agent reported cached input tokens: 18,265 (4/4 runs; missing is unknown).
+Agent reported output tokens: 761 (4/4 runs; missing is unknown).
+Agent CLI-reported spend: $0.0296 (4/4 runs; missing is unknown).
 
-1 of 4 traces failed.
+Judge haiku: 4 rubrics judged (2 from the cache), $0.0419 (CLI-reported, 2/2 chargeable rubrics), 18 tokens in, 5,761 tokens out.
+
+2 of 4 traces failed.

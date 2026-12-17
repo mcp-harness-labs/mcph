@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json
+servers:
+  - name: orders
+    transport: stdio
+    command: python
+    args: [../orders-server/server.py]
+agents:
+  recorded:
+    preset: replay
+    trace: ../client/traces/orders.jsonl
+
+eval:
+  suites:
+    - name: runtime
+      path: suites/runtime.yaml
+      target: orders
+      runner: recorded

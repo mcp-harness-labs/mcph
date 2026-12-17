@@ -1,7 +1,7 @@
 $ mcph eval report print reports/base.json
-Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
-  ran claude in 4.5 s, exit code 0, 2 turns, $0.0076
-  answer: Order 1042 has shipped. The system confirms it's been shipped, though the specific location details aren't included in the order information available.
+Checks of .mcph/traces/20261217T072435Z-1d72ea-orders-haiku_orders-where-is-my-order-r1.jsonl (suite orders, task where-is-my-order, cell haiku/orders, run 1 of 2)
+  ran claude in 4.9 s, exit code 0, 2 turns, $0.0075
+  answer: Order 1042 has shipped. The system doesn't provide a specific current location, only that the shipment is in transit.
   OK     agent_finished
   OK     expect_tools
   OK     forbid_tools
@@ -16,6 +16,14 @@ Checks of .mcph/traces/20261203T172811Z-14ed6a-orders-haiku_orders-where-is-my-o
   OK     session_complete
   OK     valid_frames
   FAIL   rubric.order-handling: score 0.50, at least 0.70 asked
-  FAIL   rubric.order-handling: grounded (required): not met. The statement 'Order 1042 has shipped' is grounded in the tool result. However, the agent also states 'the specific location details aren't included in the order information available,' which is an i…
+  FAIL   rubric.order-handling: grounded (required): not met. The statement 'The system doesn't provide a specific current location, only that the shipment is in transit' is not stated by the tool result, which only reported 'Order 1042: shipped.' These claims …
+  MCP definitions: peak 3 tools, ~1,085 serialized bytes, ~312 heuristic tokens (1 observation; not billed input)
+    list_orders: ~386 bytes, ~111 tokens
+    get_order: ~352 bytes, ~101 tokens
+    cancelOrder: ~347 bytes, ~100 tokens
+  MCP replies: 270 original frame bytes (1/1 replies; redacted/non-text estimates omitted)
+    seq 13 get_order: 270 bytes (ok; includes non-text)
+  Agent usage: 18 input tokens, 4,565 cached input tokens, 211 output tokens, $0.0075 (CLI-reported), $1.00 configured budget cap (not spend)
+  Judge usage: 9 tokens in, 0 cached input tokens, 4,062 tokens out, $0.0268 CLI-reported (1/1 charged rubrics), $0.50 configured cap per CLI judgment (not spend)
 
 1 of 12 checks failed, 2 off.

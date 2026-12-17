@@ -1685,6 +1685,10 @@ def report_diff(
     fail are compared all the same. --score-drop X makes a fall of a mean
     by X or more a regression (and an error if no mean can be compared).
 
+    Saved runtime measurements are shown as per-run averages. Missing or
+    incompatible evidence has no delta. Runtime changes do not affect the
+    exit code.
+
     Exits with 0 when the reports could be compared (with
     --fail-on-regression: and there is no regression, nor a score drop),
     with 1 when --fail-on-regression is given and there is a regression,

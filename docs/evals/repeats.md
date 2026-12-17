@@ -4,7 +4,7 @@ The entry of a suite under `eval: suites:` in `mcph.yaml` says **how** a [suite 
 
 ```yaml title="examples/eval/mcph.yaml (cut)"
 agents:
-  haiku: {preset: claude, model: haiku}
+  haiku: {preset: claude, model: claude-haiku-4-5}
   luna: {preset: codex, model: gpt-6-luna}
 
 eval:
@@ -37,7 +37,7 @@ With `repeat: 2` every task of the suite is run twice in each cell. Every run ha
 - The number of runs of a task is, in this order: `--repeat N` (for every task that is run), the `repeat` of the task, the `repeat` of the entry, and `1`.
 - The pass rate a task has to reach is its own `pass_rate`, or else that of the entry, or else `1`.
 
-The runs of one task in one cell are summed up. The **pass rate** is the share of the runs that passed (none of their checks failed): `3/5` is 0.6. A task **passes** in a cell when its pass rate reaches the one asked of it. The default is `1`: every run has to pass, which is **pass^k**, the agent does the task reliably and not only sometimes. `pass_rate: 0.8` lets 4 of 5 pass, and `pass_rate: 0.5` is what `orders` asks above, so that one of the two runs of `where-is-my-order` failing does not fail the task:
+The runs of one task in one cell are summed up. The **pass rate** is the share of the runs that passed (none of their checks failed): `3/5` is 0.6. A task **passes** in a cell when its pass rate reaches the one asked of it. The default is `1`: every run has to pass, which is **pass^k**, the agent does the task reliably and not only sometimes. `pass_rate: 0.8` requires 4 passes out of 5. The `orders` suite asks for `pass_rate: 0.5`, so one pass out of two would suffice. In this recording `where-is-my-order` did not meet that threshold:
 
 ```console
 --8<-- "examples/eval/outputs/1c-eval-orders-grids.txt"
@@ -61,11 +61,11 @@ Without a `matrix` there is one **cell**: the default runner against the default
 
 The cells are every combination of the axes, each made once. A cell is called `runner/target`, or `runner/model/target` when the matrix chose a model other than the runner's own (`sonnet/orders`, `claude/haiku/gateway`); the results and the traces show it.
 
-The second suite of the example runs the same file with **two agents side by side**, `claude` on `haiku` and `codex` on `gpt-6-luna`, for the one task:
+The second suite of the example runs the same file with **two agents side by side**, `claude` on `claude-haiku-4-5` and `codex` on `gpt-6-luna`, for the one task:
 
 ```yaml title="examples/eval/mcph.yaml (cut)"
 agents:
-  haiku: {preset: claude, model: haiku}
+  haiku: {preset: claude, model: claude-haiku-4-5}
   luna: {preset: codex, model: gpt-6-luna}
 
 eval:
@@ -81,7 +81,7 @@ eval:
 --8<-- "examples/eval/outputs/2a-eval-compare-grids.txt"
 ```
 
-There is a column for each cell, and the second grid scores the same rubric in each. Both agents answered "shipped" and called the right tool; the judge faulted both on a statement that no result gave. ([Rubrics](rubrics.md#reading-a-failure) looks at such a verdict.) The progress lines and the block of each run are in the whole output:
+There is a column for each cell, and the second grid scores the same rubric in each. Both agents answered "shipped" and called the right tool; the Haiku run passed the rubric and the Luna run failed it. See [Rubrics](rubrics.md#reading-a-failure) for how to interpret a failed judgment. The progress lines and the block of each run are in the whole output:
 
 ??? example "The whole output"
 

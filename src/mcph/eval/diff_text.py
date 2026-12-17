@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mcph.eval.diff import Change, CheckChange, Diff, OutcomeDiff, ScoreChange
+from mcph.eval.diff_runtime import Average, MetricChange
 from mcph.eval.json_report import OutcomeEntry, RunReport, ScoreEntry
 from mcph.eval.score import format_mean, format_threshold
 from mcph.trace.text import clip, plural
@@ -128,6 +129,42 @@ def _runs_label(repeats: Sequence[int | None]) -> str:
     return f"{'run' if len(numbers) == 1 else 'runs'} {', '.join(spans)}"
 
 
+_RUNTIME_HEADING = "Runtime measurements (per-run averages; informational)"
+
+
+def _measurement_value(value: float, *, usd: bool, delta: bool = False) -> str:
+    sign = "-" if value < 0 else "+" if delta and value > 0 else ""
+    formatted = f"${abs(value):,.6f}" if usd else f"{abs(value):,.2f}".rstrip("0").rstrip(".")
+    return sign + formatted
+
+
+def _coverage(average: Average, usd: bool) -> str:
+    value = "unknown" if average.value is None else _measurement_value(average.value, usd=usd)
+    return f"{value} ({average.known}/{average.runs})"
+
+
+def _runtime_rows(metrics: Sequence[MetricChange]) -> list[tuple[str, str, str, str]]:
+    rows = []
+    for metric in metrics:
+        if metric.delta is not None:
+            change = _measurement_value(metric.delta, usd=metric.usd, delta=True)
+        else:
+            reasons = [*metric.differences]
+            by_reason: dict[str, list[str]] = {}
+            for name, side in (("base", metric.base), ("head", metric.head)):
+                if not side.complete:
+                    for note in side.notes or ("missing or partial measurements",):
+                        by_reason.setdefault(note, []).append(name)
+            reasons.extend(f"{' and '.join(names)}: {note}" for note, names in by_reason.items())
+            change = "no delta: " + "; ".join(reasons)
+        rows.append((metric.label, _coverage(metric.base, metric.usd), _coverage(metric.head, metric.usd), change))
+    return rows
+
+
+def _runtime_outcomes(diff: Diff) -> list[OutcomeDiff]:
+    return [outcome for outcome in diff.compared if outcome.runtime is not None]
+
+
 # --- plain text -------------------------------------------------------------------------------------------------------------
 
 
@@ -165,6 +202,16 @@ def format_diff(diff: Diff) -> str:
     for title, rubrics in (("Scores only in the base", diff.scores_only_base), ("Scores only in the head", diff.scores_only_head)):
         if rubrics:
             blocks.append(_only(title, rubrics))
+    if measured := _runtime_outcomes(diff):
+        lines = [f"{_RUNTIME_HEADING}:", "  Coverage is runs with a recorded value / total runs."]
+        for outcome in measured:
+            runtime = outcome.runtime
+            assert runtime is not None
+            lines.append(f"  {' / '.join(outcome.where)}")
+            lines.extend(f"    Note: {note}." for note in runtime.notes)
+            rows = [("Metric", "Base", "Head", "Change"), *_runtime_rows(runtime.metrics)]
+            lines.extend(f"    {row}" for row in _rows(rows))
+        blocks.append("\n".join(lines))
     blocks.append("\n".join(_summary(diff)))
     return "\n\n".join(blocks)
 
@@ -265,4 +312,14 @@ def format_diff_markdown(diff: Diff) -> str:
             lines += ["", *(f"- {' / '.join(_code(part) for part in rubric)}" for rubric in rubrics[:_MAX_LISTED])]
             if len(rubrics) > _MAX_LISTED:
                 lines.append(f"- ... and {len(rubrics) - _MAX_LISTED} more")
+    if measured := _runtime_outcomes(diff):
+        lines += ["", f"#### {_RUNTIME_HEADING}", "", "Coverage is runs with a recorded value / total runs."]
+        for outcome in measured:
+            runtime = outcome.runtime
+            assert runtime is not None
+            lines += ["", " / ".join(_code(part) for part in outcome.where), ""]
+            for note in runtime.notes:
+                lines += [f"Note: {_cell(note)}.", ""]
+            lines += ["| Metric | Base | Head | Change |", "|---|---|---|---|"]
+            lines.extend(f"| {' | '.join(_cell(part) for part in row)} |" for row in _runtime_rows(runtime.metrics))
     return "\n".join(lines)

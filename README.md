@@ -231,7 +231,7 @@ Before running a matrix, use `mcph eval estimate [SUITE...]` for a simple overvi
 
 Evaluate historical traces offline with `mcph eval run --trace .mcph/traces/` or configure golden regression suites with `preset: replay`. Each saved run report also records observed client-visible tool definitions, original tool-reply frame sizes, and available agent/judge token counts and spend with provenance. `mcph eval report print FILE` reproduces the measurements without the traces; heuristic tool tokens are **not** billed model tokens, and budget caps are **not** spend. [Recorded offline example](https://mcp-harness-labs.github.io/mcph/latest/evals/report-print/#observed-runtime-footprint).
 
-Gate CI on regressions by comparing run reports:
+Compare run reports to gate CI on task or rubric regressions. The diff also shows per-run runtime measurements where saved; changes in footprint, usage, and cost are informational and do not fail CI:
 
 ```bash
 mcph eval report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regression
