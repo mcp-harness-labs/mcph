@@ -1,0 +1,3 @@
+$ mcph server example check orders
+PASS   get-shipped-order (get_order)
+PASS   list-customer-orders (list_orders)

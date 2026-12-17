@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "ToolExample": {
+      "additionalProperties": false,
+      "description": "One named tools/call request with optional result assertions.",
+      "if": {
+        "properties": {
+          "profile": {
+            "const": true
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "properties": {
+        "name": {
+          "description": "A capture filename stem, unique ignoring case; Windows device names are not allowed.",
+          "maxLength": 250,
+          "pattern": "^[A-Za-z0-9_-](?:[A-Za-z0-9_.-]*[A-Za-z0-9_-])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "tool": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Tool",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Arguments",
+          "type": "object"
+        },
+        "expect": {
+          "$ref": "#/$defs/_ToolExpectation"
+        },
+        "profile": {
+          "default": false,
+          "title": "Profile",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "tool"
+      ],
+      "then": {
+        "properties": {
+          "expect": {
+            "properties": {
+              "is_error": {
+                "const": false
+              }
+            }
+          }
+        },
+        "required": [
+          "expect"
+        ]
+      },
+      "title": "ToolExample",
+      "type": "object"
+    },
+    "_ToolExpectation": {
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "is_error": {
+          "default": false,
+          "title": "Is Error",
+          "type": "boolean"
+        },
+        "structured_content": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Structured Content",
+          "type": "object"
+        }
+      },
+      "title": "_ToolExpectation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "examples": {
+      "items": {
+        "$ref": "#/$defs/ToolExample"
+      },
+      "minItems": 1,
+      "title": "Examples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "examples"
+  ],
+  "title": "_ExamplesFile",
+  "type": "object"
+}

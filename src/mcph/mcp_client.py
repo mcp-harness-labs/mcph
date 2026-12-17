@@ -10,7 +10,8 @@ import asyncio
 import re
 import tempfile
 import time
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Iterator, Sequence
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,8 @@ from fastmcp.client.transports import (
     StdioTransport,
     StreamableHttpTransport,
 )
+from mcp import types as mcp_types
+from mcp.shared.exceptions import MCPError
 
 from mcph.auth_probe import AuthInfo, probe_auth
 from mcph.config import (
@@ -167,6 +170,14 @@ async def snapshot_stdio_server(
     answer within ``timeout`` seconds, or fails while being queried. The server's
     stderr output is attached to the error to explain why.
     """
+    async with _connect_stdio(server, cwd=cwd, timeout=timeout) as session:
+        return await session.snapshot()
+
+
+@asynccontextmanager
+async def _connect_stdio(
+    server: StdioServerConfig, *, cwd: Path, timeout: float
+) -> AsyncIterator[ServerSession]:
     try:
         env = server_environment(server, cwd)
     except EnvError as exc:
@@ -181,13 +192,14 @@ async def snapshot_stdio_server(
             keep_alive=False,  # stop the process when the client disconnects
             log_file=stderr_path,
         )
-        return await _snapshot(
+        async with _connect_transport(
             transport,
             kind="stdio",
             connecting="starting the server",
             timeout=timeout,
             stderr_path=stderr_path,
-        )
+        ) as session:
+            yield session
 
 
 async def snapshot_http_server(
@@ -212,6 +224,27 @@ async def snapshot_http_server(
     server refuses us (401, or 403 for a missing scope), the error says why and
     carries what the server advertises (:attr:`ServerError.auth`).
     """
+    async with _connect_http(server, timeout=timeout, store=store, base_dir=base_dir) as session:
+        return await session.snapshot()
+
+
+@asynccontextmanager
+async def connect_server(
+    server: ServerConfig, *, cwd: Path, timeout: float = DEFAULT_TIMEOUT_SECONDS
+) -> AsyncIterator[ServerSession]:
+    """Open an initialized session with the same transport and auth as inspection."""
+    if isinstance(server, HttpServerConfig):
+        async with _connect_http(server, timeout=timeout, base_dir=cwd) as session:
+            yield session
+    else:
+        async with _connect_stdio(server, cwd=cwd, timeout=timeout) as session:
+            yield session
+
+
+@asynccontextmanager
+async def _connect_http(
+    server: HttpServerConfig, *, timeout: float, base_dir: Path | None, store: TokenStore | None = None
+) -> AsyncIterator[ServerSession]:
     from mcph.server_process import managed_server_process
 
     async with managed_server_process(server, base_dir or Path.cwd(), timeout=timeout):
@@ -224,13 +257,14 @@ async def snapshot_http_server(
                 error.auth = await probe_auth(server.url, timeout=timeout)
             raise
         try:
-            return await _snapshot(
+            async with _connect_transport(
                 StreamableHttpTransport(url=server.url, auth=token),
                 kind="http",
                 connecting=f"connecting to {server.url}",
                 timeout=timeout,
                 secrets=(token,) if token else (),
-            )
+            ) as session:
+                yield session
         except ServerError as error:
             if error.timed_out:
                 raise
@@ -355,7 +389,68 @@ def _auth_message(server: HttpServerConfig, auth: AuthInfo) -> str:
     return f"the server rejected the token in {names} (HTTP {auth.status})"
 
 
-async def _snapshot(
+class ToolCallError(Exception):
+    """No terminal MCP tool result was received (not a tool result with isError)."""
+
+
+@dataclass(frozen=True)
+class ToolReply:
+    result: dict[str, Any]
+    seconds: float
+
+
+@dataclass(frozen=True)
+class ServerSession:
+    """An open MCP session; callers never depend on FastMCP types."""
+
+    _client: Client
+    _kind: str
+    _startup_seconds: float
+    _deadline: float
+    _timeout: float
+    _stderr_path: Path | None
+    _secrets: Sequence[str]
+
+    async def snapshot(self) -> ServerSnapshot:
+        with _server_errors("listing tools", self._timeout, self._stderr_path, self._secrets):
+            async with asyncio.timeout_at(self._deadline):
+                tools = await self._client.list_tools()
+        info = self._client.server_info
+        return ServerSnapshot(
+            server_name=info.name if info else None,
+            server_version=info.version if info else None,
+            protocol_version=self._client.protocol_version,
+            startup_seconds=self._startup_seconds,
+            tools=tuple(_tool_info(tool) for tool in tools),
+            transport=self._kind,
+        )
+
+    async def call_tool(self, name: str, arguments: dict[str, Any]) -> ToolReply:
+        """Send one tools/call, without schema discovery or automatic input/retries."""
+        request = mcp_types.CallToolRequest(
+            params=mcp_types.CallToolRequestParams(name=name, arguments=arguments)
+        )
+        try:
+            async with asyncio.timeout(self._timeout):
+                started = time.perf_counter()
+                # call_tool_mcp may list tools after the reply to validate the advertised
+                # output schema, or repeat a call to complete an input-required round trip.
+                response = await self._client.session.send_request(request, mcp_types.CallToolResult)
+                seconds = time.perf_counter() - started
+            return ToolReply(response.model_dump(mode="json", by_alias=True, exclude_unset=True), seconds)
+        except TimeoutError:
+            raise ToolCallError(f"timed out after {self._timeout:g} s") from None
+        except MCPError as exc:
+            if exc.code == mcp_types.CONNECTION_CLOSED:
+                raise ToolCallError("MCP connection closed") from None
+            raise ToolCallError(f"MCP request error (code {exc.code})") from None
+        except Exception as exc:
+            # Server messages/validation details can contain inputs, output or secrets.
+            raise ToolCallError(f"no usable MCP result ({type(exc).__name__})") from None
+
+
+@asynccontextmanager
+async def _connect_transport(
     transport: ClientTransport,
     *,
     kind: str,
@@ -363,17 +458,22 @@ async def _snapshot(
     timeout: float,
     stderr_path: Path | None = None,
     secrets: Sequence[str] = (),
-) -> ServerSnapshot:
-    phase = connecting
+) -> AsyncIterator[ServerSession]:
+    deadline = asyncio.get_running_loop().time() + timeout
+    started = time.perf_counter()
+    async with AsyncExitStack() as stack:
+        with _server_errors(connecting, timeout, stderr_path, secrets):
+            async with asyncio.timeout_at(deadline):
+                client = await stack.enter_async_context(Client(transport))
+        yield ServerSession(client, kind, time.perf_counter() - started, deadline, timeout, stderr_path, secrets)
+
+
+@contextmanager
+def _server_errors(
+    phase: str, timeout: float, stderr_path: Path | None, secrets: Sequence[str]
+) -> Iterator[None]:
     try:
-        async with asyncio.timeout(timeout):
-            started = time.perf_counter()
-            async with Client(transport) as client:
-                startup_seconds = time.perf_counter() - started
-                info = client.server_info
-                protocol_version = client.protocol_version
-                phase = "listing tools"
-                tools = await client.list_tools()
+        yield
     except TimeoutError:
         raise ServerError(
             f"timed out after {timeout:g} s while {phase}",
@@ -385,15 +485,6 @@ async def _snapshot(
         raise ServerError(
             f"failed while {phase}: {detail}", _stderr_tail(stderr_path)
         ) from exc
-
-    return ServerSnapshot(
-        server_name=info.name if info else None,
-        server_version=info.version if info else None,
-        protocol_version=str(protocol_version) if protocol_version else None,
-        startup_seconds=startup_seconds,
-        tools=tuple(_tool_info(tool) for tool in tools),
-        transport=kind,
-    )
 
 
 def _tool_info(tool: Any) -> ToolInfo:

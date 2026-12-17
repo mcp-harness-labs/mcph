@@ -324,6 +324,20 @@
           "title": "Primary",
           "type": "boolean"
         },
+        "examples": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tool examples file, relative to mcph.yaml.",
+          "title": "Examples"
+        },
         "env_file": {
           "items": {
             "type": "string"
@@ -722,6 +736,20 @@
           "default": false,
           "title": "Primary",
           "type": "boolean"
+        },
+        "examples": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tool examples file, relative to mcph.yaml.",
+          "title": "Examples"
         },
         "env_file": {
           "items": {

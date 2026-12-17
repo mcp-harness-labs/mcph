@@ -147,6 +147,7 @@ agents:
 | `transport` | **Required.** `stdio` or `http`. |
 | `primary` | Optional. `true` marks the server you are developing; at most one may. It is accepted and checked, but no command uses it yet. |
 | `env_file` | Optional. One dotenv file, or a list of them. See [Environment & Secrets](environment.md). |
+| `examples` | Optional. A YAML path relative to `mcph.yaml` for [direct tool example checks, captures, and response profiling](../inspect/examples.md). |
 
 Two servers with the same name, or two with `primary: true`, are an error.
 

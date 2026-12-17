@@ -76,6 +76,7 @@ nav:
   - Inspector:
       - Inspector: inspect/inspector.md
       - Profiler: inspect/profiler.md
+      - Direct Tool Examples: inspect/examples.md
       - Schema Export & Snapshots: inspect/export.md
   - Doctor:
       - Diagnostic Checks: doctor/checks.md

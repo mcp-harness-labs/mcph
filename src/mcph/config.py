@@ -52,6 +52,16 @@ class _StrictModel(BaseModel):
 class _ServerBase(_StrictModel):
     name: str
     primary: bool = False
+    examples: str | None = Field(
+        default=None, min_length=1, description="Tool examples file, relative to mcph.yaml."
+    )
+
+    @field_validator("examples")
+    @classmethod
+    def _check_examples(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("a file name must not be empty")
+        return value
 
     @field_validator("name")
     @classmethod

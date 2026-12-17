@@ -13,10 +13,11 @@ Token Profile:
    ├─ description:  13 tokens
    └─ input_schema: 58 tokens
 
-2. get_order    — 62 tokens (29.8%) [████]
+2. get_order    — 62 tokens (29.8%) [████] + ~6 reply tokens
    ├─ stats:        216 chars, 6 words, est: 54-62 tokens
    ├─ description:  10 tokens
-   └─ input_schema: 38 tokens
+   ├─ input_schema: 38 tokens
+   └─ reply:        get-shipped-order: ~6 tokens, 241 bytes, 1 ms
 
 3. cancel_order — 61 tokens (29.3%) [████]
    ├─ stats:        213 chars, 5 words, est: 53-61 tokens

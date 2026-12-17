@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "example": "get-shipped-order",
+  "request": {
+    "method": "tools/call",
+    "params": {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "1042"
+      }
+    }
+  },
+  "result": {
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "orders-server",
+        "version": "1.0.0"
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Order 1042: shipped"
+      }
+    ],
+    "structuredContent": {
+      "result": "Order 1042: shipped"
+    },
+    "isError": false,
+    "resultType": "complete"
+  }
+}

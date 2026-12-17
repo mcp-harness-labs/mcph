@@ -7,6 +7,7 @@ Use these schemas to validate mcph configuration files and machine-readable outp
 | [`mcph.schema.json`](../schemas/mcph.schema.json) | Project configuration (`mcph.yaml`). | [Configuration & Auth](../getting-started/configuration.md) |
 | [`mcph-pack.schema.json`](../schemas/mcph-pack.schema.json) | Pack manifest (`mcph-pack.yaml`). | [The pack manifest](../extending/authoring.md#the-manifest) |
 | [`eval-suite.schema.json`](../schemas/eval-suite.schema.json) | An evaluation suite YAML file. | [Suite Files](../evals/suites.md) |
+| [`tool-examples.schema.json`](../schemas/tool-examples.schema.json) | A direct tool examples YAML file. | [Direct Tool Examples](../inspect/examples.md) |
 | [`trace-event.schema.json`](../schemas/trace-event.schema.json) | One event (one line) in a JSON Lines trace, not the whole file. | [Trace Format](trace-format.md) |
 | [`run-report.schema.json`](../schemas/run-report.schema.json) | A JSON run report written by `mcph eval`. | [Run Report](run-report.md) |
 | [`eval-report-diff.schema.json`](../schemas/eval-report-diff.schema.json) | The JSON comparison written by `mcph eval report diff --json`. | [Comparing Reports: JSON for CI](../evals/report-diff.md#json-for-ci) |

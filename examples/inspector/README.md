@@ -1,13 +1,14 @@
 # Inspector & Server Diff Example
 
-Demonstrates interactive tool inspection, token weight profiling, schema and snapshot export, and offline snapshot comparison with `mcph server diff`.
+Demonstrates interactive tool inspection, definition and response profiling, direct tool example checks and captures, schema and snapshot export, and offline snapshot comparison with `mcph server diff`.
 
 ## Files
 
 - `server.py`: Base MCP server (version 1.0.0) exposing three tools with behavioral annotations (`get_order`, `list_orders`, `cancel_order`).
 - `server_v2.py`: Evolved MCP server (version 1.1.0) with updated descriptions, an added `status` parameter on `list_orders`, an `idempotent` annotation on `cancel_order`, and a newly added `export_orders` tool.
-- `mcph.yaml`: Configures the base `orders` server.
+- `mcph.yaml`: Configures the base `orders` server and references `tool-examples.yaml`.
 - `mcph-v2.yaml`: Configures the evolved `orders` server.
+- `tool-examples.yaml`: Two reusable read-only requests, one marked for live profiling.
 - `record.sh`: Records outputs of each command into `outputs/`.
 
 ## Try it
@@ -24,7 +25,18 @@ mcph server inspect orders
 mcph server inspect orders --profile
 ```
 
-### 3. Schema and snapshot export
+This profiles definitions and runs the `get-shipped-order` case for its response profile. Plain inspection and exports do not call tools.
+
+### 3. Check and capture tool examples
+
+```bash
+mcph server example check orders
+mcph server example capture orders --output-dir ./captured-examples
+```
+
+Both commands run all cases. Capture writes raw MCP result fields and refuses existing files by default. Use a fresh output directory or add `--force` to refresh existing captures.
+
+### 4. Schema and snapshot export
 
 ```bash
 mcph server inspect orders --schema
@@ -32,7 +44,7 @@ mcph server inspect orders --json > outputs/4-inspect-snapshot-v1.json
 mcph -c mcph-v2.yaml server inspect orders --json > outputs/5-inspect-snapshot-v2.json
 ```
 
-### 4. Comparing snapshots
+### 5. Comparing snapshots
 
 ```bash
 # Human-readable diff
