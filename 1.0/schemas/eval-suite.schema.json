@@ -1,0 +1,305 @@
+{
+  "$defs": {
+    "CheckSettings": {
+      "additionalProperties": false,
+      "description": "Which session checks run, and their limits. What is not mentioned keeps its default.",
+      "properties": {
+        "no_tool_errors": {
+          "default": true,
+          "title": "No Tool Errors",
+          "type": "boolean"
+        },
+        "allow_tool_errors": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Allow Tool Errors"
+        },
+        "args_match_schema": {
+          "default": true,
+          "title": "Args Match Schema",
+          "type": "boolean"
+        },
+        "no_unknown_tools": {
+          "default": true,
+          "title": "No Unknown Tools",
+          "type": "boolean"
+        },
+        "no_repeats": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 3,
+          "title": "No Repeats"
+        },
+        "latency_under": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Under"
+        },
+        "response_size_under": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Size Under"
+        },
+        "session_complete": {
+          "default": true,
+          "title": "Session Complete",
+          "type": "boolean"
+        },
+        "valid_frames": {
+          "default": true,
+          "title": "Valid Frames",
+          "type": "boolean"
+        },
+        "agent_finished": {
+          "default": true,
+          "title": "Agent Finished",
+          "type": "boolean"
+        }
+      },
+      "title": "CheckSettings",
+      "type": "object"
+    },
+    "Criterion": {
+      "additionalProperties": false,
+      "description": "One question about a session, for a judge to answer with yes or no.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "default": 1,
+          "title": "Weight"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "needs": {
+          "items": {
+            "$ref": "#/$defs/Need"
+          },
+          "title": "Needs",
+          "type": "array"
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Criterion",
+      "type": "object"
+    },
+    "Need": {
+      "description": "What a criterion cannot be answered without. mcph does not ask it when this is missing.",
+      "enum": [
+        "answer",
+        "prompt",
+        "calls"
+      ],
+      "title": "Need",
+      "type": "string"
+    },
+    "Rubric": {
+      "additionalProperties": false,
+      "description": "Criteria that together say what a good run is, and how much of the weight has to be met.",
+      "properties": {
+        "extends": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extends"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          },
+          "title": "Criteria",
+          "type": "array"
+        }
+      },
+      "title": "Rubric",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "description": "What a trace has to show for one task.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "checks": {
+          "items": {},
+          "title": "Checks",
+          "type": "array"
+        },
+        "repeat": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repeat"
+        },
+        "pass_rate": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pass Rate"
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trace"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "checks": {
+      "$ref": "#/$defs/CheckSettings"
+    },
+    "rubrics": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Rubric"
+      },
+      "title": "Rubrics",
+      "type": "object"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "title": "Tasks",
+      "type": "array"
+    }
+  },
+  "title": "Suite",
+  "type": "object"
+}
