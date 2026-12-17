@@ -7,7 +7,7 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      610 |        7 |     99% |476, 578-579, 880-881, 1833, 1847 |
+| src/mcph/cli.py                              |      617 |        7 |     99% |477, 579-580, 881-882, 1845, 1859 |
 | src/mcph/config.py                           |      549 |       17 |     97% |330, 404, 406, 410, 437, 439-440, 445, 447, 459, 461-462, 464, 468, 472-473, 475 |
 | src/mcph/doctor.py                           |      264 |        9 |     97% |370-372, 428, 496, 498, 500, 512, 517 |
 | src/mcph/doctor\_report.py                   |      121 |        0 |    100% |           |
@@ -21,8 +21,9 @@
 | src/mcph/eval/codex.py                       |      119 |        0 |    100% |           |
 | src/mcph/eval/config.py                      |      185 |        6 |     97% |81, 111-112, 114-115, 160 |
 | src/mcph/eval/diff.py                        |      270 |        0 |    100% |           |
-| src/mcph/eval/diff\_runtime.py               |      212 |        6 |     97% |49, 103, 152, 201, 235, 239 |
-| src/mcph/eval/diff\_text.py                  |      230 |        1 |     99% |       322 |
+| src/mcph/eval/diff\_json.py                  |       32 |        0 |    100% |           |
+| src/mcph/eval/diff\_runtime.py               |      216 |        6 |     97% |53, 107, 159, 208, 242, 246 |
+| src/mcph/eval/diff\_text.py                  |      231 |        1 |     99% |       323 |
 | src/mcph/eval/estimate.py                    |       45 |        0 |    100% |           |
 | src/mcph/eval/http\_judge.py                 |      254 |        0 |    100% |           |
 | src/mcph/eval/json\_report.py                |      338 |        0 |    100% |           |
@@ -85,7 +86,7 @@
 | src/mcph/rules/declarative.py                |      230 |        8 |     97% |75-76, 96, 152, 251, 268, 363-364 |
 | src/mcph/rules/settings.py                   |       15 |        0 |    100% |           |
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
-| src/mcph/schema.py                           |       33 |        0 |    100% |           |
+| src/mcph/schema.py                           |       35 |        0 |    100% |           |
 | src/mcph/server\_process.py                  |      147 |        7 |     95% |153-155, 163, 167-169 |
 | src/mcph/token\_store.py                     |      107 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
@@ -98,7 +99,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **11833** |  **181** | **98%** |           |
+| **TOTAL**                                    | **11879** |  **181** | **98%** |           |
 
 
 ## Setup coverage badge
