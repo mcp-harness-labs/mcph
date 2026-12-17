@@ -189,6 +189,31 @@ def test_capture_ignores_assertions_preserves_error_results_and_preflights_all_p
     assert (output / "not-found.json").read_bytes() == not_found
 
 
+def test_capture_force_replaces_results_but_keeps_previous_capture_when_call_fails(demo, tmp_path, monkeypatch):
+    run, file, _, _, _ = demo
+    output = tmp_path / "captures"
+    _write(file, _case("kept", "SKU-123"), _case("replaced", "SKU-456"))
+    args = ("example", "capture", "inventory", "--output-dir", str(output))
+    assert run(*args).exit_code == 0
+    previous = (output / "kept.json").read_bytes()
+    send_request = ClientSession.send_request
+
+    async def fail_one_call(self, request, *args, **kwargs):
+        if isinstance(request, mcp_types.CallToolRequest) and request.params.arguments == {"item_id": "protocol-error"}:
+            raise MCPError(code=-32601, message="tool not found")
+        return await send_request(self, request, *args, **kwargs)
+
+    monkeypatch.setattr(ClientSession, "send_request", fail_one_call)
+    _write(file, _case("kept", "protocol-error"), _case("replaced", "SKU-789"), _case("new", "SKU-001"))
+    result = run(*args, "--force")
+
+    assert result.exit_code == 1, result.output
+    assert "ERROR  kept" in result.output
+    assert (output / "kept.json").read_bytes() == previous
+    assert json.loads((output / "replaced.json").read_bytes())["result"]["structuredContent"]["item"]["id"] == "SKU-789"
+    assert (output / "new.json").is_file()
+
+
 def test_text_profile_runs_only_opted_in_cases_in_the_inspection_session(demo):
     run, file, inputs, methods, connections = demo
     _write(file, _case("sample", "SKU-123", expect={"structured_content": {"unasserted": True}}, profile=True),

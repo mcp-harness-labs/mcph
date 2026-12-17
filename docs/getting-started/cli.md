@@ -216,10 +216,10 @@ Runs each [tool example](../inspect/examples.md) in one session with the named s
 ### `mcph server example capture`
 
 ```
-mcph server example capture SERVER --output-dir DIRECTORY [--file PATH] [--timeout SECONDS]
+mcph server example capture SERVER --output-dir DIRECTORY [--file PATH] [--timeout SECONDS] [--force]
 ```
 
-Runs the tool examples and saves one JSON request and result file per returned tool result. Does not check assertions or overwrite a file. The `--file` and `--timeout` options work as for `check`. Exits with `0` when all captures were written (including tool error results), `1` on an execution or write failure, and `2` for invalid input or an unusable output path found before execution.
+Runs the tool examples and saves one JSON request and result file per returned tool result, without checking assertions. It refuses to overwrite existing files unless you pass `--force`. The `--file` and `--timeout` options work as for `check`. Exits with `0` when all captures were written (including tool error results), `1` on an execution or write failure, and `2` for invalid input or an unusable output path found before execution.
 
 ### `mcph pack list`
 

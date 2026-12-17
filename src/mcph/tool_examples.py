@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
 import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -202,22 +203,31 @@ def check_example(example: ToolExample, result: dict[str, Any]) -> str | None:
     return None
 
 
-def capture_paths(examples: Sequence[ToolExample], output_dir: Path) -> dict[str, Path]:
-    """Prepare a writable directory and refuse collisions before any tool calls."""
+def _check_capture_target(path: Path, *, force: bool) -> None:
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return
+    if not stat.S_ISREG(mode):
+        raise ToolExampleError(f"capture path {path} already exists and is not a regular file")
+    if not force:
+        raise ToolExampleError(f"capture path {path} already exists; pass --force to replace it")
+
+
+def capture_paths(examples: Sequence[ToolExample], output_dir: Path, *, force: bool = False) -> dict[str, Path]:
+    """Check that every capture can be created or replaced before making any tool calls."""
     if (name := _duplicate_name(examples)) is not None:
         raise ToolExampleError(f"capture name {name!r} is duplicated (names are case-insensitive)")
     paths = {example.name: output_dir / f"{example.name}.json" for example in examples}
+    by_name = {path.name.casefold(): path.name for path in paths.values()}
     try:
         output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        existing = {entry.name.casefold(): entry for entry in output_dir.iterdir()}
+        for entry in output_dir.iterdir():
+            name = by_name.get(entry.name.casefold())
+            if name is not None and name != entry.name:
+                raise ToolExampleError(f"capture path {entry} already exists with different spelling from {name}")
         for path in paths.values():
-            if collision := existing.get(path.name.casefold()):
-                raise ToolExampleError(f"capture path {collision} already exists; captures are never overwritten")
-            try:
-                path.lstat()  # Also catch aliases recognized by the filesystem itself.
-            except FileNotFoundError:
-                continue
-            raise ToolExampleError(f"capture path {path} already exists; captures are never overwritten")
+            _check_capture_target(path, force=force)
         # Test actual file creation (including ACLs and read-only mounts), with no leftover file.
         with tempfile.TemporaryFile(dir=output_dir):
             pass
@@ -239,8 +249,24 @@ def _owner_only(path: str, flags: int) -> int:
     return os.open(path, flags, 0o600)
 
 
-def write_capture(path: Path, example: ToolExample, result: dict[str, Any]) -> None:
-    """Exclusively create a capture (mode 0600), keeping the MCP result as returned."""
+def _replace_capture(path: Path, payload: bytes) -> None:
+    # Write privately next to the target, then replace the directory entry without
+    # following symlinks or truncating an existing capture if the write fails.
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as capture:
+            temporary = Path(capture.name)
+            capture.write(payload)
+        _check_capture_target(path, force=True)
+        temporary.replace(path)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def write_capture(path: Path, example: ToolExample, result: dict[str, Any], *, force: bool = False) -> None:
+    """Create a private capture, or replace a regular file when explicitly requested."""
     envelope = {
         "schema_version": 1,
         "example": example.name,
@@ -251,10 +277,13 @@ def write_capture(path: Path, example: ToolExample, result: dict[str, Any]) -> N
         payload = (json.dumps(envelope, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode(
             "utf-8", errors="backslashreplace"
         )
-        with open(path, "xb", opener=_owner_only) as capture:
-            capture.write(payload)
+        if force:
+            _replace_capture(path, payload)
+        else:
+            with open(path, "xb", opener=_owner_only) as capture:
+                capture.write(payload)
     except FileExistsError:
-        raise ToolExampleError(f"capture path {path} already exists; captures are never overwritten") from None
+        raise ToolExampleError(f"capture path {path} already exists; pass --force to replace it") from None
     except (OSError, ValueError, TypeError, RecursionError) as exc:
         raise ToolExampleError(f"cannot write capture {path}: {exc}") from exc
 

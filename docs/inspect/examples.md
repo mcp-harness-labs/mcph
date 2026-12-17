@@ -32,7 +32,15 @@ Cases run in file order on one session. An assertion mismatch names the case and
 mcph server example capture orders --output-dir ./captured-examples
 ```
 
-Capture runs the same calls but ignores assertions and permits cases without `expect`. It writes a JSON file per returned result, including tool errors, and reports execution failures separately. It never overwrites existing captures or changes the examples file. `--file` also works here.
+Capture runs the same calls but ignores assertions and permits cases without `expect`. It writes a JSON file per returned result, including tool errors, and reports execution failures separately. `--file` also works here.
+
+By default, if a capture already exists, the command stops before calling any tools. To refresh existing captures, add `--force`:
+
+```bash
+mcph server example capture orders --output-dir ./captured-examples --force
+```
+
+`--force` replaces same-named regular files, not symlinks or directories. If a call fails without returning a result, its existing capture stays in place.
 
 For example, `get-shipped-order.json` contains the recorded `tools/call` request and MCP result:
 

@@ -34,7 +34,7 @@ mcph server example check orders
 mcph server example capture orders --output-dir ./captured-examples
 ```
 
-Both commands run all cases. Capture writes raw MCP result fields and refuses existing files. Use a fresh output directory on each run.
+Both commands run all cases. Capture writes raw MCP result fields and refuses existing files by default. Use a fresh output directory or add `--force` to refresh existing captures.
 
 ### 4. Schema and snapshot export
 

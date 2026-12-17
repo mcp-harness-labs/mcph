@@ -571,6 +571,7 @@ async def _run_tool_examples(
     *,
     timeout: float,
     captures: dict[str, Path] | None = None,
+    force: bool = False,
 ) -> int:
     failed = 0
     async with connect_server(target, cwd=config.base_dir, timeout=timeout) as session:
@@ -583,7 +584,7 @@ async def _run_tool_examples(
                 continue
             if captures is not None:
                 path = captures[example.name]
-                write_capture(path, example, reply.result)
+                write_capture(path, example, reply.result, force=force)
                 typer.echo(f"SAVED  {example.name} ({example.tool}): {path}")
             elif mismatch := check_example(example, reply.result):
                 typer.echo(f"FAIL   {example.name} ({example.tool}): {mismatch}")
@@ -600,6 +601,7 @@ def _run_tool_examples_or_exit(
     timeout: float,
     *,
     output_dir: Path | None = None,
+    force: bool = False,
 ) -> None:
     config = _load_config_or_exit(ctx)
     target = _find_server_or_exit(config, server)
@@ -611,13 +613,15 @@ def _run_tool_examples_or_exit(
                     raise ToolExampleError(f"Example {example.name!r} needs an `expect` block for `check`.")
             captures = None
         else:
-            captures = capture_paths(examples, output_dir)
+            captures = capture_paths(examples, output_dir, force=force)
     except ToolExampleError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
 
     try:
-        failed = asyncio.run(_run_tool_examples(config, target, examples, timeout=timeout, captures=captures))
+        failed = asyncio.run(
+            _run_tool_examples(config, target, examples, timeout=timeout, captures=captures, force=force)
+        )
     except ServerError as exc:
         typer.echo(f"Error: {exc.message}", err=True)
         if exc.stderr_tail:
@@ -649,10 +653,11 @@ def server_example_capture(
     output_dir: Annotated[Path, typer.Option("--output-dir", help="Directory for the JSON captures.")],
     file: ExampleFileOption = None,
     timeout: ServerTimeoutOption = DEFAULT_TIMEOUT_SECONDS,
+    force: Annotated[bool, typer.Option("--force", help="Replace existing regular capture files.")] = False,
     config: ConfigOption = None,
 ) -> None:
-    """Run actual tool calls and save their requests and results without overwriting."""
-    _run_tool_examples_or_exit(ctx, server, file, timeout, output_dir=output_dir)
+    """Run actual tool calls and save their requests and results."""
+    _run_tool_examples_or_exit(ctx, server, file, timeout, output_dir=output_dir, force=force)
 
 
 @server_app.command(name="inspect")

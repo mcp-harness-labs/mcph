@@ -3,6 +3,7 @@
 import json
 import os
 import stat
+from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -193,6 +194,12 @@ def test_capture_preflight_rejects_a_collision_on_the_second_example(tmp_path, k
         occupied.write_text("keep me", encoding="utf-8")
     with pytest.raises(ToolExampleError, match=f"{occupied.name} already exists"):
         capture_paths([first, second], tmp_path)
+    if kind == "file":
+        assert capture_paths([first, second], tmp_path, force=True)["second"] == occupied
+        assert occupied.read_text(encoding="utf-8") == "keep me"
+    else:
+        with pytest.raises(ToolExampleError, match=f"{occupied.name} already exists"):
+            capture_paths([first, second], tmp_path, force=True)
     assert not (tmp_path / "first.json").exists()
 
 
@@ -231,13 +238,44 @@ def test_capture_keeps_raw_result_and_refuses_to_overwrite(tmp_path):
     assert path.read_bytes() == before
 
 
-def test_capture_rejects_a_dangling_symlink_created_after_preflight(tmp_path):
+def test_force_replaces_capture_with_private_file(tmp_path):
+    example = ToolExample(name="sample", tool="lookup")
+    path = tmp_path / "sample.json"
+    path.write_text("old contents", encoding="utf-8")
+    path.chmod(0o644)
+
+    write_capture(path, example, {"isError": False}, force=True)
+
+    assert json.loads(path.read_bytes())["result"] == {"isError": False}
+    assert list(tmp_path.iterdir()) == [path]
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_force_preserves_existing_file_when_replace_fails(tmp_path, monkeypatch):
+    example = ToolExample(name="sample", tool="lookup")
+    path = tmp_path / "sample.json"
+    path.write_text("old contents", encoding="utf-8")
+
+    def deny_replace(self, target):
+        assert target == path
+        raise PermissionError("cannot replace")
+
+    monkeypatch.setattr(Path, "replace", deny_replace)
+    with pytest.raises(ToolExampleError, match="cannot write capture.*cannot replace"):
+        write_capture(path, example, {}, force=True)
+    assert path.read_text(encoding="utf-8") == "old contents"
+    assert list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_capture_rejects_a_dangling_symlink_created_after_preflight(tmp_path, force):
     example = ToolExample(name="example", tool="lookup")
-    path = capture_paths([example], tmp_path)["example"]
+    path = capture_paths([example], tmp_path, force=force)["example"]
     target = tmp_path / "missing"
     path.symlink_to(target)
     with pytest.raises(ToolExampleError, match="already exists"):
-        write_capture(path, example, {})
+        write_capture(path, example, {}, force=force)
     assert path.is_symlink()
     assert not target.exists()
 
