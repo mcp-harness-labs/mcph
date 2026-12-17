@@ -7,7 +7,7 @@
 # your plan or your API credit. Run it from this folder, with `mcph[gateway]`, `mcp>=2`, `claude` and
 # `codex` installed and signed in, and `python` on the PATH. The last commands read the files that the
 # first ones wrote, and ask nothing of a model except the judge of step 5.
-# Pass --reports-only to re-record steps 6-11 from committed reports and trace without live model calls.
+# Pass --reports-only to re-record steps 6-12 from committed reports and traces without live model calls.
 set -u
 cd "$(dirname "$0")"
 if [[ "${1:-}" == "--reports-only" ]]; then
@@ -68,6 +68,19 @@ record 9-report-diff-markdown.txt mcph eval report diff reports/base.json report
 # 10. and 11. actual observed tool footprint from the committed trace; no agent, server or judge is called.
 record 10-observed-footprint.txt mcph eval run suites/orders.yaml --task cancel-an-order --trace traces/cancel-an-order.jsonl --no-judge --report reports/observed.json
 record 11-observed-report-print.txt mcph eval report print reports/observed.json
+
+# 12. Compare two committed recordings. The head has tool errors, so exit 1 is expected.
+replay_dir=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$replay_dir"' EXIT
+mcph -c replay-base.yaml eval run runtime --no-judge --report "$replay_dir/base.json" >/dev/null || exit 1
+head_status=0
+mcph -c replay-head.yaml eval run runtime --no-judge --repeat 2 --report "$replay_dir/head.json" >/dev/null || head_status=$?
+[[ "$head_status" -eq 1 && -s "$replay_dir/head.json" ]] || exit 1
+(
+    cd "$replay_dir" || exit 1
+    printf '$ mcph eval report diff base.json head.json --markdown\n'
+    mcph eval report diff base.json head.json --markdown
+) > outputs/12-runtime-diff.md || exit 1
 
 # The long outputs are shown in parts on the pages. The parts are cut from the same text, not from another
 # run: the command line of the output, then the lines that are wanted.

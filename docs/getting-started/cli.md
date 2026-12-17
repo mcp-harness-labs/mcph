@@ -377,6 +377,8 @@ mcph eval report diff [OPTIONS] BASE HEAD
 
 Compares two run reports and says which tasks stopped passing. A **regression** is a task that passed in a cell in `BASE` and does not pass in `HEAD`; a task passes when its pass rate reaches what its suite asks for. Improvements and other changes are listed too, and for a regression the checks that failed. The mean score of each rubric of each task in each cell is compared as well, unless the two reports were not made the same way (another judge, another version of the judge prompt, a rubric that changed), which is said.
 
+Saved runtime measurements are shown as per-run averages with coverage and deltas where comparable. They do not affect the exit code. See [Comparing Reports](../evals/report-diff.md#runtime-measurements).
+
 | Argument or option | What it does |
 |---|---|
 | `BASE` | The run report to compare with, from before the change. |

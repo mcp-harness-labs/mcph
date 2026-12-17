@@ -59,6 +59,29 @@ A task that names rubrics has a mean score for each in each cell ([Rubrics](rubr
 - **`--require-scores`** lists the rubrics of the head that were skipped, with their runs and why, and exits with `1`. A rubric skipped in the base is not listed: it is the head that is held to something.
 - A rubric that only one of the reports has a score for (a task that stopped naming it, or ran with `--no-judge`) is listed as *Scores only in the base* or *only in the head* and not compared.
 
+## Runtime measurements
+
+When reports contain saved runtime measurements, the diff shows **per-run averages** for each matched suite, task, and cell, including in `--markdown`. For example, `909 (2/2)` means an average of 909 from both runs. More repeats do not by themselves increase the per-run average. The command reads only the reports; it does not reload traces or call the agent, server, or judge.
+
+- **MCP footprint:** Peak complete, unredacted `tools/list` size is estimated serialized bytes and heuristic tokens, not billed model input. Reply size is the sum of original client-visible tool reply frame bytes per run, including recorded error replies. A run with no calls contributes zero; a call without a saved reply size makes that run's total unknown. A change in observed tool names or definition sizes is noted: the definition-size delta can still be useful, but the diff does not attribute subsequent reply or model usage changes to it. Equal recorded sizes do not prove that two schemas are identical.
+- **Agent and judge usage:** Reported input, cached input, and output tokens are separate. CLI-reported USD and locally estimated USD are never combined, and configured caps are not spend. Judge usage is grouped by rubric and reflects new work recorded against it, not the historical spend behind a reused answer. Replay can compare observed footprint, not the original agent's spending.
+- **Coverage and comparability:** The averages use only runs with a value. Old reports still compare outcomes and scores, and missing values are not zeros. No delta is shown when coverage is partial or saved evidence indicates an incompatible setup, such as a changed agent/model, target, judge, rubric, or judge cache/batch mode. Pending batches and failed or incomplete judgments are identified; any recorded usage from them is not treated as complete. Run coverage does not certify that a provider reported every counter for every attempt.
+
+Runtime measurements are **informational**. They do not change what `--fail-on-regression`, `--score-drop`, or `--require-scores` check.
+
+??? example "Offline comparison of two recorded orders sessions"
+
+    From `examples/eval`, these commands replay two committed traces. The second run exits with `1` because its trace contains tool errors, but still writes a report. The diff compares one base repeat with two head repeats without calling a model.
+
+    ```bash
+    mcph -c replay-base.yaml eval run runtime --no-judge --report base.json
+    mcph -c replay-head.yaml eval run runtime --no-judge --repeat 2 --report head.json
+    ```
+
+    ```console
+    --8<-- "examples/eval/outputs/12-runtime-diff.md"
+    ```
+
 ## In a pull request
 
 `--markdown` writes the same as GitHub-flavored Markdown, to paste into a comment of a pull request or to append to the summary of a job:
