@@ -31,17 +31,17 @@ Shareable **packs** bundle `doctor` rules and `eval` rubrics so every team's ser
 
 ## Install
 
-`mcph` needs Python 3.12 or newer.
+`mcph` needs Python 3.12 or newer. Native Windows is not supported; on Windows, run `mcph` inside WSL2.
 
 ```bash
 pip install mcph                # Python 3.12+
 uvx mcph --help                 # or run it without installing
-pip install 'mcph[gateway]'     # with the gateway (mcph proxy --gateway)
+pip install 'mcph[gateway]'     # with the gateway (mcph proxy --target gateway)
 ```
 
 ```console
 $ mcph --version
-mcph 0.9.2
+mcph 1.0.0
 ```
 
 ## Quick start
