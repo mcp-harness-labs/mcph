@@ -7,8 +7,9 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      713 |       25 |     96% |498, 562, 625-632, 714, 722-724, 731-733, 739-740, 784-785, 1052-1053, 2016, 2030 |
+| src/mcph/cli.py                              |      747 |       26 |     97% |508, 524, 590, 652-659, 749, 757-759, 766-768, 774-775, 820-821, 1109-1110, 2071, 2085 |
 | src/mcph/config.py                           |      556 |       18 |     97% |63, 340, 414, 416, 420, 447, 449-450, 455, 457, 469, 471-472, 474, 478, 482-483, 485 |
+| src/mcph/direct\_target.py                   |       27 |        0 |    100% |           |
 | src/mcph/doctor.py                           |      292 |        9 |     97% |395, 457, 459-460, 530, 532, 534, 546, 551 |
 | src/mcph/doctor\_report.py                   |      121 |        0 |    100% |           |
 | src/mcph/environment.py                      |       58 |        0 |    100% |           |
@@ -60,7 +61,7 @@
 | src/mcph/extensions/resolver/git.py          |      102 |        4 |     96% |28, 95, 119, 178 |
 | src/mcph/extensions/rubrics.py               |       99 |        0 |    100% |           |
 | src/mcph/inspect.py                          |      406 |        3 |     99% |263, 458-459 |
-| src/mcph/mcp\_client.py                      |      240 |        5 |     98% |237-238, 445, 447-449 |
+| src/mcph/mcp\_client.py                      |      245 |        4 |     98% |387, 453, 455-457 |
 | src/mcph/oauth\_audit.py                     |       72 |        0 |    100% |           |
 | src/mcph/oauth\_login.py                     |       82 |        0 |    100% |           |
 | src/mcph/oauth\_m2m.py                       |      139 |        0 |    100% |           |
@@ -80,7 +81,7 @@
 | src/mcph/proxy/reverse.py                    |      206 |        0 |    100% |           |
 | src/mcph/proxy/stdio.py                      |       73 |        0 |    100% |           |
 | src/mcph/proxy/tap.py                        |       39 |        0 |    100% |           |
-| src/mcph/proxy/upstream.py                   |      155 |        0 |    100% |           |
+| src/mcph/proxy/upstream.py                   |      156 |        0 |    100% |           |
 | src/mcph/rules/\_\_init\_\_.py               |        4 |        0 |    100% |           |
 | src/mcph/rules/base.py                       |       86 |        0 |    100% |           |
 | src/mcph/rules/declarative.py                |      230 |        8 |     97% |75-76, 96, 152, 251, 268, 363-364 |
@@ -88,7 +89,7 @@
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
 | src/mcph/schema.py                           |       37 |        0 |    100% |           |
 | src/mcph/server\_process.py                  |      147 |        7 |     95% |153-155, 163, 167-169 |
-| src/mcph/token\_store.py                     |      107 |        0 |    100% |           |
+| src/mcph/token\_store.py                     |      110 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
 | src/mcph/tool\_examples.py                   |      198 |        0 |    100% |           |
 | src/mcph/trace/\_\_init\_\_.py               |        8 |        0 |    100% |           |
@@ -100,7 +101,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12267** |  **205** | **98%** |           |
+| **TOTAL**                                    | **12337** |  **205** | **98%** |           |
 
 
 ## Setup coverage badge
