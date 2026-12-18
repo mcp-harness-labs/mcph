@@ -70,27 +70,29 @@ servers:
 ### 2. Inspect & Profile Token Footprints
 In MCP, tool schemas and descriptions are injected into the context window on **every single interaction turn**. Inspect tools, parameters, and analyze token consumption before connecting models:
 
-```console
+The default output is Markdown, with tool descriptions shown verbatim in code fences. Here's the first tool from the [recorded inspector example](examples/inspector/outputs/1-inspect.md):
+
+````console
 $ mcph server inspect orders
-Server:   orders (stdio)
-Identity: orders-server 1.0.0
-Protocol: MCP 2024-11-05
-Tools:    3 tools, 940 estimated tokens
+# Server: orders
 
-## get_order (220 tokens) [read-only]
-### Parameters (180 tokens)
-  - order_id (string, required): The unique UUID of the order.
-### Tool Description (40 tokens)
-Fetch order details by order_id.
+- Transport: stdio
+- Identity: orders-server 1.0.0
+- Protocol: MCP 2026-07-28
+- Tools:    3 tools, 208 estimated tokens
 
-## list_orders (310 tokens) [read-only]
-### Parameters (260 tokens)
-  - customer_id (string, optional): Filter by customer ID.
-  - status (enum: pending, shipped, cancelled, optional)
-  - limit (integer, optional, default: 20)
-### Tool Description (50 tokens)
-Search orders with filtering and pagination.
+## get_order (62 tokens)
+
+### Parameters (38 tokens)
+
+  - order_id (string, required)
+
+### Tool Description (10 tokens)
+
 ```
+Fetch order details by order_id.
+```
+````
 
 Profile tool schema weight rankings to identify bloated docstrings or deeply nested schemas:
 

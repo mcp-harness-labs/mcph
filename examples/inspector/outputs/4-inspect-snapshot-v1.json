@@ -5,7 +5,7 @@
   "server_name": "orders-server",
   "server_version": "1.0.0",
   "protocol_version": "2026-07-28",
-  "startup_seconds": 0.3418,
+  "startup_seconds": 0.301,
   "tools_count": 3,
   "tools_tokens": 208,
   "stats": {
