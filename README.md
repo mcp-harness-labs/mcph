@@ -10,7 +10,7 @@
 | src/mcph/cli.py                              |      747 |       26 |     97% |508, 524, 590, 652-659, 749, 757-759, 766-768, 774-775, 820-821, 1109-1110, 2071, 2085 |
 | src/mcph/config.py                           |      556 |       18 |     97% |63, 340, 414, 416, 420, 447, 449-450, 455, 457, 469, 471-472, 474, 478, 482-483, 485 |
 | src/mcph/direct\_target.py                   |       27 |        0 |    100% |           |
-| src/mcph/doctor.py                           |      292 |        9 |     97% |395, 457, 459-460, 530, 532, 534, 546, 551 |
+| src/mcph/doctor.py                           |      297 |        9 |     97% |410, 466, 468-469, 539, 541, 543, 555, 560 |
 | src/mcph/doctor\_report.py                   |      121 |        0 |    100% |           |
 | src/mcph/environment.py                      |       58 |        0 |    100% |           |
 | src/mcph/eval/\_\_init\_\_.py                |       19 |        0 |    100% |           |
@@ -101,7 +101,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12337** |  **205** | **98%** |           |
+| **TOTAL**                                    | **12342** |  **205** | **98%** |           |
 
 
 ## Setup coverage badge
