@@ -19,6 +19,8 @@ Demonstrates interactive tool inspection, definition and response profiling, dir
 mcph server inspect orders
 ```
 
+The [recorded default output](outputs/1-inspect.md) is Markdown. Tool descriptions are in code fences so their contents are displayed literally.
+
 ### 2. Token footprint profiling
 
 ```bash

@@ -37,7 +37,7 @@ record_raw() {
 }
 
 if [[ ${1:-} != --direct-only ]]; then
-    record 1-inspect.txt 0 mcph server inspect orders
+    record_raw 1-inspect.md mcph server inspect orders
     record 2-inspect-profile.txt 0 mcph server inspect orders --profile
     record_raw 3-inspect-schema.json mcph server inspect orders --schema
     record_raw 4-inspect-snapshot-v1.json mcph server inspect orders --json

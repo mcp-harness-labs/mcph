@@ -1038,18 +1038,40 @@ def test_format_server_inspect_text():
         transport="stdio",
     )
     text = format_server_inspect(snap, "orders")
-    assert "Server:   orders (stdio)" in text
-    assert "Identity: orders-server 2.1.0" in text
-    assert "Protocol: MCP 2024-11-05" in text
+    server, summary, tool, params_heading, params, desc_heading, description = text.split("\n\n")
+    assert server == "# Server: orders (stdio)"
+    assert summary.splitlines()[:2] == [
+        "- Identity: orders-server 2.1.0",
+        "- Protocol: MCP 2024-11-05",
+    ]
+    assert summary.splitlines()[2].startswith("- Tools:    1 tools,")
     assert "Startup:" not in text
-    assert "Tools:    1 tools," in text
-    assert "## get_order" in text
-    assert "[read-only]" in text
-    assert "### Parameters (" in text
-    assert "order_id (string, required): The order UUID" in text
-    assert "include_history (boolean, optional, default: False)" in text
-    assert "### Tool Description (" in text
-    assert "Fetch an order by ID" in text
+    assert tool.startswith("## get_order")
+    assert tool.endswith("[read-only]")
+    assert params_heading.startswith("### Parameters (")
+    assert params.splitlines() == [
+        "  - order_id (string, required): The order UUID",
+        "  - include_history (boolean, optional, default: False)",
+    ]
+    assert desc_heading.startswith("### Tool Description (")
+    assert description == "```\nFetch an order by ID\n```"
+
+
+def test_format_server_inspect_preserves_multiline_description_with_backticks():
+    description = "Use **literal text**.\n\n```python\nprint('example')\n```\n````\n"
+    snap = ServerSnapshot(
+        server_name="orders",
+        server_version=None,
+        protocol_version=None,
+        startup_seconds=0.01,
+        tools=(ToolInfo("with_example", description=description), ToolInfo("no_description")),
+        transport="stdio",
+    )
+
+    text = format_server_inspect(snap, "orders")
+
+    assert f"\n\n`````\n{description}`````\n\n## no_description" in text
+    assert text.endswith("### Tool Description (0 tokens)\n\n  (none)")
 
 
 def test_format_server_inspect_profile():
@@ -1069,6 +1091,7 @@ def test_format_server_inspect_profile():
         transport="stdio",
     )
     text = format_server_inspect(snap, "orders", profile=True)
+    assert text.startswith("Server:   orders (stdio)\nIdentity: orders 1.0\nProtocol: MCP 2024-11-05\nTools:    ")
     assert "Startup:" not in text
     assert "Token Profile:" in text
     assert "1. create_order" in text

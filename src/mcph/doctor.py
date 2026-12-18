@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -368,6 +369,13 @@ def _format_reply_sample(sample: ReplySample) -> str:
     return f"{sample.name}: {estimate}, {sample.size_bytes} bytes, {sample.latency_ms} ms"
 
 
+def _fence_description(description: str) -> str:
+    longest_run = max((len(run.group()) for run in re.finditer(r"`{3,}", description)), default=2)
+    fence = "`" * (longest_run + 1)
+    separator = "" if description.endswith(("\n", "\r")) else "\n"
+    return f"{fence}\n{description}{separator}{fence}"
+
+
 def format_server_inspect(
     snapshot: ServerSnapshot,
     server_name: str,
@@ -376,19 +384,22 @@ def format_server_inspect(
     response_profile: Mapping[str, Sequence[ReplySample]] | None = None,
 ) -> str:
     """Format an interactive inspection of a server snapshot for developer CLI output."""
-    lines: list[str] = [
-        f"Server:   {server_name} ({snapshot.transport})",
-    ]
+    server = f"{server_name} ({snapshot.transport})"
+    summary: list[str] = []
     if snapshot.server_name or snapshot.server_version:
         identity = " ".join(
             part for part in (snapshot.server_name, snapshot.server_version) if part
         )
-        lines.append(f"Identity: {identity}")
+        summary.append(f"Identity: {identity}")
     if snapshot.protocol_version:
-        lines.append(f"Protocol: MCP {snapshot.protocol_version}")
-    lines.append(
+        summary.append(f"Protocol: MCP {snapshot.protocol_version}")
+    summary.append(
         f"Tools:    {len(snapshot.tools)} tools, {snapshot.tools_tokens} estimated tokens"
     )
+    if profile:
+        lines = [f"Server:   {server}", *summary]
+    else:
+        lines = [f"# Server: {server}", "", *(f"- {line}" for line in summary)]
 
     remaining_replies = dict(response_profile or {})
     if not snapshot.tools:
@@ -439,18 +450,12 @@ def format_server_inspect(
 
             schema_tokens = estimate_schema_tokens(tool.input_schema)
             params = _format_parameters(tool.input_schema)
-            lines.append(f"### Parameters ({schema_tokens} tokens)")
-            if params:
-                lines.extend(params)
-            else:
-                lines.append("  (none)")
+            lines.extend(["", f"### Parameters ({schema_tokens} tokens)", ""])
+            lines.extend(params or ["  (none)"])
 
             desc_tokens = estimate_description_tokens(tool.description)
-            lines.append(f"### Tool Description ({desc_tokens} tokens)")
-            if tool.description:
-                lines.append(tool.description)
-            else:
-                lines.append("  (none)")
+            lines.extend(["", f"### Tool Description ({desc_tokens} tokens)", ""])
+            lines.append(_fence_description(tool.description) if tool.description else "  (none)")
 
     if profile and response_profile is not None:
         if not response_profile:

@@ -10,9 +10,10 @@ This page uses [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/t
 
 Inspect any configured server in `mcph.yaml`:
 
-```console
---8<-- "examples/inspector/outputs/1-inspect.txt"
-```
+````console
+$ mcph server inspect orders
+--8<-- "examples/inspector/outputs/1-inspect.md"
+````
 
 Or inspect a running Streamable HTTP server by its full endpoint URL, without a `mcph.yaml`:
 
@@ -40,6 +41,8 @@ When you run `mcph server inspect <server>`:
 
 ## Output breakdown
 
+The default output is Markdown: the server name is the top-level heading, followed by a bulleted summary and a section for each tool. To save the output, run `mcph server inspect orders > inspection.md`.
+
 ### Server header
 - **`Server:`** The configured server name or direct URL, and transport (`stdio` or `http`).
 - **`Identity:`** The server name and version announced during handshake.
@@ -65,7 +68,7 @@ Annotations highlight behavioral hints provided by the server:
 ```
 
 ### Tool description sub-section
-`### Tool Description (<tokens> tokens)` displays the human-readable explanation provided to the model.
+`### Tool Description (<tokens> tokens)` shows the description as sent by the server in a fenced code block, so any Markdown in the description is shown literally.
 
 ---
 
@@ -73,20 +76,8 @@ Annotations highlight behavioral hints provided by the server:
 
 When combining multiple servers behind `--gateway`, inspect the aggregated gateway view by passing `gateway`:
 
-```console
-$ mcph server inspect gateway
-Server:   gateway (gateway)
-Protocol: MCP 2024-11-05
-Tools:    7 tools, 2180 estimated tokens
-
-## orders_get_order (220 tokens) [read-only]
-### Parameters (180 tokens)
-  - order_id (string, required): The unique UUID of the order.
-### Tool Description (40 tokens)
-Fetch order details by order_id.
-
-## billing_get_invoice (340 tokens) [read-only]
-...
+```bash
+mcph server inspect gateway
 ```
 
 The gateway view applies prefixing (`<server>_<tool>`) to prevent tool collisions and computes the cumulative token footprint across all connected backends.
