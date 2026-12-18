@@ -1,8 +1,14 @@
-"""End-to-end tests: what a rule of a pack can see of the tools of a real server."""
+"""End-to-end tests of tool metadata and examples against real MCP servers."""
 
+import json
 import textwrap
 
 import pytest
+from mcp import types as mcp_types
+from mcp.client.session import ClientSession
+from typer.testing import CliRunner
+
+from mcph.cli import app
 
 pytestmark = pytest.mark.e2e
 
@@ -83,3 +89,85 @@ def test_the_data_arrives_over_http_too(project, show_tools, start_http_server):
     assert result.exit_code == 0, result.output
     [line] = lines_for(result, "rich_order")
     assert "read_only=True" in line and "args=['order_id', 'tags', 'verbose']" in line
+
+
+@pytest.fixture
+def direct_examples(malformed_config_in_cwd):
+    path = malformed_config_in_cwd.with_name("examples.yaml")
+    path.write_text(textwrap.dedent("""\
+        examples:
+          - name: profiled-order
+            tool: rich_order
+            arguments: {order_id: 7}
+            profile: true
+            expect:
+              structured_content: {id: 7}
+          - name: check-only
+            tool: rich_order
+            arguments: {order_id: 8}
+            expect:
+              structured_content: {id: 8}
+        """), encoding="utf-8")
+    return path.name  # Pass a path relative to the invoking directory.
+
+
+def test_direct_url_inspection_only_calls_tools_with_explicit_profile_examples(
+    start_http_server, direct_examples, monkeypatch,
+):
+    url = start_http_server(rich_tool=1)
+    runner = CliRunner()
+    tool_calls = []
+    send_request = ClientSession.send_request
+
+    async def record_calls(self, request, *args, **kwargs):
+        if isinstance(request, mcp_types.CallToolRequest):
+            tool_calls.append((request.params.name, request.params.arguments))
+        return await send_request(self, request, *args, **kwargs)
+
+    monkeypatch.setattr(ClientSession, "send_request", record_calls)
+
+    inspection = runner.invoke(app, ["server", "inspect", url, "--json"])
+    assert inspection.exit_code == 0, inspection.output
+    snapshot = json.loads(inspection.stdout)
+    assert (snapshot["server"], snapshot["transport"], snapshot["server_name"]) == (url, "http", "e2e-server")
+    assert "rich_order" in {tool["name"] for tool in snapshot["tools"]}
+    static = runner.invoke(app, ["server", "inspect", url, "--profile"])
+    assert static.exit_code == 0, static.output
+    assert "Token Profile:" in static.output and "rich_order" in static.output
+    assert "reply:" not in static.output
+    assert tool_calls == []
+
+    live = runner.invoke(app, ["server", "inspect", url, "--profile", "--examples-file", direct_examples])
+    assert live.exit_code == 0, live.output
+    assert "profiled-order: ~" in live.output
+    assert "check-only" not in live.output
+    assert tool_calls == [("rich_order", {"order_id": 7})]
+
+
+def test_direct_url_example_check_and_capture_require_an_explicit_file(start_http_server, direct_examples, tmp_path):
+    url = start_http_server(rich_tool=1)
+    runner = CliRunner()
+    output = tmp_path / "captures"
+    check = ["server", "example", "check", url]
+    capture = ["server", "example", "capture", url, "--output-dir", str(output)]
+
+    for command in (check, capture):
+        missing = runner.invoke(app, command)
+        assert missing.exit_code == 2, missing.output
+        assert "requires `--file`" in missing.output
+    assert not output.exists()
+
+    checked = runner.invoke(app, [*check, "--file", direct_examples])
+    assert checked.exit_code == 0, checked.output
+    assert "PASS   profiled-order (rich_order)" in checked.output
+    assert "PASS   check-only (rich_order)" in checked.output
+
+    captured = runner.invoke(app, [*capture, "--file", direct_examples])
+    assert captured.exit_code == 0, captured.output
+    for name, order_id in (("profiled-order", 7), ("check-only", 8)):
+        payload = json.loads((output / f"{name}.json").read_text(encoding="utf-8"))
+        assert payload["request"] == {
+            "method": "tools/call",
+            "params": {"name": "rich_order", "arguments": {"order_id": order_id}},
+        }
+        assert payload["result"]["structuredContent"] == {"id": order_id}

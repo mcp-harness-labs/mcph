@@ -51,6 +51,20 @@ Without a login, the proxy still starts. It answers the client's requests with a
 --8<-- "examples/oauth-server/outputs/10-proxy-not-logged-in.txt"
 ```
 
+## Sign in by URL
+
+For a running Streamable HTTP endpoint that advertises OAuth, use its full URL instead of a configured name:
+
+```bash
+mcph server login "$MCP_URL"
+mcph server inspect "$MCP_URL"
+mcph proxy --target "$MCP_URL"
+```
+
+The login command discovers the authorization server and opens your browser. It requires a provider that supports sign-in without a separately configured client. If the provider requires specific client settings, credentials, or scopes, configure a named server instead. A plain `401` without OAuth discovery is not enough to sign in by URL.
+
+Use the same URL in subsequent commands. Direct URL logins are stored separately from named logins. Inspection, tool examples, and the proxy reuse and refresh the stored login without opening your browser. If you first sign in while a URL proxy is already running without a saved login, restart the proxy to use it.
+
 ## A client that signs in to nothing
 
 With the login stored, start the proxy over HTTP (see [Over HTTP](proxy.md#over-http)):

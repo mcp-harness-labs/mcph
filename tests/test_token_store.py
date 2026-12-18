@@ -6,6 +6,7 @@ from fastmcp.client.auth.oauth import TokenStorageAdapter
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
 from mcph.config import HttpServerConfig, OAuthAuthConfig
+from mcph.direct_target import direct_http_server
 from mcph.token_store import (
     STATE_DIR_ENV,
     StoredToken,
@@ -92,6 +93,21 @@ def test_the_order_of_the_scopes_does_not_matter(tmp_path):
     two = store.directory(server(scopes=("b", "a")))
 
     assert one == two
+
+
+def test_direct_urls_have_a_token_namespace_separate_from_configured_servers(tmp_path):
+    store = TokenStore(tmp_path)
+    direct = direct_http_server("https://example.test/mcp")
+    other = direct_http_server("https://example.test/other")
+    assert direct is not None and other is not None
+    named = server(name=direct.name, url=direct.url, scopes=())
+
+    store_token(store, direct)
+
+    assert load(store, named) is None
+    assert load(store, other) is None
+    token = load(store, direct)
+    assert token is not None and token.access_token == "abc123"
 
 
 # --- reading and writing ----------------------------------------------------------------

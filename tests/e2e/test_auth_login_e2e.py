@@ -11,7 +11,9 @@ import time
 import pytest
 from fastmcp.client.auth.oauth import TokenStorageAdapter
 from mcp.shared.auth import OAuthToken
+from typer.testing import CliRunner
 
+from mcph.cli import app
 from mcph.config import load_config
 from mcph.token_store import TokenStore
 from stored_logins import expire_stored_token, stored_login
@@ -66,6 +68,43 @@ def test_login_status_doctor_and_logout(project, oauth_url, browser):
     assert stored_token_files(project) == []
     assert "docs  not logged in" in project.mcph("server", "status").output
     assert "was not logged in" in project.mcph("server", "logout", "docs").output
+
+
+def test_direct_url_inspect_only_uses_oauth_after_explicit_login(
+    start_http_server, malformed_config_in_cwd, browser, isolated_state_dir,
+):
+    url = start_http_server(auth="oauth")
+    runner = CliRunner()
+    inspect = ["server", "inspect", url]
+
+    refused = runner.invoke(app, inspect)
+    assert refused.exit_code == 1, refused.output
+    assert "authentication required" in refused.output
+    assert f"mcph server login {url}" in refused.output
+    assert browser == []
+    assert not isolated_state_dir.exists()
+
+    login = runner.invoke(app, ["server", "login", url, "--timeout", "15"])
+    assert login.exit_code == 0, login.output
+    assert f"Logged in to {url}" in login.output
+    assert len(browser) == 1 and browser[0] in login.output
+
+    inspected = runner.invoke(app, inspect)
+    assert inspected.exit_code == 0, inspected.output
+    assert "get_order" in inspected.output
+    assert len(browser) == 1
+
+
+def test_direct_url_login_without_oauth_discovery_does_not_open_the_browser(
+    plain_401_server_url, malformed_config_in_cwd, browser, isolated_state_dir,
+):
+    result = CliRunner().invoke(app, ["server", "login", plain_401_server_url, "--timeout", "5"])
+
+    assert result.exit_code == 1, result.output
+    assert "did not advertise an OAuth authorization server" in result.output
+    assert "mcph.yaml" in result.output
+    assert browser == []
+    assert not isolated_state_dir.exists()
 
 
 def test_login_still_works_with_the_issuer_trailing_slash_option_on(

@@ -1,8 +1,8 @@
 """Where mcph keeps the OAuth tokens of the servers it signed in to.
 
 Every configured server gets its own directory under mcph's state directory,
-named after the server and a hash of its URL and scopes, so a changed URL or
-scope list never reuses an old token. The directories are readable only by the
+named after the server and a hash of its URL and scopes. Direct URLs use a
+separate namespace keyed by URL and scopes. The directories are readable only by the
 user. The files are plain JSON and hold the access token, the refresh token (when
 the server issued one) and the client registration the sign-in made, which a
 refresh needs.
@@ -27,6 +27,7 @@ from key_value.aio.stores.filetree import (
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 
 from mcph.config import ClientCredentialsAuthConfig, HttpServerConfig, OAuthAuthConfig
+from mcph.direct_target import DirectHttpServer
 
 STATE_DIR_ENV = "MCPH_STATE_DIR"
 
@@ -105,7 +106,7 @@ def format_duration(seconds: float) -> str:
 
 
 class TokenStore:
-    """The tokens of all servers, one directory per configured server entry."""
+    """The tokens of all servers, one directory per configured entry or direct URL."""
 
     def __init__(self, root: Path | None = None) -> None:
         self._root = (root if root is not None else state_dir()) / "oauth"
@@ -118,8 +119,11 @@ class TokenStore:
             else []
         )
         identity = f"{server.url}\n{' '.join(sorted(scopes))}"
-        digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
-        return self._root / f"{server.name}-{digest}"
+        digest = hashlib.sha256(identity.encode()).hexdigest()
+        if isinstance(server, DirectHttpServer):
+            # A separate namespace: configured entries never confer access on a bare URL.
+            return self._root / f"url.{digest}"
+        return self._root / f"{server.name}-{digest[:12]}"
 
     def open(self, server: HttpServerConfig) -> FileTreeStore:
         """The key-value store FastMCP's OAuth client writes the token into.

@@ -34,6 +34,7 @@ from mcph.config import (
     ServerConfig,
     StdioServerConfig,
 )
+from mcph.direct_target import DirectHttpServer, login_command
 from mcph.environment import EnvError, expand, reference_variables, server_environment, variables
 from mcph.oauth_m2m import get_client_credentials, obtain_token_with_client_credentials
 from mcph.oauth_refresh import REFRESH_MARGIN_SECONDS, RefreshError, refresh
@@ -305,7 +306,7 @@ async def read_stored_token(
         creds = get_client_credentials(server, base_dir)
     except EnvError as exc:
         raise ServerError(str(exc)) from exc
-    login = f"run `mcph server login {server.name}`"
+    login = f"run `{login_command(server)}`"
     try:
         stored: StoredToken | None = await store.load(server)
     except TokenStoreError as exc:
@@ -371,12 +372,19 @@ def _token_variables(auth: BearerAuthConfig) -> str:
 def _auth_message(server: HttpServerConfig, auth: AuthInfo) -> str:
     """Say in one line why the server refused us; the details come with ``auth``."""
     if server.auth is None:
+        if isinstance(server, DirectHttpServer):
+            return (
+                f"authentication required: the server answered {auth.status} "
+                f"(if it supports OAuth, run `{login_command(server)}`)"
+            )
         return (
             f"authentication required: the server answered {auth.status} "
             "(add `auth` to this server in mcph.yaml)"
         )
     if isinstance(server.auth, OAuthAuthConfig | ClientCredentialsAuthConfig):
-        again = f"run `mcph server login {server.name}` again"
+        again = f"run `{login_command(server)}` again"
+        if auth.error == "insufficient_scope" and isinstance(server, DirectHttpServer):
+            return "the stored token lacks a required scope (configure this endpoint and its OAuth scopes in mcph.yaml)"
         if auth.error == "insufficient_scope":
             return (
                 "the stored token lacks a scope the server requires "

@@ -36,7 +36,13 @@ Each tool is ranked by its relative token weight:
 
 ## Profiling live tool responses
 
-If a named server has an `examples` file in `mcph.yaml`, text-mode `mcph server inspect NAME --profile` also runs the cases in that file marked `profile: true`. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the configuration.
+Text-mode `mcph server inspect SERVER --profile` runs the cases in the tool examples file marked `profile: true`. A named server uses its configured `examples` path by default. Pass `--examples-file` to override it or to supply examples for a direct URL. Without an examples file, the profiler measures definitions only and does not call tools. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the file format.
+
+With the example server running over Streamable HTTP (`python server.py --http` in `examples/inspector/`), the same cases can profile replies without `mcph.yaml`:
+
+```console
+--8<-- "examples/inspector/outputs/10-url-profile.txt"
+```
 
 A sampled tool's heading shows `+ … reply tokens` after the definition footprint. When multiple examples have token estimates, the heading shows their rounded average. Failed calls and unavailable estimates don't contribute to the average. The ranking, percentages, and bars still measure tool definitions only; reply sizes depend on the arguments.
 
