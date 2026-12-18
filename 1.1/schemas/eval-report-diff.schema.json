@@ -1,0 +1,637 @@
+{
+  "$defs": {
+    "Change": {
+      "description": "What became of a task in a cell between the two reports.",
+      "enum": [
+        "regression",
+        "improvement",
+        "moved",
+        "same"
+      ],
+      "title": "Change",
+      "type": "string"
+    },
+    "CheckChange": {
+      "description": "A check that failed in the runs of a task in a cell in the head: how often, and how often in the base.",
+      "properties": {
+        "check": {
+          "title": "Check",
+          "type": "string"
+        },
+        "failed_now": {
+          "title": "Failed Now",
+          "type": "integer"
+        },
+        "failed_before": {
+          "title": "Failed Before",
+          "type": "integer"
+        },
+        "problem": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Problem"
+        },
+        "criteria": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CriterionChange"
+          },
+          "title": "Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "check",
+        "failed_now",
+        "failed_before",
+        "problem"
+      ],
+      "title": "CheckChange",
+      "type": "object"
+    },
+    "CriterionChange": {
+      "description": "A criterion of a rubric that was not met in the runs of a task in a cell in the head: how often, and how often in the base.",
+      "properties": {
+        "criterion": {
+          "title": "Criterion",
+          "type": "string"
+        },
+        "unmet_now": {
+          "title": "Unmet Now",
+          "type": "integer"
+        },
+        "unmet_before": {
+          "title": "Unmet Before",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "criterion",
+        "unmet_now",
+        "unmet_before"
+      ],
+      "title": "CriterionChange",
+      "type": "object"
+    },
+    "DiffSummary": {
+      "properties": {
+        "compared": {
+          "title": "Compared",
+          "type": "integer"
+        },
+        "regressions": {
+          "title": "Regressions",
+          "type": "integer"
+        },
+        "improvements": {
+          "title": "Improvements",
+          "type": "integer"
+        },
+        "moved": {
+          "title": "Moved",
+          "type": "integer"
+        },
+        "unchanged": {
+          "title": "Unchanged",
+          "type": "integer"
+        },
+        "score_drops": {
+          "title": "Score Drops",
+          "type": "integer"
+        },
+        "unscored_head": {
+          "title": "Unscored Head",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "compared",
+        "regressions",
+        "improvements",
+        "moved",
+        "unchanged",
+        "score_drops",
+        "unscored_head"
+      ],
+      "title": "DiffSummary",
+      "type": "object"
+    },
+    "Measurement": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "known": {
+          "title": "Known",
+          "type": "integer"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "known",
+        "runs",
+        "notes"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "MetricComparison": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "bytes",
+            "tokens",
+            "usd"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "rubric": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rubric"
+        },
+        "base": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "head": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta"
+        },
+        "differences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Differences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "unit",
+        "rubric",
+        "base",
+        "head",
+        "delta",
+        "differences"
+      ],
+      "title": "MetricComparison",
+      "type": "object"
+    },
+    "OutcomeComparison": {
+      "properties": {
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/PassResult"
+        },
+        "head": {
+          "$ref": "#/$defs/PassResult"
+        },
+        "change": {
+          "$ref": "#/$defs/Change"
+        },
+        "pass_rate_delta": {
+          "title": "Pass Rate Delta",
+          "type": "number"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/CheckChange"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RuntimeComparison"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "suite",
+        "task",
+        "cell",
+        "base",
+        "head",
+        "change",
+        "pass_rate_delta",
+        "checks",
+        "runtime"
+      ],
+      "title": "OutcomeComparison",
+      "type": "object"
+    },
+    "OutcomeKey": {
+      "properties": {
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "task",
+        "cell"
+      ],
+      "title": "OutcomeKey",
+      "type": "object"
+    },
+    "PassResult": {
+      "properties": {
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        },
+        "runs_passed": {
+          "title": "Runs Passed",
+          "type": "integer"
+        },
+        "pass_rate": {
+          "title": "Pass Rate",
+          "type": "number"
+        },
+        "required": {
+          "title": "Required",
+          "type": "number"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "runs",
+        "runs_passed",
+        "pass_rate",
+        "required",
+        "passed"
+      ],
+      "title": "PassResult",
+      "type": "object"
+    },
+    "RuntimeComparison": {
+      "properties": {
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/MetricComparison"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metrics",
+        "notes"
+      ],
+      "title": "RuntimeComparison",
+      "type": "object"
+    },
+    "ScoreComparison": {
+      "properties": {
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        },
+        "rubric": {
+          "title": "Rubric",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/ScoreResult"
+        },
+        "head": {
+          "$ref": "#/$defs/ScoreResult"
+        },
+        "comparable": {
+          "title": "Comparable",
+          "type": "boolean"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta"
+        },
+        "differences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Differences",
+          "type": "array"
+        },
+        "drop": {
+          "title": "Drop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "suite",
+        "task",
+        "cell",
+        "rubric",
+        "base",
+        "head",
+        "comparable",
+        "delta",
+        "differences",
+        "drop"
+      ],
+      "title": "ScoreComparison",
+      "type": "object"
+    },
+    "ScoreKey": {
+      "properties": {
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        },
+        "rubric": {
+          "title": "Rubric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "task",
+        "cell",
+        "rubric"
+      ],
+      "title": "ScoreKey",
+      "type": "object"
+    },
+    "ScoreResult": {
+      "properties": {
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean"
+        },
+        "scored": {
+          "title": "Scored",
+          "type": "integer"
+        },
+        "runs": {
+          "title": "Runs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mean",
+        "scored",
+        "runs"
+      ],
+      "title": "ScoreResult",
+      "type": "object"
+    },
+    "SkippedScore": {
+      "properties": {
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "cell": {
+          "title": "Cell",
+          "type": "string"
+        },
+        "rubric": {
+          "title": "Rubric",
+          "type": "string"
+        },
+        "repeats": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Repeats",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "task",
+        "cell",
+        "rubric",
+        "repeats",
+        "reason"
+      ],
+      "title": "SkippedScore",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "base_file": {
+      "title": "Base File",
+      "type": "string"
+    },
+    "head_file": {
+      "title": "Head File",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/DiffSummary"
+    },
+    "outcomes": {
+      "items": {
+        "$ref": "#/$defs/OutcomeComparison"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "only_base": {
+      "items": {
+        "$ref": "#/$defs/OutcomeKey"
+      },
+      "title": "Only Base",
+      "type": "array"
+    },
+    "only_head": {
+      "items": {
+        "$ref": "#/$defs/OutcomeKey"
+      },
+      "title": "Only Head",
+      "type": "array"
+    },
+    "scores": {
+      "items": {
+        "$ref": "#/$defs/ScoreComparison"
+      },
+      "title": "Scores",
+      "type": "array"
+    },
+    "scores_only_base": {
+      "items": {
+        "$ref": "#/$defs/ScoreKey"
+      },
+      "title": "Scores Only Base",
+      "type": "array"
+    },
+    "scores_only_head": {
+      "items": {
+        "$ref": "#/$defs/ScoreKey"
+      },
+      "title": "Scores Only Head",
+      "type": "array"
+    },
+    "score_drop_threshold": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Score Drop Threshold"
+    },
+    "unscored_head": {
+      "items": {
+        "$ref": "#/$defs/SkippedScore"
+      },
+      "title": "Unscored Head",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "base_file",
+    "head_file",
+    "summary",
+    "outcomes",
+    "only_base",
+    "only_head",
+    "scores",
+    "scores_only_base",
+    "scores_only_head",
+    "score_drop_threshold",
+    "unscored_head"
+  ],
+  "title": "EvalDiffReport",
+  "type": "object"
+}
