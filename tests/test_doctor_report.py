@@ -1039,12 +1039,13 @@ def test_format_server_inspect_text():
     )
     text = format_server_inspect(snap, "orders")
     server, summary, tool, params_heading, params, desc_heading, description = text.split("\n\n")
-    assert server == "# Server: orders (stdio)"
-    assert summary.splitlines()[:2] == [
+    assert server == "# Server: orders"
+    assert summary.splitlines()[:3] == [
+        "- Transport: stdio",
         "- Identity: orders-server 2.1.0",
         "- Protocol: MCP 2024-11-05",
     ]
-    assert summary.splitlines()[2].startswith("- Tools:    1 tools,")
+    assert summary.splitlines()[3].startswith("- Tools:    1 tools,")
     assert "Startup:" not in text
     assert tool.startswith("## get_order")
     assert tool.endswith("[read-only]")

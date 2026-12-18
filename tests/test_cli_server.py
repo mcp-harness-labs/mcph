@@ -384,7 +384,7 @@ def test_server_inspect_single_server(run, monkeypatch):
     result = run("server", "inspect", "docs")
 
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("# Server: docs (http)\n\n")
+    assert result.output.startswith("# Server: docs\n\n- Transport: http\n")
     assert "- Identity: docs-server 1.0.0\n" in result.output
     assert "- Tools:    1 tools," in result.output
     assert "## search_docs" in result.output
@@ -505,7 +505,7 @@ def test_server_inspect_gateway(run, monkeypatch):
     result = run("server", "inspect", "gateway")
 
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("# Server: gateway (gateway)\n\n")
+    assert result.output.startswith("# Server: gateway\n\n- Transport: gateway\n")
     assert "docs_action" in result.output
     assert "knowledge-base_action" in result.output
 

@@ -384,7 +384,6 @@ def format_server_inspect(
     response_profile: Mapping[str, Sequence[ReplySample]] | None = None,
 ) -> str:
     """Format an interactive inspection of a server snapshot for developer CLI output."""
-    server = f"{server_name} ({snapshot.transport})"
     summary: list[str] = []
     if snapshot.server_name or snapshot.server_version:
         identity = " ".join(
@@ -397,9 +396,14 @@ def format_server_inspect(
         f"Tools:    {len(snapshot.tools)} tools, {snapshot.tools_tokens} estimated tokens"
     )
     if profile:
-        lines = [f"Server:   {server}", *summary]
+        lines = [f"Server:   {server_name} ({snapshot.transport})", *summary]
     else:
-        lines = [f"# Server: {server}", "", *(f"- {line}" for line in summary)]
+        lines = [
+            f"# Server: {server_name}",
+            "",
+            f"- Transport: {snapshot.transport}",
+            *(f"- {line}" for line in summary),
+        ]
 
     remaining_replies = dict(response_profile or {})
     if not snapshot.tools:

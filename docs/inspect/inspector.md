@@ -44,7 +44,8 @@ When you run `mcph server inspect <server>`:
 The default output is Markdown: the server name is the top-level heading, followed by a bulleted summary and a section for each tool. To save the output, run `mcph server inspect orders > inspection.md`.
 
 ### Server header
-- **`Server:`** The configured server name or direct URL, and transport (`stdio` or `http`).
+- **`Server:`** The configured server name or direct URL.
+- **`Transport:`** How the server was reached: `stdio`, `http`, or `gateway` for the aggregated view.
 - **`Identity:`** The server name and version announced during handshake.
 - **`Protocol:`** The negotiated MCP protocol specification version.
 - **`Tools:`** Total number of exposed tools and cumulative estimated token footprint.

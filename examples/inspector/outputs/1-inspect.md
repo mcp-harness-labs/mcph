@@ -1,5 +1,6 @@
-# Server: orders (stdio)
+# Server: orders
 
+- Transport: stdio
 - Identity: orders-server 1.0.0
 - Protocol: MCP 2026-07-28
 - Tools:    3 tools, 208 estimated tokens
