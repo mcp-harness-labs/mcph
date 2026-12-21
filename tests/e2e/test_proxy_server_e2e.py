@@ -204,6 +204,8 @@ def test_managed_http_server_logs_stay_off_protocol_stdout(project, served, opti
     assert all(json.loads(line)["jsonrpc"] == "2.0" for line in client.received)
     assert "child stdout marker" not in client.trace.read_text()
     assert "child stderr marker" not in client.trace.read_text()
+    [log] = (project.root / ".mcph" / "logs" / "docs").glob("*.log")
+    assert "child stdout marker\nchild stderr marker\n" in log.read_text()
 
 
 @pytest.mark.parametrize("options", [(), ("--no-server-logs",)], ids=["default", "quiet"])

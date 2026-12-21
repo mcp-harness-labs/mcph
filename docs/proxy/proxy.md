@@ -36,9 +36,9 @@ The two servers of the examples:
 
 ### Logs from a local HTTP server
 
-If an `http` entry has a `command`, the proxy starts the server and forwards its stdout and stderr to the proxy's **stderr** as the server writes them. This works whether the client connects over stdio or HTTP, including in gateway mode. Process logs are not redacted by the proxy and stay out of MCP stdout and the trace.
+Whenever `mcph` starts an `http` server from `command:`, it saves the server's stdout and stderr together in `.mcph/logs/<server>/<timestamp>-<id>.log` next to the config and prints the path on stderr. Each launch gets a new file, including failed startups. Process logs are not redacted, stay out of MCP stdout and the trace, and are not automatically deleted.
 
-From `examples/docs-server`, use its existing `managed.yaml` to let the proxy start the server. Add `--no-server-logs` to suppress live output without hiding startup errors:
+The proxy also copies the logs to its own **stderr** as the server flushes its output. This works whether the client connects over stdio or HTTP, including in gateway mode. From `examples/docs-server`, use its existing `managed.yaml` to let the proxy start the server. Add `--no-server-logs` to suppress live output without disabling file capture or hiding startup errors:
 
 ```bash
 DOCS_TOKEN=s3cret mcph -c managed.yaml proxy --target docs --transport http --port 8081

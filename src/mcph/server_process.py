@@ -11,11 +11,13 @@ import contextlib
 import os
 import signal
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 from collections.abc import AsyncIterator, Iterator
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import IO, Any
 
 import anyio
 import httpx2
@@ -23,18 +25,41 @@ import httpx2
 from mcph.config import HttpServerConfig
 from mcph.environment import EnvError, process_environment
 from mcph.mcp_client import DEFAULT_TIMEOUT_SECONDS, ServerError, _STDERR_TAIL_LINES
+from mcph.trace.storage import ignore_in_version_control
+
+_LOG_CHUNK_SIZE = 64 * 1024
 
 
-def _tail_file(path: Path | None, max_lines: int = _STDERR_TAIL_LINES) -> str:
-    """Read the last ``max_lines`` from a file, or empty string if unreadable."""
-    if path is None or not path.is_file():
-        return ""
+def _tail_file(path: Path, max_lines: int = _STDERR_TAIL_LINES) -> str:
+    """Read the last lines without loading a potentially large process log."""
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-        lines = text.splitlines()
+        with path.open("rb") as log:
+            end = log.seek(0, os.SEEK_END)
+            log.seek(max(0, end - _LOG_CHUNK_SIZE))
+            lines = log.read(_LOG_CHUNK_SIZE).decode("utf-8", errors="replace").splitlines()
         return "\n".join(lines[-max_lines:])
     except OSError:
         return ""
+
+
+def _mirror_log(path: Path, done: threading.Event) -> None:
+    """Follow the saved log on stderr without tying the child to the terminal's speed."""
+    try:
+        with path.open("rb", buffering=0) as log:
+            while True:
+                finished = done.is_set()
+                chunk = log.read(_LOG_CHUNK_SIZE)
+                if chunk:
+                    remaining = memoryview(chunk)
+                    while remaining:
+                        remaining = remaining[os.write(2, remaining):]
+                elif finished:
+                    return
+                else:
+                    done.wait(0.05)
+    except OSError:
+        # A closed stderr (e.g. a disconnected reader) must not affect capture.
+        pass
 
 
 class ServerProcess:
@@ -53,9 +78,8 @@ class ServerProcess:
         self.timeout = timeout
         self.stream_logs = stream_logs
         self._child: subprocess.Popen[bytes] | None = None
-        self._tmp_dir: tempfile.TemporaryDirectory[str] | None = None
-        self._stderr_path: Path | None = None
-        self._log_file: IO[bytes] | None = None
+        self._log_done = threading.Event()
+        self._log_thread: threading.Thread | None = None
 
     def start(self) -> None:
         """Start the server process and wait until it is ready."""
@@ -66,31 +90,42 @@ class ServerProcess:
         except EnvError as exc:
             raise ServerError(str(exc)) from exc
 
-        if not self.stream_logs:
-            self._tmp_dir = tempfile.TemporaryDirectory(prefix="mcph-server-")
-            self._stderr_path = Path(self._tmp_dir.name) / "stderr.log"
-            self._log_file = open(self._stderr_path, "wb")
-
-        cmd = [self.server.command, *self.server.args]
-        kwargs: dict[str, Any] = {
-            "cwd": self.base_dir,
-            "env": env,
-            # Route both streams to the parent's stderr in live mode; stdout may carry MCP.
-            "stdout": 2 if self.stream_logs else self._log_file,
-            "stderr": subprocess.STDOUT,
-        }
-        if os.name == "posix":
-            kwargs["process_group"] = 0
-
+        log_dir = self.base_dir / ".mcph" / "logs" / self.server.name
         try:
-            self._child = subprocess.Popen(cmd, **kwargs)
+            ignore_in_version_control(log_dir)
+            log_dir.mkdir(parents=True, exist_ok=True)
+            log = tempfile.NamedTemporaryFile(
+                mode="wb", prefix=f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-",
+                suffix=".log", dir=log_dir, delete=False,
+            )
         except OSError as exc:
-            self.stop()
-            raise ServerError(
-                f"cannot start {self.server.command!r}: {exc.strerror or exc}"
-            ) from exc
+            raise ServerError(f"cannot create server log in {log_dir}: {exc.strerror or exc}") from exc
 
-        self._wait_ready()
+        log_path = Path(log.name)
+        try:
+            with log:
+                print(f"Server log ({self.server.name}): {log_path}", file=sys.stderr, flush=True)
+                try:
+                    self._child = subprocess.Popen(
+                        [self.server.command, *self.server.args],
+                        cwd=self.base_dir,
+                        env=env,
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        process_group=0 if os.name == "posix" else None,
+                    )
+                except OSError as exc:
+                    raise ServerError(f"cannot start {self.server.command!r}: {exc.strerror or exc}") from exc
+            if self.stream_logs:
+                thread = threading.Thread(target=_mirror_log, args=(log_path, self._log_done), daemon=True)
+                thread.start()
+                self._log_thread = thread
+            self._wait_ready()
+        except BaseException as exc:
+            self.stop()
+            if isinstance(exc, ServerError) and not self.stream_logs:
+                exc.stderr_tail = _tail_file(log_path)
+            raise
 
     def _wait_ready(self) -> None:
         """Poll the server URL until it responds, or fail if the process exits."""
@@ -98,13 +133,8 @@ class ServerProcess:
         with httpx2.Client(timeout=0.5) as client:
             while time.monotonic() < deadline:
                 if self._child is not None and self._child.poll() is not None:
-                    code = self._child.returncode
-                    self._flush_log()
-                    stderr = _tail_file(self._stderr_path)
-                    self.stop()
                     raise ServerError(
-                        f"server process exited with code {code} before becoming ready",
-                        stderr_tail=stderr,
+                        f"server process exited with code {self._child.returncode} before becoming ready"
                     )
                 try:
                     client.get(self.server.url)
@@ -113,33 +143,17 @@ class ServerProcess:
                     pass
                 time.sleep(0.05)
 
-        self._flush_log()
-        stderr = _tail_file(self._stderr_path)
-        self.stop()
         raise ServerError(
             f"server did not become ready at {self.server.url} within {self.timeout}s",
-            stderr_tail=stderr,
             timed_out=True,
         )
-
-    def _flush_log(self) -> None:
-        if self._log_file is not None and not self._log_file.closed:
-            self._log_file.flush()
-
-    def _close_log(self) -> None:
-        if self._log_file is not None and not self._log_file.closed:
-            try:
-                self._log_file.close()
-            except OSError:
-                pass
-            self._log_file = None
 
     def poll(self) -> int | None:
         """Check if the process has exited, returning its returncode or None."""
         return self._child.poll() if self._child is not None else None
 
     def stop(self) -> int:
-        """Terminate the server process and clean up temporary files."""
+        """Terminate the server process and finish mirroring its log, if enabled."""
         code = 0
         if self._child is not None:
             if self._child.poll() is None:
@@ -174,13 +188,10 @@ class ServerProcess:
                         pass
             code = self._child.returncode if self._child.returncode is not None else 0
 
-        self._close_log()
-        if self._tmp_dir is not None:
-            try:
-                self._tmp_dir.cleanup()
-            except OSError:
-                pass
-            self._tmp_dir = None
+        self._log_done.set()
+        if self._log_thread is not None:
+            # Stderr may be blocked; the complete output is already in the file.
+            self._log_thread.join(timeout=1.0)
         return code
 
 

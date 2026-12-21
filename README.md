@@ -185,7 +185,7 @@ mcph proxy -- uv run python src/server.py
 mcph proxy --target gateway    # serve all servers in mcph.yaml behind one endpoint (needs mcph[gateway])
 ```
 
-When the proxy starts an HTTP server from `command:` in `mcph.yaml`, its logs stream to the proxy's stderr by default. Use `--no-server-logs` to suppress live server output.
+Whenever `mcph` starts an HTTP server from `command:` in `mcph.yaml`, it saves the server's stdout and stderr to a per-launch file in `.mcph/logs/<server>/` next to the config and prints the path on stderr. The proxy also streams those logs to stderr by default; `--no-server-logs` turns off streaming, not file capture.
 
 Inspect recorded traces and get session insights:
 

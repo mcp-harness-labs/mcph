@@ -29,6 +29,8 @@ docs
   SKIP   oauth.metadata, oauth.issuer, oauth.pkce, oauth.registration: not needed, the server accepted the connection
 ```
 
+With `managed.yaml`, `mcph` prints the path to the server log on stderr. Look in `.mcph/logs/docs/` for the file containing both stdout and stderr, even after the server has stopped. Already-running servers are not captured.
+
 `mcph.yaml` has `token: ${DOCS_TOKEN}`: the token is never written into the file, it is read from the environment `mcph` runs in.
 
 ## Recorded outputs
