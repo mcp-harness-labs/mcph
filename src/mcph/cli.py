@@ -1072,6 +1072,13 @@ def proxy(
         bool,
         typer.Option("--no-redact", help="Do not hide secrets in the trace."),
     ] = False,
+    server_logs: Annotated[
+        bool,
+        typer.Option(
+            "--server-logs/--no-server-logs",
+            help="Stream stdout and stderr from HTTP servers started by the proxy to its stderr.",
+        ),
+    ] = True,
     config: ConfigOption = None,
 ) -> None:
     """Record the traffic between an MCP client and a server.
@@ -1151,6 +1158,7 @@ def proxy(
                 config_obj,
                 listen=listen,
                 namespace_tools=True if namespace_tools is None else namespace_tools,
+                server_logs=server_logs,
             )
         except ProxyError as exc:
             typer.echo(f"Error: {exc}", err=True)
@@ -1167,7 +1175,7 @@ def proxy(
             )
             raise typer.Exit(2)
         try:
-            plan = plan_for(target_server, base, listen=listen)
+            plan = plan_for(target_server, base, listen=listen, server_logs=server_logs)
         except ProxyError as exc:
             typer.echo(f"Error: {exc}", err=True)
             raise typer.Exit(1) from None

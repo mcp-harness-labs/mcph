@@ -13,8 +13,7 @@ import signal
 import subprocess
 import tempfile
 import time
-from collections.abc import AsyncIterator, Callable, Iterator
-from io import BufferedWriter
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from typing import IO, Any
 
@@ -47,12 +46,12 @@ class ServerProcess:
         base_dir: Path,
         *,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
-        log: Callable[[str], None] | None = None,
+        stream_logs: bool = False,
     ) -> None:
         self.server = server
         self.base_dir = base_dir
         self.timeout = timeout
-        self.log = log
+        self.stream_logs = stream_logs
         self._child: subprocess.Popen[bytes] | None = None
         self._tmp_dir: tempfile.TemporaryDirectory[str] | None = None
         self._stderr_path: Path | None = None
@@ -67,15 +66,17 @@ class ServerProcess:
         except EnvError as exc:
             raise ServerError(str(exc)) from exc
 
-        self._tmp_dir = tempfile.TemporaryDirectory(prefix="mcph-server-")
-        self._stderr_path = Path(self._tmp_dir.name) / "stderr.log"
-        self._log_file = open(self._stderr_path, "wb")
+        if not self.stream_logs:
+            self._tmp_dir = tempfile.TemporaryDirectory(prefix="mcph-server-")
+            self._stderr_path = Path(self._tmp_dir.name) / "stderr.log"
+            self._log_file = open(self._stderr_path, "wb")
 
         cmd = [self.server.command, *self.server.args]
         kwargs: dict[str, Any] = {
             "cwd": self.base_dir,
             "env": env,
-            "stdout": self._log_file,
+            # Route both streams to the parent's stderr in live mode; stdout may carry MCP.
+            "stdout": 2 if self.stream_logs else self._log_file,
             "stderr": subprocess.STDOUT,
         }
         if os.name == "posix":
@@ -188,13 +189,13 @@ async def managed_server_process(
     server: HttpServerConfig,
     base_dir: Path,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
-    log: Callable[[str], None] | None = None,
+    stream_logs: bool = False,
 ) -> AsyncIterator[ServerProcess | None]:
     """Start an HTTP server's process (if it has ``command``), wait for ready, and stop it on exit."""
     if server.command is None:
         yield None
         return
-    proc = ServerProcess(server, base_dir, timeout=timeout, log=log)
+    proc = ServerProcess(server, base_dir, timeout=timeout, stream_logs=stream_logs)
     await anyio.to_thread.run_sync(proc.start)
     try:
         yield proc
@@ -207,13 +208,13 @@ def sync_managed_server_process(
     server: HttpServerConfig,
     base_dir: Path,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
-    log: Callable[[str], None] | None = None,
+    stream_logs: bool = False,
 ) -> Iterator[ServerProcess | None]:
     """Synchronous context manager: start an HTTP server's process, wait for ready, and stop it on exit."""
     if server.command is None:
         yield None
         return
-    proc = ServerProcess(server, base_dir, timeout=timeout, log=log)
+    proc = ServerProcess(server, base_dir, timeout=timeout, stream_logs=stream_logs)
     proc.start()
     try:
         yield proc
