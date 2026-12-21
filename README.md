@@ -7,7 +7,7 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      747 |       26 |     97% |508, 524, 590, 652-659, 749, 757-759, 766-768, 774-775, 820-821, 1109-1110, 2071, 2085 |
+| src/mcph/cli.py                              |      747 |       26 |     97% |508, 524, 590, 652-659, 749, 757-759, 766-768, 774-775, 820-821, 1116-1117, 2079, 2093 |
 | src/mcph/config.py                           |      556 |       18 |     97% |63, 340, 414, 416, 420, 447, 449-450, 455, 457, 469, 471-472, 474, 478, 482-483, 485 |
 | src/mcph/direct\_target.py                   |       27 |        0 |    100% |           |
 | src/mcph/doctor.py                           |      297 |        9 |     97% |410, 466, 468-469, 539, 541, 543, 555, 560 |
@@ -88,7 +88,7 @@
 | src/mcph/rules/settings.py                   |       15 |        0 |    100% |           |
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
 | src/mcph/schema.py                           |       37 |        0 |    100% |           |
-| src/mcph/server\_process.py                  |      147 |        7 |     95% |153-155, 163, 167-169 |
+| src/mcph/server\_process.py                  |      147 |        7 |     95% |154-156, 164, 168-170 |
 | src/mcph/token\_store.py                     |      110 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
 | src/mcph/tool\_examples.py                   |      198 |        0 |    100% |           |
