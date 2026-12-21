@@ -34,6 +34,19 @@ The two servers of the examples:
 - `orders`, a `stdio` server, in [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server).
 - `docs`, an `http` server with a bearer token, in [`examples/docs-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/docs-server). Start it with `DOCS_TOKEN=s3cret python server.py` in its folder.
 
+### Logs from a local HTTP server
+
+If an `http` entry has a `command`, the proxy starts the server and forwards its stdout and stderr to the proxy's **stderr** as the server writes them. This works whether the client connects over stdio or HTTP, including in gateway mode. Process logs are not redacted by the proxy and stay out of MCP stdout and the trace.
+
+From `examples/docs-server`, use its existing `managed.yaml` to let the proxy start the server. Add `--no-server-logs` to suppress live output without hiding startup errors:
+
+```bash
+DOCS_TOKEN=s3cret mcph -c managed.yaml proxy --target docs --transport http --port 8081
+DOCS_TOKEN=s3cret mcph -c managed.yaml proxy --target docs --transport http --port 8081 --no-server-logs
+```
+
+The flag does not change how the proxy handles stdio servers or already-running HTTP servers.
+
 ## Over stdio
 
 This is how most clients start a server: a process, with the protocol on its standard input and output. The proxy speaks MCP on its standard input and output as the server does, so whatever started the server starts the proxy instead.
@@ -107,7 +120,7 @@ A client that starts `mcph` as a process gives it a minimal environment, so your
 
 ### A server that is down, or refuses
 
-The proxy does not wait on a server of `mcph.yaml`. A server that is down, or that refuses a request, is **answered**: the client gets an error that says why and what to do, and the same text goes to the proxy's standard error. With the address of the entry changed to a port where nothing listens (`down.yaml` of the example):
+The proxy does not wait for a server it did not start. If that server is down or refuses a request, the proxy responds: the client gets an error that says why and what to do, and the same text goes to the proxy's standard error. With the address of the entry changed to a port where nothing listens (`down.yaml` of the example):
 
 ```console
 --8<-- "examples/client/outputs/4-proxy-server-down.txt"

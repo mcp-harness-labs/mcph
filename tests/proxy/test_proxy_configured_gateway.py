@@ -106,7 +106,10 @@ def test_gateway_backend_with_command_backed_http_server(tmp_path, http_upstream
     )
 
 
-def test_gateway_managed_http_backend_open_starts_and_stops_process(tmp_path, http_upstream, monkeypatch):
+@pytest.mark.parametrize("server_logs", [True, False])
+def test_gateway_managed_http_backend_open_starts_and_stops_process(
+    tmp_path, http_upstream, monkeypatch, server_logs, trace, stdio_run
+):
     import asyncio
     import contextlib
 
@@ -121,7 +124,11 @@ def test_gateway_managed_http_backend_open_starts_and_stops_process(tmp_path, ht
             stopped.append(True)
             return 0
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FakeProcess())
+    def process(server, base_dir, *, timeout, stream_logs):
+        assert stream_logs is server_logs
+        return FakeProcess()
+
+    monkeypatch.setattr("mcph.server_process.ServerProcess", process)
 
     @contextlib.asynccontextmanager
     async def fake_http_streams(url, client):
@@ -130,7 +137,8 @@ def test_gateway_managed_http_backend_open_starts_and_stops_process(tmp_path, ht
     monkeypatch.setattr(gateway, "http_streams", fake_http_streams)
 
     config = config_of(tmp_path, billing_entry(command="uv", args=["run", "server.py"]))
-    backend = configured._backend(config.servers[0], tmp_path, TokenStore(tmp_path), 10.0, lambda msg: None)
+    plan_for_gateway(config, server_logs=server_logs).start(trace)
+    [backend] = stdio_run["backends"]
 
     async def run_open():
         async with backend.open() as streams:

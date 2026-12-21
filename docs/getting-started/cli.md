@@ -272,6 +272,7 @@ $ mcph -c mcph.yaml proxy --target gateway
 | `--allow-remote` | With `--transport http`: allows a `--host` that is not a loopback address. The proxy sends your login of the server, so anyone who can reach it can use it. |
 | `--trace-out FILE` | Where to write the trace (default: `.mcph/traces/<session>.jsonl` next to `mcph.yaml`, or in the current directory for a direct URL or a command without config). |
 | `--no-redact` | Does not hide secrets in the trace. |
+| `--server-logs` / `--no-server-logs` | Stream stdout and stderr from HTTP servers started by the proxy to its stderr (default), or suppress live output while keeping startup errors. |
 
 With `stdio`, only the server's output goes to the standard output. A `stdio` server's standard error is the proxy's, signals are passed on to it, and the proxy exits with its exit code.
 

@@ -22,7 +22,7 @@ from typer.testing import CliRunner
 
 from mcph.cli import app
 from mcph.trace import check_trace, is_complete, read_trace
-from proxy_clients import MCPH, TIMEOUT, PipeClient, finished, handshake, messages_of
+from proxy_clients import MCPH, TIMEOUT, PipeClient, finished, free_port, handshake, messages_of
 from stored_logins import expire_stored_token, replace_tokens, stored_login
 
 pytestmark = pytest.mark.e2e
@@ -55,9 +55,9 @@ def served(project, tmp_path):
     """
     clients: list[PipeClient] = []
 
-    def start(name: str = "docs", *, env: dict[str, str] | None = None) -> PipeClient:
+    def start(name: str = "docs", *options: str, env: dict[str, str] | None = None) -> PipeClient:
         client = PipeClient(
-            command_for(project, name, "--trace-out", str(tmp_path / "trace.jsonl")),
+            command_for(project, name, "--trace-out", str(tmp_path / "trace.jsonl"), *options),
             cwd=tmp_path,  # nothing may depend on where the proxy runs
             env={**os.environ, **(env or {})},
             directory=tmp_path,
@@ -175,6 +175,47 @@ def test_a_server_and_a_command_exclude_each_other(project):
 
 
 # --- an http server without auth ------------------------------------------------------------------
+
+
+def managed_http_entry(project, name: str = "docs", **env) -> dict:
+    port = free_port()
+    return project.demo_server(name, transport="http", port=port, **env) | project.http_entry(
+        name, f"http://127.0.0.1:{port}/mcp"
+    )
+
+
+@pytest.mark.parametrize("options", [(), ("--no-server-logs",)], ids=["default", "quiet"])
+def test_managed_http_server_logs_stay_off_protocol_stdout(project, served, options):
+    server = managed_http_entry(project)
+    (project.root / "logging_server.py").write_text(
+        "import runpy, sys\n"
+        "print('child stdout marker', flush=True)\n"
+        "print('child stderr marker', file=sys.stderr, flush=True)\n"
+        "runpy.run_path('server.py', run_name='__main__')\n"
+    )
+    project.write_config(server | {"args": ["logging_server.py"]})
+    client = served("docs", *options)
+
+    assert "result" in handshake(client)
+    assert client.process.poll() is None
+    for marker in ("child stdout marker", "child stderr marker"):
+        assert (marker in client.stderr) == (not options)
+    assert client.finish() == 0
+    assert all(json.loads(line)["jsonrpc"] == "2.0" for line in client.received)
+    assert "child stdout marker" not in client.trace.read_text()
+    assert "child stderr marker" not in client.trace.read_text()
+
+
+@pytest.mark.parametrize("options", [(), ("--no-server-logs",)], ids=["default", "quiet"])
+def test_managed_http_server_startup_failure_prints_the_output_once(project, options):
+    project.write_config(managed_http_entry(project, fail_on_start=1))
+
+    result = run(project, "--target", "docs", *options)
+
+    assert result.returncode == 1
+    assert result.stdout == b""
+    assert b"server process exited with code 3 before becoming ready" in result.stderr
+    assert result.stderr.count(b"boom: the demo server refuses to start") == 1
 
 
 async def explore(transport, mode: str):

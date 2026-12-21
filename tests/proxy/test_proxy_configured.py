@@ -201,7 +201,7 @@ def test_command_backed_http_server_starts_and_stops_process_and_records_exit_co
         def poll(self):
             return 0
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FakeProcess())
+    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, stream_logs: FakeProcess())
     monkeypatch.setattr(configured.relay, "run", lambda upstream, url, recorder, *, log: 0)
 
     server = http_server(command="uv", args=["run", "server.py"])
@@ -221,7 +221,7 @@ def test_command_backed_http_server_startup_failure_logs_and_returns_one(
         def start(self):
             raise ServerError("server process crashed", stderr_tail="error: missing module")
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FailingProcess())
+    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, stream_logs: FailingProcess())
 
     logs = []
     server = http_server(command="uv", args=["run", "server.py"])
@@ -234,8 +234,9 @@ def test_command_backed_http_server_startup_failure_logs_and_returns_one(
     assert events[-1].exit_code is None
 
 
+@pytest.mark.parametrize("options", [{}, {"server_logs": False}], ids=["default", "quiet"])
 def test_command_backed_http_server_with_listener_starts_and_stops_process(
-    tmp_path, http_upstream, trace, monkeypatch
+    tmp_path, http_upstream, trace, monkeypatch, options
 ):
     started = []
     stopped = []
@@ -251,15 +252,19 @@ def test_command_backed_http_server_with_listener_starts_and_stops_process(
         def poll(self):
             return 0
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FakeProcess())
-    monkeypatch.setattr(
-        configured.listener,
-        "serve",
-        lambda app, bound, begin_shutdown, close, log: 0,
-    )
+    def process(server, base_dir, *, timeout, stream_logs):
+        assert stream_logs is options.get("server_logs", True)
+        return FakeProcess()
+
+    def serve(app, bound, *, begin_shutdown, close, log):
+        bound.sock.close()
+        return 0
+
+    monkeypatch.setattr("mcph.server_process.ServerProcess", process)
+    monkeypatch.setattr(configured.listener, "serve", serve)
 
     server = http_server(command="uv", args=["run", "server.py"])
-    plan = plan_for(server, tmp_path, listen=free_listen())
+    plan = plan_for(server, tmp_path, listen=free_listen(), **options)
     assert plan.upstream == Upstream(
         transport="http", name="docs", url="http://x/mcp", command=["uv", "run", "server.py"]
     )
@@ -279,7 +284,7 @@ def test_command_backed_http_server_with_listener_startup_failure_logs_and_retur
         def start(self):
             raise ServerError("listener process crashed", stderr_tail="error: port taken")
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FailingProcess())
+    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, stream_logs: FailingProcess())
 
     logs = []
     server = http_server(command="uv", args=["run", "server.py"])

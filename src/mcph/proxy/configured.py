@@ -84,6 +84,7 @@ def plan_for(
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
     log: Callable[[str], None] = say,
     listen: Listen | None = None,
+    server_logs: bool = True,
 ) -> Plan:
     """Decide how to proxy ``server``, an entry of the ``mcph.yaml`` in ``base_dir``.
 
@@ -102,7 +103,7 @@ def plan_for(
             )
         return _plan_stdio(server, base_dir, log)
     assert isinstance(server, HttpServerConfig)
-    return _plan_http(server, base_dir, store or TokenStore(), timeout, log, listen)
+    return _plan_http(server, base_dir, store or TokenStore(), timeout, log, listen, server_logs=server_logs)
 
 
 def _plan_stdio(server: StdioServerConfig, base_dir: Path, log: Callable[[str], None]) -> Plan:
@@ -126,13 +127,17 @@ def _plan_http(
     timeout: float,
     log: Callable[[str], None],
     listen: Listen | None,
+    *,
+    server_logs: bool,
 ) -> Plan:
     try:
         upstream = open_http_upstream(server, store, timeout=timeout, log=log, base_dir=base_dir)
     except ServerError as exc:
         raise ProxyError(exc.message) from exc
     if listen is not None:
-        return _plan_listener(server, upstream, listen, log, base_dir=base_dir, timeout=timeout)
+        return _plan_listener(
+            server, upstream, listen, log, base_dir=base_dir, timeout=timeout, server_logs=server_logs
+        )
 
     command = [server.command, *server.args] if server.command is not None else None
 
@@ -141,7 +146,7 @@ def _plan_http(
         recorder.start()
         proc_exit: int | None = None
         try:
-            with sync_managed_server_process(server, base_dir, timeout=timeout, log=log) as proc:
+            with sync_managed_server_process(server, base_dir, timeout=timeout, stream_logs=server_logs) as proc:
                 exit_code_result = relay.run(upstream, server.url, recorder, log=log)
                 if proc is not None:
                     proc_exit = proc.poll()
@@ -174,7 +179,8 @@ def _plan_listener(
     log: Callable[[str], None],
     *,
     base_dir: Path,
-    timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    timeout: float,
+    server_logs: bool,
 ) -> Plan:
     try:
         bound = listener.bind(listen)
@@ -189,7 +195,7 @@ def _plan_listener(
         app = ReverseProxy(upstream, server.url, recorder, path=listen.path, log=log)
         proc_exit: int | None = None
         try:
-            with sync_managed_server_process(server, base_dir, timeout=timeout, log=log) as proc:
+            with sync_managed_server_process(server, base_dir, timeout=timeout, stream_logs=server_logs) as proc:
                 exit_code_result = listener.serve(
                     app, bound, begin_shutdown=app.begin_shutdown, close=app.close, log=log
                 )
@@ -228,6 +234,7 @@ def plan_for_gateway(
     log: Callable[[str], None] = say,
     listen: Listen | None = None,
     namespace_tools: bool = True,
+    server_logs: bool = True,
 ) -> Plan:
     """Decide how to run a gateway over every server of ``config``, on stdio or (with ``listen``) a URL.
 
@@ -238,7 +245,10 @@ def plan_for_gateway(
     Raises :class:`ProxyError` if it cannot be done.
     """
     token_store = store or TokenStore()
-    backends = [_backend(server, config.base_dir, token_store, timeout, log) for server in config.servers]
+    backends = [
+        _backend(server, config.base_dir, token_store, timeout, log, server_logs=server_logs)
+        for server in config.servers
+    ]
     bound = None
     if listen is not None:
         try:
@@ -279,7 +289,13 @@ def plan_for_gateway(
 
 
 def _backend(
-    server: ServerConfig, base_dir: Path, store: TokenStore, timeout: float, log: Callable[[str], None]
+    server: ServerConfig,
+    base_dir: Path,
+    store: TokenStore,
+    timeout: float,
+    log: Callable[[str], None],
+    *,
+    server_logs: bool,
 ) -> Backend:
     """How the gateway reaches a server of ``mcph.yaml``, with what its entry says about it."""
     if isinstance(server, StdioServerConfig):
@@ -306,7 +322,7 @@ def _backend(
     if server.command is not None:
         @contextlib.asynccontextmanager
         async def managed_open() -> AsyncIterator[Streams]:
-            async with managed_server_process(server, base_dir, timeout=timeout, log=log):
+            async with managed_server_process(server, base_dir, timeout=timeout, stream_logs=server_logs):
                 async with gateway.http_streams(server.url, upstream.client) as streams:
                     yield streams
 

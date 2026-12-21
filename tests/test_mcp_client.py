@@ -544,7 +544,7 @@ def test_snapshot_http_server_with_command_starts_and_stops_process(tmp_path, mo
             stopped.append(True)
             return 0
 
-    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, log: FakeProcess())
+    monkeypatch.setattr("mcph.server_process.ServerProcess", lambda server, base_dir, timeout, stream_logs: FakeProcess())
 
     @asynccontextmanager
     async def fake_connect(transport, *, kind, connecting, timeout, secrets=()):
