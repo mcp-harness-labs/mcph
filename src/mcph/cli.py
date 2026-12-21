@@ -1076,7 +1076,7 @@ def proxy(
         bool,
         typer.Option(
             "--server-logs/--no-server-logs",
-            help="Stream stdout and stderr from HTTP servers started by the proxy to its stderr.",
+            help="Stream managed HTTP server logs to stderr. The logs are saved to .mcph/logs/ either way.",
         ),
     ] = True,
     config: ConfigOption = None,

@@ -1,7 +1,9 @@
 """End-to-end tests: command-backed local HTTP servers."""
 
+import json
 import re
 import sys
+
 import pytest
 from proxy_clients import free_port
 
@@ -63,3 +65,26 @@ def test_command_backed_http_server_early_crash_reports_stderr(project):
     assert "server stderr:" in result.output
     assert "boom: the demo server refuses to start" in result.output
     assert "1 of 1 server failed." in result.output
+    [log] = (project.root / ".mcph" / "logs" / "failing-api").glob("*.log")
+    assert "boom: the demo server refuses to start" in log.read_text()
+
+
+def test_inspect_managed_http_server_saves_stdout_and_keeps_json_clean(project):
+    port = free_port()
+    server = project.demo_server("local-api", transport="http", port=port, tools="get_order")
+    server |= project.http_entry("local-api", f"http://127.0.0.1:{port}/mcp")
+    (project.root / "logging_server.py").write_text(
+        "import runpy\n"
+        "print('server stdout message', flush=True)\n"
+        "runpy.run_path('server.py', run_name='__main__')\n"
+    )
+    project.write_config(server | {"args": ["logging_server.py"]})
+
+    result = project.mcph("server", "inspect", "local-api", "--json")
+
+    assert result.exit_code == 0, result.output
+    assert [tool["name"] for tool in json.loads(result.stdout)["tools"]] == ["get_order"]
+    [log] = (project.root / ".mcph" / "logs" / "local-api").glob("*.log")
+    assert str(log) in result.stderr
+    assert "server stdout message" not in result.stderr
+    assert "server stdout message" in log.read_text()

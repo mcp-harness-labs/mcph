@@ -27,7 +27,6 @@ def free_port() -> int:
 
 
 def test_tail_file_handles_missing_and_existing_files(tmp_path: Path):
-    assert _tail_file(None) == ""
     assert _tail_file(tmp_path / "nonexistent.log") == ""
 
     log = tmp_path / "test.log"
@@ -53,6 +52,7 @@ def test_server_process_noop_when_no_command(tmp_path: Path):
             assert p is None
 
     asyncio.run(run_async())
+    assert not (tmp_path / ".mcph").exists()
 
 
 def test_server_process_invalid_environment_raises_server_error(tmp_path: Path):
@@ -82,22 +82,30 @@ def test_server_process_fails_to_start_nonexistent_command(tmp_path: Path):
         proc.start()
 
 
-def test_server_process_early_crash_reports_exit_code_and_stderr(tmp_path: Path):
-    port = free_port()
-    # A script that writes to stderr and exits with status 42 immediately
+def test_server_process_early_crash_saves_a_separate_log_for_each_attempt(tmp_path: Path, capsys):
     server = HttpServerConfig(
         name="local",
         transport="http",
-        url=f"http://127.0.0.1:{port}/mcp",
+        url=f"http://127.0.0.1:{free_port()}/mcp",
         command=sys.executable,
-        args=["-c", "import sys; sys.stderr.write('fatal startup error: port in use\\n'); sys.exit(42)"],
+        args=["-u", "-c", "import sys; print('starting'); print('fatal error', file=sys.stderr); sys.exit(42)"],
     )
-    proc = ServerProcess(server, tmp_path, timeout=5.0)
-    with pytest.raises(ServerError) as excinfo:
-        proc.start()
 
-    assert "server process exited with code 42 before becoming ready" in excinfo.value.message
-    assert "fatal startup error: port in use" in excinfo.value.stderr_tail
+    for _ in range(2):
+        with pytest.raises(ServerError) as excinfo:
+            ServerProcess(server, tmp_path, timeout=5.0).start()
+        assert "server process exited with code 42 before becoming ready" in excinfo.value.message
+        assert excinfo.value.stderr_tail == "starting\nfatal error"
+
+    logs = list((tmp_path / ".mcph" / "logs" / "local").glob("*.log"))
+    assert len(logs) == 2
+    stderr = capsys.readouterr().err
+    for path in logs:
+        assert str(path) in stderr
+        assert path.read_text() == "starting\nfatal error\n"
+        if os.name == "posix":
+            assert path.stat().st_mode & 0o077 == 0
+    assert (tmp_path / ".mcph" / ".gitignore").read_text() == "*\n"
 
 
 def test_server_process_timeout_when_server_does_not_respond(tmp_path: Path):
@@ -181,11 +189,10 @@ def test_async_managed_server_process_context(tmp_path: Path):
     asyncio.run(run_test())
 
 
-def test_tail_file_handles_read_oserror(tmp_path: Path, monkeypatch):
-    log = tmp_path / "unreadable.log"
-    log.write_text("hello")
-    monkeypatch.setattr(Path, "read_text", MagicMock(side_effect=OSError("disk error")))
-    assert _tail_file(log) == ""
+def test_tail_file_keeps_last_lines_of_a_large_log(tmp_path: Path):
+    log = tmp_path / "large.log"
+    log.write_bytes(b"x" * 100_000 + b"\nlast line\n")
+    assert _tail_file(log, max_lines=1) == "last line"
 
 
 def test_server_process_stop_handles_timeout_and_fallback_to_kill(tmp_path: Path):
@@ -235,22 +242,15 @@ def test_server_process_stop_killpg_oserror_falls_back_to_terminate_and_kill(tmp
     fake_child.kill.assert_called()
 
 
-def test_server_process_close_log_and_tmp_dir_oserror_handled(tmp_path: Path):
+def test_server_process_reports_log_creation_error(tmp_path: Path):
     server = HttpServerConfig(
         name="local",
         transport="http",
         url="http://127.0.0.1:8080/mcp",
-        command="python",
+        command=sys.executable,
     )
-    proc = ServerProcess(server, tmp_path)
-    fake_log = MagicMock()
-    fake_log.closed = False
-    fake_log.close.side_effect = OSError("close error")
-    proc._log_file = fake_log
-
-    fake_tmp = MagicMock()
-    fake_tmp.cleanup.side_effect = OSError("cleanup error")
-    proc._tmp_dir = fake_tmp
-
-    assert proc.stop() == 0
+    (tmp_path / ".mcph").mkdir()
+    (tmp_path / ".mcph" / "logs").touch()
+    with pytest.raises(ServerError, match="cannot create server log in"):
+        ServerProcess(server, tmp_path).start()
 
