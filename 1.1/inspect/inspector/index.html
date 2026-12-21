@@ -2287,29 +2287,49 @@
 <p>This page uses <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector"><code>examples/inspector</code></a>. <strong>Every output on this page is a file of that folder</strong>, recorded from a real run by <code>record.sh</code>.</p>
 <p>Inspect any configured server in <code>mcph.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span>orders
-<span class="go">Server:   orders (stdio)</span>
-<span class="go">Identity: orders-server 1.0.0</span>
-<span class="go">Protocol: MCP 2026-07-28</span>
-<span class="go">Tools:    3 tools, 208 estimated tokens</span>
+<span class="gp"># </span>Server:<span class="w"> </span>orders
+
+<span class="go">- Transport: stdio</span>
+<span class="go">- Identity: orders-server 1.0.0</span>
+<span class="go">- Protocol: MCP 2026-07-28</span>
+<span class="go">- Tools:    3 tools, 208 estimated tokens</span>
 
 <span class="gp">#</span><span class="c1"># get_order (62 tokens)</span>
+
 <span class="gp">#</span><span class="c1">## Parameters (38 tokens)</span>
+
 <span class="go">  - order_id (string, required)</span>
+
 <span class="gp">#</span><span class="c1">## Tool Description (10 tokens)</span>
+
+<span class="go">```</span>
 <span class="go">Fetch order details by order_id.</span>
+<span class="go">```</span>
 
 <span class="gp">#</span><span class="c1"># list_orders (85 tokens)</span>
+
 <span class="gp">#</span><span class="c1">## Parameters (58 tokens)</span>
+
 <span class="go">  - customer_id (string, required)</span>
 <span class="go">  - limit (integer, optional, default: 20)</span>
+
 <span class="gp">#</span><span class="c1">## Tool Description (13 tokens)</span>
+
+<span class="go">```</span>
 <span class="go">Search orders with filtering and pagination.</span>
+<span class="go">```</span>
 
 <span class="gp">#</span><span class="c1"># cancel_order (61 tokens)</span>
+
 <span class="gp">#</span><span class="c1">## Parameters (39 tokens)</span>
+
 <span class="go">  - order_id (string, required)</span>
+
 <span class="gp">#</span><span class="c1">## Tool Description (7 tokens)</span>
+
+<span class="go">```</span>
 <span class="go">Cancel a pending order.</span>
+<span class="go">```</span>
 </code></pre></div>
 <p>Or inspect a running Streamable HTTP server by its full endpoint URL, without a <code>mcph.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span><span class="s2">"</span><span class="nv">$MCP_URL</span><span class="s2">"</span>
@@ -2329,9 +2349,11 @@ mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"
 </ol>
 <hr />
 <h2 id="output-breakdown">Output breakdown<a class="headerlink" href="#output-breakdown" title="Permanent link">&para;</a></h2>
+<p>The default output is Markdown: the server name is the top-level heading, followed by a bulleted summary and a section for each tool. To save the output, run <code>mcph server inspect orders &gt; inspection.md</code>.</p>
 <h3 id="server-header">Server header<a class="headerlink" href="#server-header" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong><code>Server:</code></strong> The configured server name or direct URL, and transport (<code>stdio</code> or <code>http</code>).</li>
+<li><strong><code>Server:</code></strong> The configured server name or direct URL.</li>
+<li><strong><code>Transport:</code></strong> How the server was reached: <code>stdio</code>, <code>http</code>, or <code>gateway</code> for the aggregated view.</li>
 <li><strong><code>Identity:</code></strong> The server name and version announced during handshake.</li>
 <li><strong><code>Protocol:</code></strong> The negotiated MCP protocol specification version.</li>
 <li><strong><code>Tools:</code></strong> Total number of exposed tools and cumulative estimated token footprint.</li>
@@ -2350,23 +2372,11 @@ mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"
 <div class="highlight"><pre><span></span><code>  - &lt;name&gt; (&lt;type&gt;, &lt;required|optional&gt;[, enum: ...][, default: ...]): &lt;description&gt;
 </code></pre></div></p>
 <h3 id="tool-description-sub-section">Tool description sub-section<a class="headerlink" href="#tool-description-sub-section" title="Permanent link">&para;</a></h3>
-<p><code>### Tool Description (&lt;tokens&gt; tokens)</code> displays the human-readable explanation provided to the model.</p>
+<p><code>### Tool Description (&lt;tokens&gt; tokens)</code> shows the description as sent by the server in a fenced code block, so any Markdown in the description is shown literally.</p>
 <hr />
 <h2 id="inspecting-the-gateway">Inspecting the gateway<a class="headerlink" href="#inspecting-the-gateway" title="Permanent link">&para;</a></h2>
 <p>When combining multiple servers behind <code>--gateway</code>, inspect the aggregated gateway view by passing <code>gateway</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span>gateway
-<span class="go">Server:   gateway (gateway)</span>
-<span class="go">Protocol: MCP 2024-11-05</span>
-<span class="go">Tools:    7 tools, 2180 estimated tokens</span>
-
-<span class="gp">#</span><span class="c1"># orders_get_order (220 tokens) [read-only]</span>
-<span class="gp">#</span><span class="c1">## Parameters (180 tokens)</span>
-<span class="go">  - order_id (string, required): The unique UUID of the order.</span>
-<span class="gp">#</span><span class="c1">## Tool Description (40 tokens)</span>
-<span class="go">Fetch order details by order_id.</span>
-
-<span class="gp">#</span><span class="c1"># billing_get_invoice (340 tokens) [read-only]</span>
-<span class="go">...</span>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span>gateway
 </code></pre></div>
 <p>The gateway view applies prefixing (<code>&lt;server&gt;_&lt;tool&gt;</code>) to prevent tool collisions and computes the cumulative token footprint across all connected backends.</p>
 <hr />

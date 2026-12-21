@@ -2,150 +2,150 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/agents/client-test/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/agents/configuring/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/agents/sandbox/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/doctor/auth/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/doctor/checks/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/doctor/export/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/doctor/profile/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/doctor/rules/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/judges/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/repeats/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/report-diff/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/report-print/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/rubrics/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/runners/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/running/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/evals/suites/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/extending/authoring/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/extending/checks/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/extending/packs/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/extending/rubrics/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/extending/rules/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/getting-started/cli/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/getting-started/configuration/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/getting-started/environment/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/getting-started/workflow/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/inspect/examples/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/inspect/export/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/inspect/inspector/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/inspect/profiler/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/proxy/auth/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/proxy/gateway/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/proxy/proxy/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/proxy/traces/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/reference/json-schemas/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/reference/run-report/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://mcp-harness-labs.github.io/mcph/1.1/reference/trace-format/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
 </urlset>

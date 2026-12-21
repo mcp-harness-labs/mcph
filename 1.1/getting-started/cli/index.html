@@ -2667,29 +2667,35 @@
 
 
 <h1 id="cli-reference">CLI Reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p>Every command and option of <code>mcph</code>. <code>mcph --help</code> (or <code>mcph -h</code>), and <code>--help</code> after any command, print the same from the installed version.</p>
-<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>--help
+<p>Every command and option of <code>mcph</code>. Run <code>mcph -h</code> for top-level help, or add <code>--help</code> after any command for its options.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mcph<span class="w"> </span>-h
+
 <span class="go"> Usage: mcph [OPTIONS] COMMAND [ARGS]...</span>
-<span class="go"> MCP Harness (0.8.0) — diagnostics, real-client proxy, and scored agent evals for MCP servers.</span>
-<span class="go">╭─ Options ────────────────────────────────────────────────────────────────────────────────────╮</span>
-<span class="go">│ --config              -c      &lt;path&gt;  Path to the mcph.yaml config file (default:            │</span>
-<span class="go">│                                       ./mcph.yaml).                                          │</span>
-<span class="go">│ --version                     &lt;bool&gt;  Show the version and exit.                             │</span>
-<span class="go">│ --install-completion          &lt;bool&gt;  Install completion for the current shell.              │</span>
-<span class="go">│ --show-completion             &lt;bool&gt;  Show completion for the current shell, to copy it or   │</span>
-<span class="go">│                                       customize the installation.                            │</span>
-<span class="go">│ --help                -h      &lt;bool&gt;  Show this message and exit.                            │</span>
-<span class="go">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</span>
-<span class="go">╭─ Commands ───────────────────────────────────────────────────────────────────────────────────╮</span>
-<span class="go">│ init         Write a starter mcph.yaml into DIRECTORY.                                       │</span>
-<span class="go">│ doctor       Check the MCP servers in mcph.yaml.                                             │</span>
-<span class="go">│ pack         Inspect and check the packs that add rules and rubrics.                         │</span>
-<span class="go">│ server       Work with the servers of mcph.yaml.                                             │</span>
-<span class="go">│ proxy        Record the traffic between an MCP client and a server.                          │</span>
-<span class="go">│ trace        Look at the traces that `mcph proxy` records.                                   │</span>
-<span class="go">│ eval         Run eval suites or check traces against suite expectations.                     │</span>
-<span class="go">│ agent        Test and inspect AI agents against MCP servers.                                 │</span>
-<span class="go">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+
+<span class="go"> MCP Harness (1.1.1) — diagnostics, real-client proxy, and scored agent evals</span>
+<span class="go"> for MCP servers.</span>
+
+<span class="go">╭─ Options ────────────────────────────────────────────────────────────────────╮</span>
+<span class="go">│ --config              -c      &lt;path&gt;  Path to the mcph.yaml config file      │</span>
+<span class="go">│                                       (default: ./mcph.yaml).                │</span>
+<span class="go">│ --version                     &lt;bool&gt;  Show the version and exit.             │</span>
+<span class="go">│ --install-completion          &lt;bool&gt;  Install completion for the current     │</span>
+<span class="go">│                                       shell.                                 │</span>
+<span class="go">│ --show-completion             &lt;bool&gt;  Show completion for the current shell, │</span>
+<span class="go">│                                       to copy it or customize the            │</span>
+<span class="go">│                                       installation.                          │</span>
+<span class="go">│ --help                -h      &lt;bool&gt;  Show this message and exit.            │</span>
+<span class="go">╰──────────────────────────────────────────────────────────────────────────────╯</span>
+<span class="go">╭─ Commands ───────────────────────────────────────────────────────────────────╮</span>
+<span class="go">│ init    Write a starter mcph.yaml into DIRECTORY.                            │</span>
+<span class="go">│ proxy   Record the traffic between an MCP client and a server.               │</span>
+<span class="go">│ doctor  Check the MCP servers in mcph.yaml.                                  │</span>
+<span class="go">│ pack    Inspect and check the packs that add rules and rubrics.              │</span>
+<span class="go">│ server  Work with the servers of mcph.yaml and direct MCP URLs.              │</span>
+<span class="go">│ trace   Look at the traces that `mcph proxy` records.                        │</span>
+<span class="go">│ eval    Run eval suites or check traces against suite expectations.          │</span>
+<span class="go">│ agent   Test and inspect AI agents against MCP servers.                      │</span>
+<span class="go">╰──────────────────────────────────────────────────────────────────────────────╯</span>
 </code></pre></div>
 <h2 id="all-commands">All commands<a class="headerlink" href="#all-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -3019,6 +3025,7 @@
 </tr>
 </tbody>
 </table>
+<p>For an <code>http</code> server with <code>command:</code>, <code>mcph</code> saves the server's stdout and stderr to <code>.mcph/logs/&lt;server&gt;/&lt;timestamp&gt;-&lt;id&gt;.log</code> next to the config, even on a failed startup. The path is printed to stderr, so <code>--json</code> still writes only JSON to stdout.</p>
 <p>Exits with <code>0</code> on success (failed profile samples are informational), <code>1</code> if the server fails to start or list tools, and <code>2</code> if the configuration or profiling file is invalid or <code>SERVER</code> is unknown.</p>
 <h3 id="mcph-server-diff"><code>mcph server diff</code><a class="headerlink" href="#mcph-server-diff" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>mcph server diff [OPTIONS] BASE HEAD
@@ -3143,6 +3150,10 @@
 <tr>
 <td><code>--no-redact</code></td>
 <td>Does not hide secrets in the trace.</td>
+</tr>
+<tr>
+<td><code>--server-logs</code> / <code>--no-server-logs</code></td>
+<td>Stream logs from HTTP servers started by the proxy to its stderr (default), or suppress live output. Both modes save the logs to <code>.mcph/logs/</code> and report startup errors.</td>
 </tr>
 </tbody>
 </table>

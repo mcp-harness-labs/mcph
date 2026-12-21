@@ -1137,6 +1137,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The server in mcph.yaml">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#logs-from-a-local-http-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs from a local HTTP server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2181,6 +2198,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The server in mcph.yaml">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#logs-from-a-local-http-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs from a local HTTP server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2367,6 +2401,13 @@
 <li><code>orders</code>, a <code>stdio</code> server, in <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server"><code>examples/orders-server</code></a>.</li>
 <li><code>docs</code>, an <code>http</code> server with a bearer token, in <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/docs-server"><code>examples/docs-server</code></a>. Start it with <code>DOCS_TOKEN=s3cret python server.py</code> in its folder.</li>
 </ul>
+<h3 id="logs-from-a-local-http-server">Logs from a local HTTP server<a class="headerlink" href="#logs-from-a-local-http-server" title="Permanent link">&para;</a></h3>
+<p>Whenever <code>mcph</code> starts an <code>http</code> server from <code>command:</code>, it saves the server's stdout and stderr together in <code>.mcph/logs/&lt;server&gt;/&lt;timestamp&gt;-&lt;id&gt;.log</code> next to the config and prints the path on stderr. Each launch gets a new file, including failed startups. Process logs are not redacted, stay out of MCP stdout and the trace, and are not automatically deleted.</p>
+<p>The proxy also copies the logs to its own <strong>stderr</strong> as the server flushes its output. This works whether the client connects over stdio or HTTP, including in gateway mode. From <code>examples/docs-server</code>, use its existing <code>managed.yaml</code> to let the proxy start the server. Add <code>--no-server-logs</code> to suppress live output without disabling file capture or hiding startup errors:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">DOCS_TOKEN</span><span class="o">=</span>s3cret<span class="w"> </span>mcph<span class="w"> </span>-c<span class="w"> </span>managed.yaml<span class="w"> </span>proxy<span class="w"> </span>--target<span class="w"> </span>docs<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--port<span class="w"> </span><span class="m">8081</span>
+<span class="nv">DOCS_TOKEN</span><span class="o">=</span>s3cret<span class="w"> </span>mcph<span class="w"> </span>-c<span class="w"> </span>managed.yaml<span class="w"> </span>proxy<span class="w"> </span>--target<span class="w"> </span>docs<span class="w"> </span>--transport<span class="w"> </span>http<span class="w"> </span>--port<span class="w"> </span><span class="m">8081</span><span class="w"> </span>--no-server-logs
+</code></pre></div>
+<p>The flag does not change how the proxy handles stdio servers or already-running HTTP servers.</p>
 <h2 id="over-stdio">Over stdio<a class="headerlink" href="#over-stdio" title="Permanent link">&para;</a></h2>
 <p>This is how most clients start a server: a process, with the protocol on its standard input and output. The proxy speaks MCP on its standard input and output as the server does, so whatever started the server starts the proxy instead.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="over-stdio-shell" name="__tabbed_1" type="radio" /><input id="over-stdio-mcpjson" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="over-stdio-shell">Shell</label><label for="over-stdio-mcpjson">mcp.json</label></div>
@@ -2442,7 +2483,7 @@
 <span class="go">search_docs({"query": "mcph"}) -&gt; 3 results for mcph</span>
 </code></pre></div>
 <h3 id="a-server-that-is-down-or-refuses">A server that is down, or refuses<a class="headerlink" href="#a-server-that-is-down-or-refuses" title="Permanent link">&para;</a></h3>
-<p>The proxy does not wait on a server of <code>mcph.yaml</code>. A server that is down, or that refuses a request, is <strong>answered</strong>: the client gets an error that says why and what to do, and the same text goes to the proxy's standard error. With the address of the entry changed to a port where nothing listens (<code>down.yaml</code> of the example):</p>
+<p>The proxy does not wait for a server it did not start. If that server is down or refuses a request, the proxy responds: the client gets an error that says why and what to do, and the same text goes to the proxy's standard error. With the address of the entry changed to a port where nothing listens (<code>down.yaml</code> of the example):</p>
 <div class="highlight"><pre><span></span><code><span class="gp">$ </span>python<span class="w"> </span>client.py<span class="w"> </span>--call<span class="w"> </span>search_docs<span class="w"> </span><span class="s1">'{"query": "mcph"}'</span><span class="w"> </span>--<span class="w"> </span>mcph<span class="w"> </span>-c<span class="w"> </span>../docs-server/down.yaml<span class="w"> </span>proxy<span class="w"> </span>--target<span class="w"> </span>docs
 <span class="go">mcph proxy: recording to /path/to/examples/docs-server/.mcph/traces/20261203T184055Z-ee1cb6.jsonl</span>
 <span class="go">mcph proxy: proxying the server docs (http)</span>
