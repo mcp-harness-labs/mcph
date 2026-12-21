@@ -6,8 +6,11 @@ examples on the pages are real configurations: when a command or an option is ad
 """
 
 import json
+import os
 import re
 import shlex
+import subprocess
+import sys
 import textwrap
 from collections.abc import Iterator
 from pathlib import Path
@@ -95,6 +98,20 @@ def test_the_cli_page_documents_the_global_option():
     assert "`-c`, `--config PATH`" in page
     assert "`--version`" in page
     assert "`-h`, `--help`" in page
+
+
+def test_the_cli_help_recording_matches_mcph():
+    cli = Path(sys.executable).with_name("mcph")
+    result = subprocess.run(
+        [str(cli), "-h"],
+        env={**os.environ, "COLUMNS": "80", "NO_COLOR": "1", "TERM": "dumb"},
+        capture_output=True,
+        encoding="utf-8",
+        check=True,
+    )
+    help_text = "\n".join(line.rstrip() for line in result.stdout.splitlines()).rstrip("\n")
+    recorded = (EXAMPLES_DIR / "cli-help.txt").read_text(encoding="utf-8")
+    assert recorded == f"$ mcph -h\n{help_text}\n", "Run bash examples/record-cli-help.sh"
 
 
 SNIPPET = re.compile(r'^--8<-- "(?P<path>[^"]+)"$', re.M)

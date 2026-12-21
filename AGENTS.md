@@ -50,6 +50,7 @@ When the user asks to "do release X.Y.Z", follow this procedure. Releases are pu
 3. **Bump the version** in both places, which must stay in sync:
    - `pyproject.toml` and `uv.lock`: run `uv version X.Y.Z`
    - `src/mcph/__init__.py`: set `__version__ = "X.Y.Z"`
+   - Refresh the version shown in `docs/index.md` and run `bash examples/record-cli-help.sh` to refresh the CLI reference's `mcph -h` output.
 4. **Run `make test`** and make sure it passes.
 5. **Open a PR** titled `chore: release X.Y.Z` with `Closes #<issue>`. Wait for the user's approval, then squash-merge it as usual.
 6. **Tag the merge commit on `main`.** After syncing local `main`, run `git tag X.Y.Z` and `git push origin X.Y.Z`. Tags have **no `v` prefix** (e.g. `0.0.2`). The tag must exactly match the version in `pyproject.toml`, or the workflow fails.

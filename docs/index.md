@@ -41,7 +41,7 @@ pip install 'mcph[gateway]'     # with the gateway (mcph proxy --target gateway)
 
 ```console
 $ mcph --version
-mcph 1.1.0
+mcph 1.1.1
 ```
 
 ## Quick start
