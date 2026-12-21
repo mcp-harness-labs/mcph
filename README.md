@@ -88,7 +88,7 @@
 | src/mcph/rules/settings.py                   |       15 |        0 |    100% |           |
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
 | src/mcph/schema.py                           |       37 |        0 |    100% |           |
-| src/mcph/server\_process.py                  |      147 |        7 |     95% |154-156, 164, 168-170 |
+| src/mcph/server\_process.py                  |      155 |       25 |     84% |47-62, 120-122, 168-170, 178, 182-184, 194 |
 | src/mcph/token\_store.py                     |      110 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
 | src/mcph/tool\_examples.py                   |      198 |        0 |    100% |           |
@@ -101,7 +101,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12342** |  **205** | **98%** |           |
+| **TOTAL**                                    | **12350** |  **223** | **98%** |           |
 
 
 ## Setup coverage badge
