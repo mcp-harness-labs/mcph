@@ -18,6 +18,10 @@ Small servers and the `mcph.yaml` that goes with each, to try `mcph` on. They ar
 
 `mcph` works with a server in any language. These happen to be written in Python, with the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk) (the OAuth one with FastMCP), because that is easy to read and to run.
 
+## CLI help
+
+The CLI reference includes the full [`mcph -h` output](cli-help.txt). To refresh it after changing the CLI or bumping the version, run `bash examples/record-cli-help.sh` from the repository root. It uses the local checkout and does not start a server or call a model.
+
 ## Run one
 
 You need `mcph` and the SDK (`docs-server` also uses `uvicorn` and `starlette`, which the SDK installs; `oauth-server` needs the server part of FastMCP, which comes with `pip install "mcph[gateway]"`):

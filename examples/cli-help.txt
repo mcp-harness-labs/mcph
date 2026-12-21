@@ -1,0 +1,28 @@
+$ mcph -h
+
+ Usage: mcph [OPTIONS] COMMAND [ARGS]...
+
+ MCP Harness (1.1.1) — diagnostics, real-client proxy, and scored agent evals
+ for MCP servers.
+
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --config              -c      <path>  Path to the mcph.yaml config file      │
+│                                       (default: ./mcph.yaml).                │
+│ --version                     <bool>  Show the version and exit.             │
+│ --install-completion          <bool>  Install completion for the current     │
+│                                       shell.                                 │
+│ --show-completion             <bool>  Show completion for the current shell, │
+│                                       to copy it or customize the            │
+│                                       installation.                          │
+│ --help                -h      <bool>  Show this message and exit.            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ init    Write a starter mcph.yaml into DIRECTORY.                            │
+│ proxy   Record the traffic between an MCP client and a server.               │
+│ doctor  Check the MCP servers in mcph.yaml.                                  │
+│ pack    Inspect and check the packs that add rules and rubrics.              │
+│ server  Work with the servers of mcph.yaml and direct MCP URLs.              │
+│ trace   Look at the traces that `mcph proxy` records.                        │
+│ eval    Run eval suites or check traces against suite expectations.          │
+│ agent   Test and inspect AI agents against MCP servers.                      │
+╰──────────────────────────────────────────────────────────────────────────────╯

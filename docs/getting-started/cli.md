@@ -1,30 +1,9 @@
 # CLI Reference
 
-Every command and option of `mcph`. `mcph --help` (or `mcph -h`), and `--help` after any command, print the same from the installed version.
+Every command and option of `mcph`. Run `mcph -h` for top-level help, or add `--help` after any command for its options.
 
 ```console
-$ mcph --help
- Usage: mcph [OPTIONS] COMMAND [ARGS]...
- MCP Harness (0.8.0) — diagnostics, real-client proxy, and scored agent evals for MCP servers.
-╭─ Options ────────────────────────────────────────────────────────────────────────────────────╮
-│ --config              -c      <path>  Path to the mcph.yaml config file (default:            │
-│                                       ./mcph.yaml).                                          │
-│ --version                     <bool>  Show the version and exit.                             │
-│ --install-completion          <bool>  Install completion for the current shell.              │
-│ --show-completion             <bool>  Show completion for the current shell, to copy it or   │
-│                                       customize the installation.                            │
-│ --help                -h      <bool>  Show this message and exit.                            │
-╰──────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Commands ───────────────────────────────────────────────────────────────────────────────────╮
-│ init         Write a starter mcph.yaml into DIRECTORY.                                       │
-│ doctor       Check the MCP servers in mcph.yaml.                                             │
-│ pack         Inspect and check the packs that add rules and rubrics.                         │
-│ server       Work with the servers of mcph.yaml.                                             │
-│ proxy        Record the traffic between an MCP client and a server.                          │
-│ trace        Look at the traces that `mcph proxy` records.                                   │
-│ eval         Run eval suites or check traces against suite expectations.                     │
-│ agent        Test and inspect AI agents against MCP servers.                                 │
-╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+--8<-- "examples/cli-help.txt"
 ```
 
 ## All commands
