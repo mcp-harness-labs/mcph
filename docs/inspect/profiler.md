@@ -36,7 +36,7 @@ Each tool is ranked by its relative token weight:
 
 ## Profiling live tool responses
 
-Text-mode `mcph server inspect SERVER --profile` runs the cases in the tool examples file marked `profile: true`. A named server uses its configured `examples` path by default. Pass `--examples-file` to override it or to supply examples for a direct URL. Without an examples file, the profiler measures definitions only and does not call tools. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the file format.
+`mcph server inspect SERVER --profile` runs the cases in the tool examples file marked `profile: true` in text or [metrics output](export.md#exporting-token-metrics-metrics). A named server uses its configured `examples` path by default. Pass `--examples-file` to override it or to supply examples for a direct URL. Without an examples file, the profiler measures definitions only and does not call tools. Mark only success cases that are safe to rerun. The [direct tool examples guide](examples.md) shows the file format.
 
 With the example server running over Streamable HTTP (`python server.py --http` in `examples/inspector/`), the same cases can profile replies without `mcph.yaml`:
 
@@ -48,7 +48,7 @@ A sampled tool's heading shows `+ … reply tokens` after the definition footpri
 
 Each sampled tool also gets a `reply` line per example under its input schema, with estimated reply tokens, compact UTF-8 bytes of the MCP result (not wire overhead), and per-call latency excluding setup. The estimator counts returned text, or compact structured JSON if no text is returned, without counting both. It reports unavailable for content it cannot estimate. These are not billed model tokens. Failed calls are shown as failed samples rather than measured as small replies.
 
-Plain inspection, JSON and schema exports, gateway inspection, and `mcph doctor run --profile` do not execute examples.
+Plain inspection (including `--metrics` without `--profile`), JSON and schema exports, gateway inspection, and `mcph doctor run --profile` do not execute examples.
 
 ## Pre-flight profiling with `mcph doctor`
 

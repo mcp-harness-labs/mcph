@@ -17,12 +17,14 @@ from mcph.doctor import (
     format_report,
     format_server_inspect,
     format_server_inspect_json,
+    format_server_inspect_metrics,
     format_server_inspect_schema,
 )
 from mcph.extensions import load_pack, resolve_pack
 from mcph.mcp_client import ServerError, ServerSnapshot, ToolAnnotations, ToolInfo
 from mcph.oauth_audit import Discovery
 from mcph.rules import NO_CONNECTION, Finding, Rule, RuleResult, Severity, SkipRule
+from mcph.tool_examples import ReplySample
 
 OAUTH_IDS = ["oauth.metadata", "oauth.issuer", "oauth.pkce", "oauth.registration"]
 NOT_NEEDED = "not needed, the server accepted the connection"  # as the user sees it
@@ -1119,6 +1121,30 @@ def test_format_server_inspect_json():
     assert '"startup_seconds": 0.01' in json_text
     assert '"tools_count": 1' in json_text
     assert '"tools_tokens":' in json_text
+
+
+def test_format_server_inspect_metrics_distinguishes_tool_names_and_keeps_zero_reply_estimates():
+    snap = snapshot(tools=("read_item", "read-item", "_encoded_726561642d6974656d", "上\n0"))
+    metrics, warnings = format_server_inspect_metrics(snap, {"read-item": [ReplySample("empty", tokens=0)]})
+
+    assert not warnings
+    assert metrics.splitlines() == [
+        "mcp_tools_count 4",
+        f"mcp_tools_definition_tokens {snap.tools_tokens}",
+        "mcp_profiled_reply_tokens 0",
+        f"mcp_tool__encoded_{snap.tools[2].name.encode().hex()}_definition_tokens {snap.tools[2].estimated_tokens}",
+        f"mcp_tool__encoded_726561642d6974656d_definition_tokens {snap.tools[1].estimated_tokens}",
+        "mcp_tool__encoded_726561642d6974656d_reply_tokens 0",
+        f"mcp_tool_read_item_definition_tokens {snap.tools[0].estimated_tokens}",
+        f"mcp_tool__encoded_e4b88a0a30_definition_tokens {snap.tools[3].estimated_tokens}",
+    ]
+
+
+def test_format_server_inspect_metrics_with_no_tools():
+    metrics, warnings = format_server_inspect_metrics(snapshot(tools=()))
+
+    assert not warnings
+    assert metrics == "mcp_tools_count 0\nmcp_tools_definition_tokens 0"
 
 
 def test_format_server_inspect_schema():

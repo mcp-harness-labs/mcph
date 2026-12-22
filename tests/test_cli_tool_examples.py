@@ -259,17 +259,18 @@ def test_profile_examples_file_overrides_named_servers_configured_examples(demo,
 
 @pytest.mark.parametrize("args", [
     ("inventory",),
+    ("inventory", "--metrics"),
     ("inventory", "--profile", "--json"),
     ("inventory", "--profile", "--schema"),
     ("gateway", "--profile"),
-], ids=["no-profile", "json", "schema", "gateway"])
-def test_examples_file_is_only_valid_for_single_server_text_profile(demo, args):
+], ids=["no-profile", "metrics-no-profile", "json", "schema", "gateway"])
+def test_examples_file_requires_single_server_text_or_metrics_profile(demo, args):
     run, file, inputs, _, connections = demo
 
     result = run("inspect", *args, "--examples-file", str(file))
 
     assert result.exit_code == 2, result.output
-    assert "--examples-file requires text-mode --profile for a single server" in result.stderr
+    assert "--examples-file requires --profile in text or metrics output for a single server" in result.stderr
     assert inputs == connections == []
 
 
@@ -300,6 +301,8 @@ def test_profile_tool_header_summarizes_only_available_reply_estimates(demo, mon
     ("inventory", "--profile", "--json"),
     ("inventory", "--profile", "--schema"),
     ("gateway", "--profile"),
+    ("inventory", "--metrics"),
+    ("gateway", "--metrics", "--profile"),
 ])
 def test_metadata_inspection_does_not_read_or_execute_examples(demo, args):
     run, file, inputs, methods, _ = demo
@@ -312,3 +315,81 @@ def test_metadata_inspection_does_not_read_or_execute_examples(demo, args):
     assert "tools/list" in methods
     assert "tools/call" not in methods
     assert inputs == []
+
+
+@pytest.mark.parametrize("flag", ["--json", "--schema"])
+def test_metrics_rejects_other_export_formats_before_connecting(demo, flag):
+    run, _, _, _, connections = demo
+
+    result = run("inspect", "inventory", "--metrics", flag)
+
+    assert result.exit_code == 2
+    assert result.stdout == ""
+    assert "--metrics cannot be combined with --json or --schema" in result.stderr
+    assert not connections
+
+
+def test_metrics_profile_sums_selected_examples_and_groups_metrics_by_tool(demo, tmp_path, monkeypatch):
+    run, configured, inputs, _, connections = demo
+    configured.write_text("invalid: [", encoding="utf-8")
+    override = tmp_path / "override.yaml"
+    success = {"is_error": False}
+    _write(override, _case("first", "SKU-123", expect=success, profile=True),
+           _case("second", "SKU-456", expect=success, profile=True), _case("skip", "SKU-789"))
+    estimates = {"SKU-123": 6, "SKU-456": 14}
+    monkeypatch.setattr(
+        "mcph.cli.estimate_reply_tokens", lambda result: estimates[result["structuredContent"]["item"]["id"]],
+    )
+
+    static = run("inspect", "inventory", "--metrics")
+    live = run("inspect", "inventory", "--metrics", "--profile", "--examples-file", str(override))
+
+    assert static.exit_code == live.exit_code == 0, live.output
+    count, total, lookup, other = static.stdout.splitlines()
+    assert count == "mcp_tools_count 2"
+    assert total.startswith("mcp_tools_definition_tokens ")
+    assert lookup.startswith("mcp_tool_lookup_definition_tokens ")
+    assert other.startswith("mcp_tool_other_definition_tokens ")
+    assert live.stdout.splitlines() == [count, total, "mcp_profiled_reply_tokens 20", lookup,
+                                       "mcp_tool_lookup_reply_tokens 20", other]
+    assert not live.stderr
+    assert inputs == ["SKU-123", "SKU-456"]
+    assert connections == [1, 1]
+
+
+@pytest.mark.parametrize("incomplete_sku", ["missing", "no-estimate"])
+def test_metrics_profile_omits_incomplete_totals_and_warns_on_stderr(demo, monkeypatch, incomplete_sku):
+    run, file, _, _, _ = demo
+    success = {"is_error": False}
+    _write(file, _case("complete", "SKU-123", expect=success, profile=True),
+           _case("incomplete", incomplete_sku, expect=success, profile=True),
+           {"name": "other-complete", "tool": "other", "expect": success, "profile": True})
+
+    def estimate(result):
+        item = result.get("structuredContent", {}).get("item", {})
+        return None if item.get("id") == "no-estimate" else 5
+
+    monkeypatch.setattr("mcph.cli.estimate_reply_tokens", estimate)
+
+    result = run("inspect", "inventory", "--metrics", "--profile")
+
+    assert result.exit_code == 0, result.output
+    assert "mcp_tool_lookup_definition_tokens " in result.stdout
+    assert "mcp_tool_lookup_reply_tokens" not in result.stdout
+    assert "mcp_profiled_reply_tokens" not in result.stdout
+    assert "mcp_tool_other_reply_tokens 5\n" in result.stdout
+    assert "Warning: Incomplete reply profile for tool 'lookup'" in result.stderr
+    assert "Warning" not in result.stdout
+
+
+def test_metrics_profile_with_no_marked_examples_matches_static_metrics(demo):
+    run, file, inputs, _, _ = demo
+    _write(file, _case("not-profiled", "SKU-123"))
+
+    static = run("inspect", "inventory", "--metrics")
+    live = run("inspect", "inventory", "--metrics", "--profile")
+
+    assert live.exit_code == static.exit_code == 0, live.output
+    assert live.stdout == static.stdout
+    assert not live.stderr
+    assert not inputs

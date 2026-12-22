@@ -27,7 +27,13 @@ The [recorded default output](outputs/1-inspect.md) is Markdown. Tool descriptio
 mcph server inspect orders --profile
 ```
 
-This profiles definitions and runs the `get-shipped-order` case for its response profile. Plain inspection and exports do not call tools.
+This profiles definitions and runs the `get-shipped-order` case for its response profile. Plain inspection and the JSON and schema exports do not call tools.
+
+```bash
+mcph server inspect orders --metrics --profile > metrics.txt
+```
+
+The [recorded metrics](outputs/12-inspect-metrics.txt) show the server-wide totals first, followed by each tool's definition tokens and any profiled reply tokens. Omit `--profile` to export definition metrics without calling tools.
 
 ### 3. Check and capture tool examples
 

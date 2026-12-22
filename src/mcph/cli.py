@@ -31,6 +31,7 @@ from mcph.doctor import (
     format_rules,
     format_server_inspect,
     format_server_inspect_json,
+    format_server_inspect_metrics,
     format_server_inspect_schema,
     run_doctor,
 )
@@ -707,7 +708,7 @@ def inspect(
     ] = False,
     examples_file: Annotated[
         Path | None,
-        typer.Option("--examples-file", help="Tool examples YAML for text-mode profiling of a single server."),
+        typer.Option("--examples-file", help="Tool examples YAML for profiling a single server in text or metrics output."),
     ] = None,
     json_output: Annotated[
         bool,
@@ -715,6 +716,10 @@ def inspect(
             "--json",
             help="Output server inspection details and schemas as JSON.",
         ),
+    ] = False,
+    metrics_output: Annotated[
+        bool,
+        typer.Option("--metrics", help="Output tool count and estimated tokens as plain-text metrics."),
     ] = False,
     schema_only: Annotated[
         bool,
@@ -733,8 +738,11 @@ def inspect(
     config: ConfigOption = None,
 ) -> None:
     """Inspect an MCP server, its tools, parameter schemas, and estimated token footprint."""
+    if metrics_output and (json_output or schema_only):
+        typer.echo("Error: --metrics cannot be combined with --json or --schema.", err=True)
+        raise typer.Exit(2)
     if examples_file is not None and (not profile or json_output or schema_only or server == "gateway"):
-        typer.echo("Error: --examples-file requires text-mode --profile for a single server.", err=True)
+        typer.echo("Error: --examples-file requires --profile in text or metrics output for a single server.", err=True)
         raise typer.Exit(2)
 
     async def _inspect_single(
@@ -820,7 +828,12 @@ def inspect(
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
 
-    if json_output:
+    if metrics_output:
+        metrics, warnings = format_server_inspect_metrics(snapshot, response_profile)
+        for warning in warnings:
+            typer.echo(f"Warning: {warning}", err=True)
+        typer.echo(metrics)
+    elif json_output:
         typer.echo(format_server_inspect_json(snapshot, server))
     elif schema_only:
         typer.echo(format_server_inspect_schema(snapshot))

@@ -45,6 +45,7 @@ if [[ ${1:-} != --direct-only ]]; then
     record 6-server-diff.txt 1 mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --strict
     record_raw 7-server-diff.json mcph server diff outputs/4-inspect-snapshot-v1.json outputs/5-inspect-snapshot-v2.json --json
     record 8-example-check.txt 0 mcph server example check orders
+    record 12-inspect-metrics.txt 0 mcph server inspect orders --metrics --profile
 fi
 
 scratch=$(mktemp -d)
