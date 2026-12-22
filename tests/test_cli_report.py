@@ -581,6 +581,142 @@ def test_a_report_whose_results_do_not_fit_its_cells_ends_with_2(tmp_path):
     assert out.output == "Error: the report has a result in the cell 'sonnet/orders' of the suite 'order-cancellation', and no such cell in its `cells`\n"
 
 
+@pytest.mark.parametrize(("required", "verdict"), [(0.5, 1), (1.0, 0)])
+def test_print_metrics_exports_the_overall_verdict_even_when_traces_fail(tmp_path, required, verdict):
+    path = report_file(tmp_path, "run.json", runs([True, False], required=required))
+
+    out = printed(path, "--metrics")
+
+    assert out.exit_code == 0
+    assert out.stderr == ""
+    assert out.stdout == (
+        f"mcp_eval_passed {verdict}\nmcp_eval_traces_count 2\nmcp_eval_failed_traces_count 1\nmcp_eval_pass_rate 0.5\n"
+    )
+
+
+def test_metrics_omit_the_overall_pass_rate_when_there_are_no_traces(tmp_path):
+    out = printed(results_file(tmp_path, []), "--metrics", "--by-task")
+
+    assert out.exit_code == 0
+    assert out.stderr == ""
+    assert out.stdout == "mcp_eval_passed 1\nmcp_eval_traces_count 0\nmcp_eval_failed_traces_count 0\n"
+
+
+@pytest.mark.parametrize(("traces", "failed_traces"), [(0, 1), (-1, 0), (1, -1)])
+def test_metrics_reject_invalid_summary_counts(tmp_path, traces, failed_traces):
+    path = Path(results_file(tmp_path, []))
+    data = json.loads(path.read_text())
+    data["summary"].update(traces=traces, failed_traces=failed_traces)
+    path.write_text(json.dumps(data))
+
+    out = printed(str(path), "--metrics")
+
+    assert out.exit_code == 2
+    assert out.stdout == ""
+    assert "invalid trace counts in report summary" in out.stderr
+
+
+def test_metrics_by_task_separates_suites_tasks_runners_models_and_targets(tmp_path):
+    groups = [
+        runs([True], suite="shipping", task="cancel"),
+        runs([False], suite="returns", task="lookup"),
+        runs([True], suite="returns", task="cancel", target="gateway", model="small"),
+        runs([False, True, False], suite="returns", task="cancel", model="small"),
+        runs([False, True], suite="returns", task="cancel", model="large"),
+        runs([True], suite="returns", task="cancel"),
+        runs([False], suite="returns", task="cancel", runner="other"),
+    ]
+    path = report_file(tmp_path, "run.json", *groups)
+    reordered = report_file(tmp_path, "reordered.json", *reversed(groups))
+
+    out = printed(path, "--metrics", "--by-task")
+
+    assert out.exit_code == 0, out.output
+    assert out.stderr == ""
+    assert out.stdout.splitlines() == [
+        "mcp_eval_passed 0",
+        "mcp_eval_traces_count 10",
+        "mcp_eval_failed_traces_count 5",
+        "mcp_eval_pass_rate 0.5",
+        "mcp_eval_pass_rate__suite_returns__task_cancel__runner_other__target_orders 0.0",
+        "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__model_large__target_orders 0.5",
+        "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__model_small__target_gateway 1.0",
+        "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__model_small__target_orders 0.3333333333333333",
+        "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__target_orders 1.0",
+        "mcp_eval_pass_rate__suite_returns__task_lookup__runner_sonnet__target_orders 0.0",
+        "mcp_eval_pass_rate__suite_shipping__task_cancel__runner_sonnet__target_orders 1.0",
+    ]
+    assert printed(reordered, "--metrics", "--by-task").stdout == out.stdout
+
+
+def test_metrics_keys_escape_separators_without_colliding_with_literal_names(tmp_path):
+    path = report_file(
+        tmp_path, "run.json",
+        runs([True], suite="shop/eu", task="check-a", model="vendor/m1"),
+        runs([False], suite="shop/eu", task="check_2da", model="vendor/m1"),
+        runs([True], suite="shop/eu", task="check\nβ", model="vendor/m1"),
+    )
+
+    out = printed(path, "--metrics", "--by-task")
+
+    assert out.exit_code == 0, out.output
+    assert out.stdout.splitlines()[4:] == [
+        "mcp_eval_pass_rate__suite_shop_2feu__task_check_0a_ce_b2__runner_sonnet__model_vendor_2fm1__target_orders 1.0",
+        "mcp_eval_pass_rate__suite_shop_2feu__task_check_2da__runner_sonnet__model_vendor_2fm1__target_orders 1.0",
+        "mcp_eval_pass_rate__suite_shop_2feu__task_check_5f2da__runner_sonnet__model_vendor_2fm1__target_orders 0.0",
+    ]
+
+
+def test_metrics_by_task_adds_nothing_for_a_saved_trace_without_outcomes(tmp_path):
+    path = results_file(tmp_path, [result(passed("expect_tools"), suite="s", task="t")])
+
+    out = printed(path, "--metrics", "--by-task")
+
+    assert out.exit_code == 0
+    assert out.stderr == ""
+    assert out.stdout == "mcp_eval_passed 1\nmcp_eval_traces_count 1\nmcp_eval_failed_traces_count 0\nmcp_eval_pass_rate 1.0\n"
+
+
+def test_by_task_requires_metrics(tmp_path):
+    out = printed(report_file(tmp_path, "run.json", runs([True])), "--by-task")
+
+    assert out.exit_code == 2
+    assert out.stdout == ""
+    assert "--by-task requires --metrics" in out.stderr
+
+
+@pytest.mark.parametrize(
+    ("problem", "message"),
+    [
+        ("schema", "is of version 2"),
+        ("result-cell", "the report has a result in the cell"),
+        ("outcome-cell", "the report has an outcome for task"),
+        ("counts", "invalid run counts"),
+        ("duplicate", "duplicate pass-rate metric"),
+    ],
+)
+def test_invalid_reports_do_not_emit_even_partial_metrics(tmp_path, problem, message):
+    path = Path(report_file(tmp_path, "run.json", runs([True])))
+    data = json.loads(path.read_text())
+    if problem == "schema":
+        data["schema_version"] = 2
+    elif problem == "result-cell":
+        data["cells"] = []
+    elif problem == "outcome-cell":
+        data["outcomes"].append(data["outcomes"][0] | {"cell": "missing"})
+    elif problem == "counts":
+        data["outcomes"][0].update(runs=0, runs_passed=0)
+    elif problem == "duplicate":
+        data["outcomes"].append(data["outcomes"][0])
+    path.write_text(json.dumps(data))
+
+    out = printed(str(path), "--metrics", "--by-task")
+
+    assert out.exit_code == 2
+    assert out.stdout == ""
+    assert message in out.stderr
+
+
 def test_a_file_that_is_not_there_or_is_a_directory_is_refused_before_it_is_read(tmp_path):
     missing = printed(str(tmp_path / "missing.json"))
     directory = printed(str(tmp_path))

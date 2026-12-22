@@ -7,7 +7,7 @@
 # your plan or your API credit. Run it from this folder, with `mcph[gateway]`, `mcp>=2`, `claude` and
 # `codex` installed and signed in, and `python` on the PATH. The last commands read the files that the
 # first ones wrote, and ask nothing of a model except the judge of step 5.
-# Pass --reports-only to re-record steps 6-13 from committed reports and traces without live model calls.
+# Pass --reports-only to re-record steps 6-14 from committed reports and traces without live model calls.
 set -u
 cd "$(dirname "$0")"
 if [[ "${1:-}" == "--reports-only" ]]; then
@@ -89,6 +89,9 @@ diff_status=0
     mcph eval report diff base.json head.json --json --fail-on-regression
 ) > outputs/13-report-diff.json || diff_status=$?
 [[ "$diff_status" -eq 1 && -s outputs/13-report-diff.json ]] || exit 1
+
+# 14. Export the saved eval verdict, trace counts and per-task pass rates without a model call.
+record 14-report-metrics.txt mcph eval report print reports/base.json --metrics --by-task
 
 # The long outputs are shown in parts on the pages. The parts are cut from the same text, not from another
 # run: the command line of the output, then the lines that are wanted.

@@ -80,6 +80,7 @@ from mcph.eval.json_report import BatchEntry
 from mcph.eval.live import Plan as EvalPlan
 from mcph.eval.live import chosen_suites, plan_prompt, plan_run, run_plan
 from mcph.eval.packs import pack_eval_checks, pack_rubrics
+from mcph.eval.report_metrics import format_report_metrics
 from mcph.eval.rubric import ResolvedRubric
 from mcph.extensions import (
     Registry,
@@ -1853,6 +1854,14 @@ def report_print(
             show_default=False,
         ),
     ],
+    metrics: Annotated[
+        bool,
+        typer.Option("--metrics", help="Write the saved verdict, trace counts, and overall trace pass rate as metrics for GitLab."),
+    ] = False,
+    by_task: Annotated[
+        bool,
+        typer.Option("--by-task", help="Include a pass-rate metric for each task in each matrix cell. Requires --metrics."),
+    ] = False,
     config: ConfigOption = None,
 ) -> None:
     """Print a run report as `mcph eval run` printed it.
@@ -1861,19 +1870,25 @@ def report_print(
     went, what the agent answered, every check), the grid of how each
     task did in each cell, and the count of the traces that failed. The
     progress that `mcph eval run` writes to the standard error while it runs
-    is not in a report, and is not printed.
+    is not in a report, and is not printed. Use --metrics for plain-text
+    metrics instead.
 
     Exits with 0 when the report could be read, whatever it says (it shows
     the results, it does not judge them), and with 2 when it could not: a
     file that is not a run report, or is of a version this mcph does not
     read.
     """
+    if by_task and not metrics:
+        typer.echo("Error: --by-task requires --metrics.", err=True)
+        raise typer.Exit(2)
     try:
-        results = report_results(read_run_report(file))
+        report = read_run_report(file)
+        results = report_results(report)  # Preserve print's validation of result references in both modes.
+        output = format_report_metrics(report, by_task=by_task) if metrics else format_results(results)
     except EvalError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
-    typer.echo(format_results(results))
+    typer.echo(output)
 
 
 @report_app.command("diff")

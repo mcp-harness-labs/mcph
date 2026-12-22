@@ -1,0 +1,7 @@
+$ mcph eval report print reports/base.json --metrics --by-task
+mcp_eval_passed 0
+mcp_eval_traces_count 4
+mcp_eval_failed_traces_count 2
+mcp_eval_pass_rate 0.5
+mcp_eval_pass_rate__suite_orders__task_cancel_2dan_2dorder__runner_haiku__model_claude_2dhaiku_2d4_2d5__target_orders 1.0
+mcp_eval_pass_rate__suite_orders__task_where_2dis_2dmy_2dorder__runner_haiku__model_claude_2dhaiku_2d4_2d5__target_orders 0.0
