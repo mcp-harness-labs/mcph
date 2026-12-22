@@ -373,7 +373,7 @@ Prints a run report (the file of `mcph eval run --report`) as `mcph eval run` pr
 
 | Option | What it does |
 |---|---|
-| `--metrics` | Exports the saved verdict and trace counts as [plain-text GitLab metrics](../evals/report-print.md#exporting-eval-metrics-for-gitlab). |
+| `--metrics` | Exports the saved verdict, trace counts, and overall trace pass rate as [plain-text GitLab metrics](../evals/report-print.md#exporting-eval-metrics-for-gitlab). |
 | `--by-task` | Adds one pass rate per suite, task, and matrix cell with a saved outcome. Requires `--metrics`. |
 
 Exits with `0` when the report could be printed or exported, even if the eval failed, and with `2` on invalid arguments or an unreadable or invalid report.

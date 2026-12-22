@@ -44,9 +44,9 @@ The per-run agent and Claude judge usage lines show only CLI-provided counters a
 
 ## Exporting eval metrics for GitLab
 
-Use `mcph eval report print run.json --metrics > eval-metrics.txt` to export plain `key value` lines from a saved report, without rerunning agents or judges. The summary contains `mcp_eval_passed` (`0` or `1`), `mcp_eval_traces_count`, and `mcp_eval_failed_traces_count`. A report can pass even if some traces failed: a repeated task only needs to meet its configured pass-rate threshold.
+Use `mcph eval report print run.json --metrics > eval-metrics.txt` to export plain `key value` lines from a saved report, without rerunning agents or judges. The summary contains `mcp_eval_passed` (`0` or `1`), `mcp_eval_traces_count`, and `mcp_eval_failed_traces_count`. The overall `mcp_eval_pass_rate` is passing traces divided by total traces (on a `0`–`1` scale), with every trace weighted equally, including repeats. It is omitted when there are no traces. The rate is separate from the verdict: a repeated task can meet its configured pass-rate threshold even if some traces failed.
 
-Add `--by-task` to include one `mcp_eval_pass_rate` metric per suite, task, and matrix cell. Each value is the number of runs that passed divided by the number of runs in that cell, on a `0`–`1` scale. Keys include the suite, task, runner, configured model (if any), and target, so changes to any of those identify a different metric. The breakdown is sorted by metric key. In keys, non-alphanumeric UTF-8 bytes are escaped as `_xx` (for example, `-` becomes `_2d` and `_` becomes `_5f`). A trace-only report without task outcomes still exports just the summary.
+Add `--by-task` to include one additional pass-rate metric per suite, task, and matrix cell. Each value is the number of runs that passed divided by the number of runs in that cell, on a `0`–`1` scale. Keys include the suite, task, runner, configured model (if any), and target, so changes to any of those identify a different metric. The breakdown is sorted by metric key. In keys, non-alphanumeric UTF-8 bytes are escaped as `_xx` (for example, `-` becomes `_2d` and `_` becomes `_5f`). A trace-only report without task outcomes still exports just the summary.
 
 ```console
 --8<-- "examples/eval/outputs/14-report-metrics.txt"

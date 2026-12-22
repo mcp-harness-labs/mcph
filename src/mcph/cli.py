@@ -1856,7 +1856,7 @@ def report_print(
     ],
     metrics: Annotated[
         bool,
-        typer.Option("--metrics", help="Write the saved verdict and trace counts as plain-text metrics for GitLab."),
+        typer.Option("--metrics", help="Write the saved verdict, trace counts, and overall trace pass rate as metrics for GitLab."),
     ] = False,
     by_task: Annotated[
         bool,

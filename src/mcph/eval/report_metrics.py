@@ -16,12 +16,17 @@ def _component(value: str) -> str:
 
 
 def format_report_metrics(report: RunReport, *, by_task: bool = False) -> str:
-    """Return one metric per line, including pass rates only for saved task outcomes."""
+    """Return the saved verdict, trace counts, and pass rates as flat metrics."""
+    traces, failed = report.summary.traces, report.summary.failed_traces
+    if not 0 <= failed <= traces:
+        raise EvalError(f"invalid trace counts in report summary: {failed} failed out of {traces}")
     lines = [
         f"mcp_eval_passed {int(report.passed)}",
-        f"mcp_eval_traces_count {report.summary.traces}",
-        f"mcp_eval_failed_traces_count {report.summary.failed_traces}",
+        f"mcp_eval_traces_count {traces}",
+        f"mcp_eval_failed_traces_count {failed}",
     ]
+    if traces:
+        lines.append(f"mcp_eval_pass_rate {(traces - failed) / traces}")
     if not by_task:
         return "\n".join(lines)
 

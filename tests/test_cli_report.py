@@ -589,7 +589,31 @@ def test_print_metrics_exports_the_overall_verdict_even_when_traces_fail(tmp_pat
 
     assert out.exit_code == 0
     assert out.stderr == ""
-    assert out.stdout == f"mcp_eval_passed {verdict}\nmcp_eval_traces_count 2\nmcp_eval_failed_traces_count 1\n"
+    assert out.stdout == (
+        f"mcp_eval_passed {verdict}\nmcp_eval_traces_count 2\nmcp_eval_failed_traces_count 1\nmcp_eval_pass_rate 0.5\n"
+    )
+
+
+def test_metrics_omit_the_overall_pass_rate_when_there_are_no_traces(tmp_path):
+    out = printed(results_file(tmp_path, []), "--metrics", "--by-task")
+
+    assert out.exit_code == 0
+    assert out.stderr == ""
+    assert out.stdout == "mcp_eval_passed 1\nmcp_eval_traces_count 0\nmcp_eval_failed_traces_count 0\n"
+
+
+@pytest.mark.parametrize(("traces", "failed_traces"), [(0, 1), (-1, 0), (1, -1)])
+def test_metrics_reject_invalid_summary_counts(tmp_path, traces, failed_traces):
+    path = Path(results_file(tmp_path, []))
+    data = json.loads(path.read_text())
+    data["summary"].update(traces=traces, failed_traces=failed_traces)
+    path.write_text(json.dumps(data))
+
+    out = printed(str(path), "--metrics")
+
+    assert out.exit_code == 2
+    assert out.stdout == ""
+    assert "invalid trace counts in report summary" in out.stderr
 
 
 def test_metrics_by_task_separates_suites_tasks_runners_models_and_targets(tmp_path):
@@ -613,6 +637,7 @@ def test_metrics_by_task_separates_suites_tasks_runners_models_and_targets(tmp_p
         "mcp_eval_passed 0",
         "mcp_eval_traces_count 10",
         "mcp_eval_failed_traces_count 5",
+        "mcp_eval_pass_rate 0.5",
         "mcp_eval_pass_rate__suite_returns__task_cancel__runner_other__target_orders 0.0",
         "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__model_large__target_orders 0.5",
         "mcp_eval_pass_rate__suite_returns__task_cancel__runner_sonnet__model_small__target_gateway 1.0",
@@ -635,7 +660,7 @@ def test_metrics_keys_escape_separators_without_colliding_with_literal_names(tmp
     out = printed(path, "--metrics", "--by-task")
 
     assert out.exit_code == 0, out.output
-    assert out.stdout.splitlines()[3:] == [
+    assert out.stdout.splitlines()[4:] == [
         "mcp_eval_pass_rate__suite_shop_2feu__task_check_0a_ce_b2__runner_sonnet__model_vendor_2fm1__target_orders 1.0",
         "mcp_eval_pass_rate__suite_shop_2feu__task_check_2da__runner_sonnet__model_vendor_2fm1__target_orders 1.0",
         "mcp_eval_pass_rate__suite_shop_2feu__task_check_5f2da__runner_sonnet__model_vendor_2fm1__target_orders 0.0",
@@ -649,7 +674,7 @@ def test_metrics_by_task_adds_nothing_for_a_saved_trace_without_outcomes(tmp_pat
 
     assert out.exit_code == 0
     assert out.stderr == ""
-    assert out.stdout == "mcp_eval_passed 1\nmcp_eval_traces_count 1\nmcp_eval_failed_traces_count 0\n"
+    assert out.stdout == "mcp_eval_passed 1\nmcp_eval_traces_count 1\nmcp_eval_failed_traces_count 0\nmcp_eval_pass_rate 1.0\n"
 
 
 def test_by_task_requires_metrics(tmp_path):

@@ -13,7 +13,7 @@ mcph eval report diff reports/base.json reports/head.json
 mcph eval report print reports/base.json --metrics --by-task > eval-metrics.txt
 ```
 
-The last command exports [GitLab metrics](outputs/14-report-metrics.txt) from the saved report, without calling a model. Omit `--by-task` for just the verdict and trace counts.
+The last command exports [GitLab metrics](outputs/14-report-metrics.txt) from the saved report, without calling a model. Omit `--by-task` for just the verdict, trace counts, and overall pass rate.
 
 | File | What it is |
 |---|---|

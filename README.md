@@ -249,7 +249,7 @@ mcph eval report diff .mcph/evals/base.json .mcph/evals/head.json --fail-on-regr
 
 Add `--json` to save a [versioned diff for CI](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/#json-for-ci), even when a regression fails the gate.
 
-For GitLab merge requests, export the verdict and trace counts from a saved report with `mcph eval report print run.json --metrics > eval-metrics.txt`. Add `--by-task` for pass rates per task and matrix cell. [Publish the metrics without masking eval failures](https://mcp-harness-labs.github.io/mcph/latest/evals/report-print/#exporting-eval-metrics-for-gitlab).
+For GitLab merge requests, export the verdict, trace counts, and overall pass rate from a saved report with `mcph eval report print run.json --metrics > eval-metrics.txt`. Add `--by-task` for pass rates per task and matrix cell. [Publish the metrics without masking eval failures](https://mcp-harness-labs.github.io/mcph/latest/evals/report-print/#exporting-eval-metrics-for-gitlab).
 
 *Docs:* [Running Evals](https://mcp-harness-labs.github.io/mcph/latest/evals/running/) · [Suite Files](https://mcp-harness-labs.github.io/mcph/latest/evals/suites/) · [Eval Runners & Replay](https://mcp-harness-labs.github.io/mcph/latest/evals/runners/#offline-trace-replay) · [LLM Judges](https://mcp-harness-labs.github.io/mcph/latest/evals/judges/) · [Comparing Reports](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/) · *Example:* [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval)
 
