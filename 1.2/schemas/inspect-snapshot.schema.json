@@ -1,0 +1,254 @@
+{
+  "$defs": {
+    "AnnotationsEntry": {
+      "properties": {
+        "read_only_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Read Only Hint"
+        },
+        "destructive_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destructive Hint"
+        },
+        "idempotent_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotent Hint"
+        },
+        "open_world_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Open World Hint"
+        }
+      },
+      "title": "AnnotationsEntry",
+      "type": "object"
+    },
+    "StatsEntry": {
+      "properties": {
+        "chars": {
+          "default": 0,
+          "title": "Chars",
+          "type": "integer"
+        },
+        "words": {
+          "default": 0,
+          "title": "Words",
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 0,
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "tokens_min": {
+          "default": 0,
+          "title": "Tokens Min",
+          "type": "integer"
+        },
+        "tokens_max": {
+          "default": 0,
+          "title": "Tokens Max",
+          "type": "integer"
+        }
+      },
+      "title": "StatsEntry",
+      "type": "object"
+    },
+    "ToolEntry": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "estimated_tokens": {
+          "default": 0,
+          "title": "Estimated Tokens",
+          "type": "integer"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatsEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "annotations": {
+          "$ref": "#/$defs/AnnotationsEntry"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "title": "Input Schema",
+          "type": "object"
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Schema"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolEntry",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "server": {
+      "title": "Server",
+      "type": "string"
+    },
+    "transport": {
+      "default": "stdio",
+      "title": "Transport",
+      "type": "string"
+    },
+    "server_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Server Name"
+    },
+    "server_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Server Version"
+    },
+    "protocol_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Protocol Version"
+    },
+    "startup_seconds": {
+      "default": 0.0,
+      "title": "Startup Seconds",
+      "type": "number"
+    },
+    "tools_count": {
+      "default": 0,
+      "title": "Tools Count",
+      "type": "integer"
+    },
+    "tools_tokens": {
+      "default": 0,
+      "title": "Tools Tokens",
+      "type": "integer"
+    },
+    "stats": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StatsEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/ToolEntry"
+      },
+      "title": "Tools",
+      "type": "array"
+    }
+  },
+  "required": [
+    "server"
+  ],
+  "title": "InspectSnapshot",
+  "type": "object"
+}

@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "Outcome": {
+      "description": "What happened to a rule on one server.",
+      "enum": [
+        "ran",
+        "off",
+        "skipped"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "ReportFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "message"
+      ],
+      "title": "ReportFinding",
+      "type": "object"
+    },
+    "RuleDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "setting": {
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
+          "title": "Setting",
+          "type": "string"
+        },
+        "pack": {
+          "title": "Pack",
+          "type": "string"
+        },
+        "pack_version": {
+          "title": "Pack Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "setting",
+        "pack",
+        "pack_version"
+      ],
+      "title": "RuleDefinition",
+      "type": "object"
+    },
+    "RuleRun": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/ReportFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason",
+        "findings"
+      ],
+      "title": "RuleRun",
+      "type": "object"
+    },
+    "ServerRun": {
+      "additionalProperties": false,
+      "properties": {
+        "transport": {
+          "enum": [
+            "stdio",
+            "http"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "connection": {
+          "enum": [
+            "ok",
+            "failed",
+            "timeout"
+          ],
+          "title": "Connection",
+          "type": "string"
+        },
+        "rules": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RuleRun"
+          },
+          "title": "Rules",
+          "type": "object"
+        }
+      },
+      "required": [
+        "transport",
+        "connection",
+        "rules"
+      ],
+      "title": "ServerRun",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "How serious a finding is.",
+      "enum": [
+        "warn",
+        "error"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "rules": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleDefinition"
+      },
+      "title": "Rules",
+      "type": "object"
+    },
+    "servers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ServerRun"
+      },
+      "title": "Servers",
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "rules",
+    "servers",
+    "warnings"
+  ],
+  "title": "DoctorJsonReport",
+  "type": "object"
+}
