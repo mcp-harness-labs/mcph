@@ -1,6 +1,6 @@
 # Schema Export & Snapshots
 
-`mcph server inspect` can export raw tool parameter JSON Schemas, machine-readable snapshot artifacts, and compare snapshots offline with `mcph server diff`.
+`mcph server inspect` can export raw tool parameter JSON Schemas, machine-readable snapshots, and token metrics. Use `mcph server diff` to compare JSON snapshots offline.
 
 This page uses [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector). **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`.
 
@@ -33,6 +33,31 @@ mcph server inspect orders --json
 ```
 
 The exported snapshot follows the versioned schema [`inspect-snapshot.schema.json`](https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json).
+
+---
+
+## Exporting token metrics (`--metrics`)
+
+Use `--metrics` for a plain-text report with one `key value` pair per line: tool count, total estimated definition tokens, and one definition-token value per tool. This does not run any tools. Add `--profile` to run examples marked `profile: true` and include the summed estimated reply tokens for the server and each sampled tool:
+
+```console
+--8<-- "examples/inspector/outputs/12-inspect-metrics.txt"
+```
+
+Redirect stdout to `metrics.txt` to save just the metric lines. Reply values appear immediately after their corresponding definition values. When a tool has no samples, its reply metric is absent. If a selected sample fails or can't be estimated, `mcph` warns on stderr and omits both that tool's reply metric and the server-wide reply total. Compare reply totals across runs using the same examples and inputs.
+
+To display changes in a GitLab merge request, publish `metrics.txt` as a [metrics report artifact](https://docs.gitlab.com/ci/testing/metrics_reports/) in both branch pipelines. For example, with `mcph` installed and the job running from the repository root:
+
+```yaml
+inspect_mcp:
+  script:
+    - mcph -c examples/inspector/mcph.yaml server inspect orders --metrics > metrics.txt
+  artifacts:
+    reports:
+      metrics: metrics.txt
+```
+
+Metrics show changes in tool count and estimated token footprint. Keep using JSON snapshots and `server diff` to see schema and tool definition changes, even when their token estimates stay the same.
 
 ---
 

@@ -525,6 +525,44 @@ def format_server_inspect_json(snapshot: ServerSnapshot, server_name: str) -> st
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
+def _metric_tool_name(name: str) -> str:
+    # Reserve the prefix so an encoded name can never collide with a literal one.
+    prefix = "_encoded_"
+    if re.fullmatch(r"[A-Za-z0-9_]+", name) and not name.startswith(prefix):
+        return name
+    return prefix + name.encode("utf-8", errors="surrogatepass").hex()
+
+
+def format_server_inspect_metrics(
+    snapshot: ServerSnapshot,
+    response_profile: Mapping[str, Sequence[ReplySample]] | None = None,
+) -> tuple[str, list[str]]:
+    """Return a flat metrics report and any warnings about omitted reply totals."""
+    definitions: dict[str, int] = {}
+    for tool in snapshot.tools:
+        definitions[tool.name] = definitions.get(tool.name, 0) + tool.estimated_tokens
+
+    replies: dict[str, int] = {}
+    warnings: list[str] = []
+    for name, samples in sorted((response_profile or {}).items()):
+        estimates = [sample.tokens for sample in samples if sample.error is None and sample.tokens is not None]
+        if len(estimates) != len(samples):
+            warnings.append(f"Incomplete reply profile for tool {name!r}: omitting its reply total and the server reply total.")
+        elif estimates:
+            replies[name] = sum(estimates)
+
+    lines = [f"mcp_tools_count {len(snapshot.tools)}", f"mcp_tools_definition_tokens {snapshot.tools_tokens}"]
+    if replies and not warnings:
+        lines.append(f"mcp_profiled_reply_tokens {sum(replies.values())}")
+    for name in sorted(definitions.keys() | replies.keys()):
+        key = f"mcp_tool_{_metric_tool_name(name)}"
+        if name in definitions:
+            lines.append(f"{key}_definition_tokens {definitions[name]}")
+        if name in replies:
+            lines.append(f"{key}_reply_tokens {replies[name]}")
+    return "\n".join(lines), warnings
+
+
 def format_server_inspect_schema(snapshot: ServerSnapshot) -> str:
     """Format only the tool input schemas as JSON."""
     data = {t.name: t.input_schema for t in snapshot.tools}

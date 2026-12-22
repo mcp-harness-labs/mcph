@@ -115,6 +115,8 @@ Token Profile:
    └─ input_schema: 260 tokens
 ```
 
+Export tool count and estimated tokens to a GitLab merge request metrics report: `mcph server inspect orders --metrics > metrics.txt`. Add `--profile` to include reply-token totals from examples marked for profiling.
+
 Compare tool definition and token weight evolution across versions or branches:
 
 ```bash

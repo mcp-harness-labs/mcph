@@ -161,8 +161,9 @@ Inspects an MCP server (or `gateway` for all servers), connecting to it, listing
 | Argument or option | What it does |
 |---|---|
 | `SERVER` | A server name in `mcph.yaml`, `gateway` for all configured servers, or a full Streamable HTTP endpoint URL. Required. |
-| `-p`, `--profile` | Shows estimated definition token weight. Also runs cases marked for [response profiling](../inspect/profiler.md#profiling-live-tool-responses) when text-mode inspection of a single server has an examples file. |
-| `--examples-file PATH` | Supplies a tool examples YAML file or overrides the server's `examples` path. Only with text-mode `--profile` for a single server. |
+| `-p`, `--profile` | Shows estimated definition token weight. Also runs cases marked for [response profiling](../inspect/profiler.md#profiling-live-tool-responses) when text or metrics output is used for a single server with an examples file. |
+| `--examples-file PATH` | Supplies a tool examples YAML file or overrides the server's `examples` path. Only with `--profile` for a single server in text or metrics output. |
+| `--metrics` | Writes [flat tool count and estimated token metrics](../inspect/export.md#exporting-token-metrics-metrics). Add `--profile` for reply-token totals. Cannot be combined with `--json` or `--schema`. |
 | `--json` | Outputs server inspection details and schemas as JSON. |
 | `--schema` | Outputs only the input JSON schemas of the tools. |
 | `--timeout SECONDS` | Seconds to wait for the server to start and answer, at least `0.1` (default: `30`). |

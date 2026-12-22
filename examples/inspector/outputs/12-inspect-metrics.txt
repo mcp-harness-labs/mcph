@@ -1,0 +1,8 @@
+$ mcph server inspect orders --metrics --profile
+mcp_tools_count 3
+mcp_tools_definition_tokens 208
+mcp_profiled_reply_tokens 6
+mcp_tool_cancel_order_definition_tokens 61
+mcp_tool_get_order_definition_tokens 62
+mcp_tool_get_order_reply_tokens 6
+mcp_tool_list_orders_definition_tokens 85
