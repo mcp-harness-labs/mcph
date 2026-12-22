@@ -281,6 +281,15 @@ def doctor_group(ctx: typer.Context, config: ConfigOption = None) -> None:
 @doctor_app.command()
 def run(
     ctx: typer.Context,
+    target: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--target",
+            help="Check only these configured servers: a name or a comma-separated list. "
+            "Repeat for more (default: all servers).",
+            show_default=False,
+        ),
+    ] = None,
     timeout: Annotated[
         float,
         typer.Option(
@@ -309,17 +318,27 @@ def run(
 ) -> None:
     """Check that the configured MCP servers respond.
 
-    Starts stdio servers and connects to http servers (which must already be
-    running), then checks what each exposes against the rules of the packs under
-    `extends` in mcph.yaml. Without any pack there is no rule.
+    Starts stdio servers and connects to http servers, then checks what each
+    exposes against the rules of the packs under `extends` in mcph.yaml. Without
+    any pack there is no rule. Use --target to check only selected servers.
     Exits with 1 if a server fails (or, with --strict, has warnings), and with 2
-    if the config is invalid.
+    if the config or target selection is invalid.
     """
     # Pack imports and rules can print; reserve stdout for the report in JSON mode.
     with (redirect_stdout(sys.stderr) if json_output else nullcontext()):
         config_obj = _load_config_or_exit(ctx)
+        servers = config_obj.servers
+        if target:
+            names = _names(target)
+            if not names:
+                typer.echo("Error: --target requires at least one server name", err=True)
+                raise typer.Exit(2)
+            selected = {_find_server_or_exit(config_obj, name).name for name in names}
+            servers = [server for server in servers if server.name in selected]
         registry = _load_extensions_or_exit(config_obj)
-        report = asyncio.run(run_doctor(config_obj, rules=registry.rules, timeout=timeout))
+        report = asyncio.run(
+            run_doctor(config_obj, rules=registry.rules, timeout=timeout, servers=servers)
+        )
     if json_output:
         artifact = build_doctor_json_report(report, config_obj, registry.packs)
         typer.echo(artifact.model_dump_json(indent=2))

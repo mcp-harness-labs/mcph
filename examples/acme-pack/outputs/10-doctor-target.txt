@@ -1,0 +1,22 @@
+$ mcph doctor run --target orders
+Checking 1 server from /path/to/examples/acme-pack/mcph.yaml
+
+orders
+  OK     started in 362 ms (orders-server, MCP 2026-07-28), 3 tools
+  WARN   core.tool_name_snake_case: tool 'cancelOrder' is not snake_case (try 'cancel_order')
+  ERROR  acme.snake_case_tools: tool 'cancelOrder' does not match pattern '^[a-z0-9_]{1,64}$'
+  OK     acme.max_tools_budget
+  WARN   acme.require_annotations: tool 'get_order' does not declare any of: read_only_hint, destructive_hint
+  WARN   acme.require_annotations: tool 'list_orders' does not declare any of: read_only_hint, destructive_hint
+  WARN   acme.require_annotations: tool 'cancelOrder' does not declare any of: read_only_hint, destructive_hint
+  OK     acme.max_schema_depth
+  OK     acme.no_delete
+  WARN   acme.say_read_only: get_order does not say whether it is read-only
+  WARN   acme.say_read_only: list_orders does not say whether it is read-only
+  WARN   acme.say_read_only: cancelOrder does not say whether it is read-only
+  WARN   acme.describe_parameters: get_order: parameter 'order_id' has no description
+  WARN   acme.describe_parameters: list_orders: parameter 'customer' has no description
+  WARN   acme.describe_parameters: cancelOrder: parameter 'order_id' has no description
+  OK     acme.tool_count
+
+1 of 1 server failed, 10 warnings.

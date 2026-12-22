@@ -4,7 +4,7 @@ Save Doctor reports to see whether server connections or rule outcomes changed b
 
 ## Save a JSON report
 
-Use `--json` and shell redirection, just like `mcph server inspect --json`. Doctor still exits with `1` for failed diagnostics (including warnings with `--strict`), but emits the report. Invalid configuration exits with `2` without a report. `--profile` is for text output only.
+Use `--json` and shell redirection, just like `mcph server inspect --json`. Add [`--target`](checks.md#selecting-servers) to include only the servers you check. Doctor still exits with `1` for failed diagnostics (including warnings with `--strict`), but emits the report. Invalid configuration or target selection exits with `2` without a report. `--profile` is for text output only.
 
 The versioned [Doctor report schema](https://mcp-harness-labs.github.io/mcph/latest/schemas/doctor-report.schema.json) includes the effective rule inventory (rule ID, severity or `off`, pack and version), configured servers with transport and connection status, per-server rule outcomes and findings, and run-wide warnings. JSON omits raw connection errors, server stderr, OAuth challenges and details from uncaught rule exceptions. Review reports before sharing: finding messages and skip reasons can still contain server- or pack-provided text.
 

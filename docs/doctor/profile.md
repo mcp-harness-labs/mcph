@@ -1,6 +1,6 @@
 # Token Profiling in Doctor
 
-`mcph doctor run --profile` runs standard pre-flight diagnostic checks and outputs the estimated token footprint of every tool definition across all configured servers.
+`mcph doctor run --profile` runs standard pre-flight diagnostic checks and outputs the estimated token footprint of every tool definition on the servers it checks. Add [`--target`](checks.md#selecting-servers) to profile only selected servers.
 
 ---
 
