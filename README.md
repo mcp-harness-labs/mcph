@@ -7,7 +7,7 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      763 |       25 |     97% |528, 544, 610, 672-679, 784-786, 793-795, 801-802, 847-848, 1148-1149, 2111, 2125 |
+| src/mcph/cli.py                              |      769 |       25 |     97% |529, 545, 611, 673-680, 785-787, 794-796, 802-803, 848-849, 1149-1150, 2126, 2140 |
 | src/mcph/config.py                           |      556 |       18 |     97% |63, 340, 414, 416, 420, 447, 449-450, 455, 457, 469, 471-472, 474, 478, 482-483, 485 |
 | src/mcph/direct\_target.py                   |       27 |        0 |    100% |           |
 | src/mcph/doctor.py                           |      324 |        9 |     97% |411, 467, 469-470, 578, 580, 582, 594, 599 |
@@ -44,6 +44,7 @@
 | src/mcph/eval/record.py                      |       20 |        0 |    100% |           |
 | src/mcph/eval/replay.py                      |       88 |        9 |     90% |39-41, 59-63, 89, 103 |
 | src/mcph/eval/report.py                      |      254 |        2 |     99% |   65, 207 |
+| src/mcph/eval/report\_metrics.py             |       32 |        0 |    100% |           |
 | src/mcph/eval/rubric.py                      |      162 |        1 |     99% |       198 |
 | src/mcph/eval/run.py                         |      101 |        9 |     91% |145-146, 148, 154-156, 160-164 |
 | src/mcph/eval/runner.py                      |       61 |        0 |    100% |           |
@@ -101,7 +102,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12393** |  **222** | **98%** |           |
+| **TOTAL**                                    | **12431** |  **222** | **98%** |           |
 
 
 ## Setup coverage badge
