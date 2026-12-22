@@ -41,3 +41,36 @@ This output was recorded **offline** from the checked-in example trace. It neith
 The per-run agent and Claude judge usage lines show only CLI-provided counters and charges; configured budgets are **per-process caps**, never spend. For judges, input/output counts come from the CLI or provider API when supplied; API USD figures are locally estimated from a known model on an official endpoint, not the provider's bill. Custom/local models, missing usage and pending batches have no invented price or tokens. A failed attempt may still report usage; reused judgments have zero *new* spend. Aggregate totals label how many runs or chargeable rubrics supplied a value. Older reports without measurements remain readable and print as before.
 
 `mcph eval report print` shows the results, it does not judge them: it exits with `0` whenever the report could be read, whatever it says. The exit code of `mcph eval` judges, and so does [`mcph eval report diff --fail-on-regression`](report-diff.md). It exits with `2` when it could not read the file: not a run report, or a version of the format that this `mcph` does not read.
+
+## Exporting eval metrics for GitLab
+
+Use `mcph eval report print run.json --metrics > eval-metrics.txt` to export plain `key value` lines from a saved report, without rerunning agents or judges. The summary contains `mcp_eval_passed` (`0` or `1`), `mcp_eval_traces_count`, and `mcp_eval_failed_traces_count`. A report can pass even if some traces failed: a repeated task only needs to meet its configured pass-rate threshold.
+
+Add `--by-task` to include one `mcp_eval_pass_rate` metric per suite, task, and matrix cell. Each value is the number of runs that passed divided by the number of runs in that cell, on a `0`–`1` scale. Keys include the suite, task, runner, configured model (if any), and target, so changes to any of those identify a different metric. The breakdown is sorted by metric key. In keys, non-alphanumeric UTF-8 bytes are escaped as `_xx` (for example, `-` becomes `_2d` and `_` becomes `_5f`). A trace-only report without task outcomes still exports just the summary.
+
+```console
+--8<-- "examples/eval/outputs/14-report-metrics.txt"
+```
+
+Publish the file as a [GitLab metrics report](https://docs.gitlab.com/ci/testing/metrics_reports/) in both the source and target branch pipelines to compare results in the merge request widget. With `mcph` installed and `orders` configured as a suite:
+
+```yaml
+eval_orders:
+  script:
+    - |
+      eval_status=0
+      mcph eval run orders --report run.json || eval_status=$?
+      metrics_status=0
+      if [ "$eval_status" -eq 0 ] || [ -s run.json ]; then
+        mcph eval report print run.json --metrics --by-task > eval-metrics.txt || metrics_status=$?
+      fi
+      if [ "$eval_status" -ne 0 ]; then
+        exit "$eval_status"
+      fi
+      exit "$metrics_status"
+  artifacts:
+    reports:
+      metrics: eval-metrics.txt
+```
+
+The job still exports metrics if the eval failed but saved a report, then exits with the eval's original status. If the eval passed but export failed, the job fails with the exporter's status. GitLab uploads report artifacts even when the job fails.

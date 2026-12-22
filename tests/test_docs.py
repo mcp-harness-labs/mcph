@@ -348,6 +348,7 @@ EVAL_REPEATABLE = [
     ("9-report-diff-markdown", 0),
     ("10-observed-footprint", 0),
     ("11-observed-report-print", 0),
+    ("14-report-metrics", 0),
 ]
 
 

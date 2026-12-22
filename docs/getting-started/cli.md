@@ -366,12 +366,17 @@ A check says `OK`, `FAIL` (with every problem), `SKIP` (the trace does not have 
 ### `mcph eval report print`
 
 ```
-mcph eval report print FILE
+mcph eval report print FILE [--metrics [--by-task]]
 ```
 
 Prints a run report (the file of `mcph eval run --report`) as `mcph eval run` printed it: a block for each run, the grid of how each task did in each cell, and the count of the traces that failed. The same text, made by the same code. The progress that `mcph eval run` writes to the standard error while it runs is not in a report, and is not printed. See [Printing Reports](../evals/report-print.md).
 
-Exits with `0` when the report could be read, whatever it says (it shows the results, it does not judge them), and with `2` when it could not: a file that is not a run report, or is of a version this `mcph` does not read.
+| Option | What it does |
+|---|---|
+| `--metrics` | Exports the saved verdict and trace counts as [plain-text GitLab metrics](../evals/report-print.md#exporting-eval-metrics-for-gitlab). |
+| `--by-task` | Adds one pass rate per suite, task, and matrix cell with a saved outcome. Requires `--metrics`. |
+
+Exits with `0` when the report could be printed or exported, even if the eval failed, and with `2` on invalid arguments or an unreadable or invalid report.
 
 ### `mcph eval report diff`
 

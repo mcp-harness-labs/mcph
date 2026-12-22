@@ -159,6 +159,7 @@ def runs(
     *,
     runner: str = "sonnet",
     model: str | None = None,
+    target: str = "orders",
     task: str = "cancel-after-shipping",
     suite: str = "order-cancellation",
     required: float = 1.0,
@@ -174,7 +175,7 @@ def runs(
             suite=suite,
             task=task,
             run=record(),
-            cell=cell(runner, model=model, suite=suite),
+            cell=cell(runner, target=target, model=model, suite=suite),
             repetition=Repetition(number, len(passes), required),
         )
         for number, ok in enumerate(passes, start=1)
