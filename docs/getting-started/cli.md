@@ -82,10 +82,11 @@ Writes a starter `mcph.yaml` into `DIRECTORY` (default: the current directory, c
 mcph doctor run [OPTIONS]
 ```
 
-Starts each `stdio` server and connects to each `http` server (which must already be running), completes the handshake, lists the tools, and checks what each server exposes against the rules of the packs under `extends`. Without a pack there is no rule. See the [quick start](../index.md#quick-start).
+Starts or connects to each selected server, completes the handshake, lists the tools, and checks what each server exposes against the rules of the packs under `extends`. Without a pack there is no rule. See [Diagnostic Checks](../doctor/checks.md).
 
 | Option | What it does |
 |---|---|
+| `--target NAME[,NAME...]` | Checks only these named servers in the selected config. Repeat for more. By default, checks every configured server. |
 | `--timeout SECONDS` | How long each server may take to start and answer, at least `0.1` (default: `30`). |
 | `--strict` | Also fails on warnings (exit `1`), for CI. |
 | `-p`, `--profile` | Shows estimated token budget breakdown for tools on each server in text output. |
@@ -95,9 +96,9 @@ Each rule is listed under its server: `OK` ran and found nothing, `WARN` or `ERR
 
 | Exit code | When |
 |---|---|
-| `0` | Every server is OK (warnings allowed). |
-| `1` | A server failed, or, with `--strict`, there are warnings. |
-| `2` | `mcph.yaml` is invalid or missing. |
+| `0` | Every checked server is OK (warnings allowed). |
+| `1` | A checked server failed, or, with `--strict`, there are warnings. |
+| `2` | The config is invalid or missing, or the target selection is invalid. |
 
 ### `mcph doctor diff`
 

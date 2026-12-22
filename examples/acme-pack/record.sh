@@ -21,14 +21,17 @@ record() {
     { echo "\$$shown"; "$@" 2>&1; } | sed "s|$(cd ../.. && pwd)|/path/to|g" > "outputs/$file"
 }
 
-TRACE=../client-test/traces/cancel-order.jsonl    # the recorded session of examples/client-test
+if [[ "${1:-}" != --doctor-target-only ]]; then
+    TRACE=../client-test/traces/cancel-order.jsonl    # the recorded session of examples/client-test
 
-record 1-pack-list.txt mcph pack list
-record 2-doctor-rules.txt mcph doctor rules
-record 3-doctor-run.txt mcph doctor run
-record 4-pack-verify.txt mcph pack verify packs/acme
-record 5-pack-verify-broken.txt mcph pack verify packs/broken
-record 6-eval-without-judge.txt mcph eval run suites/hygiene.yaml --task cancel-order --trace "$TRACE" --no-judge
-record 7-eval-needs-a-judge.txt mcph eval run suites/hygiene.yaml --task cancel-order --trace "$TRACE"
-record 8-eval-a-rubric-no-pack-has.txt mcph eval run suites/typo.yaml --task cancel-order --trace "$TRACE" --no-judge
-record 9-doctor-run-local.txt mcph -c local.yaml doctor run
+    record 1-pack-list.txt mcph pack list
+    record 2-doctor-rules.txt mcph doctor rules
+    record 3-doctor-run.txt mcph doctor run
+    record 4-pack-verify.txt mcph pack verify packs/acme
+    record 5-pack-verify-broken.txt mcph pack verify packs/broken
+    record 6-eval-without-judge.txt mcph eval run suites/hygiene.yaml --task cancel-order --trace "$TRACE" --no-judge
+    record 7-eval-needs-a-judge.txt mcph eval run suites/hygiene.yaml --task cancel-order --trace "$TRACE"
+    record 8-eval-a-rubric-no-pack-has.txt mcph eval run suites/typo.yaml --task cancel-order --trace "$TRACE" --no-judge
+    record 9-doctor-run-local.txt mcph -c local.yaml doctor run
+fi
+record 10-doctor-target.txt mcph doctor run --target orders

@@ -7,8 +7,11 @@ pip install mcph "mcp>=2"
 cd examples/acme-pack
 mcph pack list
 mcph doctor run
+mcph doctor run --target orders
 mcph pack verify packs/acme
 ```
+
+The [targeted run](outputs/10-doctor-target.txt) still applies the pack's rules to `orders`, but doesn't try to connect to `partner`. Run `./record.sh --doctor-target-only` to refresh just that output.
 
 | File | What it is |
 |---|---|

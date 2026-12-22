@@ -7,17 +7,28 @@
 | Command | Purpose |
 |---|---|
 | `mcph doctor run` | Checks connectivity, the handshake and pack diagnostic rules. |
+| `mcph doctor run --target orders` | Runs the checks on just the `orders` server. |
 | `mcph doctor run --profile` | Also displays tool token footprint breakdowns (see [Profile](profile.md)). |
 | `mcph doctor run --strict` | Treats warnings as failures (exit code `1`) for CI. |
 | `mcph doctor run --json` | [Exports a versioned diagnostics report](export.md#save-a-json-report) on stdout. |
 | `mcph doctor diff BASE HEAD` | [Compares two saved diagnostics reports](export.md#compare-two-reports) offline. |
 | `mcph doctor rules` | Lists loaded rules and their active severities without starting a server (see [Rules](rules.md)). |
 
+## Selecting servers
+
+By default, `doctor run` checks every configured server. Use `--target NAME` to check one, a comma-separated list to check several, or repeat the option. Names come from `mcph.yaml` or the file passed with `-c`. The run uses config order and checks each selected server once. Unknown names cause an error before any server is started or contacted.
+
+Here is a run from the [`acme-pack` example](https://github.com/mcp-harness-labs/mcph/tree/main/examples/acme-pack). Its config contains both `orders` and `partner`, but this run checks only `orders`:
+
+```console
+--8<-- "examples/acme-pack/outputs/10-doctor-target.txt"
+```
+
 ## How it works
 
-For each server in `mcph.yaml`, in order, `doctor`:
+For each selected server, `doctor`:
 
-1. **Starts or connects:** Launches the `stdio` server process or connects to the `http` server (which must already be running).
+1. **Starts or connects:** Launches a `stdio` or command-backed `http` server, or connects to an already running `http` server.
 2. **Completes MCP Handshake:** Notes the server name, version, and negotiated MCP protocol version.
 3. **Queries Tools:** Calls `tools/list` to retrieve tool definitions (calling no tools).
 4. **Evaluates Rules:** Runs the diagnostic rules provided by the packs listed under `extends` (see [Rules](rules.md)).
@@ -53,9 +64,9 @@ The summary line reports overall health: `All servers OK`, warning counts if pre
 
 | Exit code | When |
 |---|---|
-| `0` | Every server is OK (warnings permitted). |
-| `1` | A server failed, or, with `--strict`, warnings were reported. |
-| `2` | `mcph.yaml` is invalid, missing, or an unknown option was supplied. |
+| `0` | Every checked server is OK (warnings permitted). |
+| `1` | A checked server failed, or, with `--strict`, warnings were reported. |
+| `2` | The config is invalid or missing, the target selection is invalid, or an unknown option was supplied. |
 
 Use `--strict` in CI pipelines so that any warning fails the build:
 

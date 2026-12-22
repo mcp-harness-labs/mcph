@@ -11,7 +11,7 @@ from statistics import mean
 from typing import Any
 
 from mcph.auth_probe import AuthInfo
-from mcph.config import Config
+from mcph.config import Config, ServerConfig
 from mcph.extensions import ADD_A_PACK, LoadedPack
 from mcph.inspect import SCHEMA_VERSION
 from mcph.mcp_client import (
@@ -77,7 +77,7 @@ class ServerReport:
 
 @dataclass(frozen=True)
 class DoctorReport:
-    """The outcome of checking every configured server."""
+    """The outcome of checking the selected servers."""
 
     servers: tuple[ServerReport, ...]
     warnings: tuple[str, ...] = ()
@@ -101,8 +101,9 @@ async def run_doctor(
     *,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
     rules: Iterable[Rule] = (),
+    servers: Sequence[ServerConfig] | None = None,
 ) -> DoctorReport:
-    """Check every server in ``config``, one after another.
+    """Check ``servers`` (by default all servers in ``config``), one after another.
 
     Each server is checked against the ``rules``, which come from the packs the
     config extends (see :func:`mcph.extensions.load_extensions`); without any rule
@@ -115,7 +116,7 @@ async def run_doctor(
     settings = config.doctor.rules
     rules = tuple(rules)
     reports: list[ServerReport] = []
-    for server in config.servers:
+    for server in servers if servers is not None else config.servers:
         snapshot = error = None
         try:
             snapshot = await snapshot_server(
