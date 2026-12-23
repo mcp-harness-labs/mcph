@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "fingerprint_version": 1,
+  "key_id": "5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da",
+  "kind": "doctor_telemetry",
+  "scope": "all",
+  "run_warnings": 0,
+  "rules": [
+    {
+      "rule_id": "7f5bb8fdb01f87fb236229990fe9c4ef05f6f130699f6f5704143cf358d81a52",
+      "setting": "warn"
+    },
+    {
+      "rule_id": "0b806e991f15d5c612aee278c0f7b61ab224fe165f64df40a7c095ce6ab44030",
+      "setting": "error"
+    },
+    {
+      "rule_id": "71bc1dc84205a4d075e75c5ce303fa42a1d57965eac6f2dbf438622341a0df8d",
+      "setting": "error"
+    },
+    {
+      "rule_id": "0b3562344e25380ab97646018248ab9293fb612ff43b13a8481efb1b5bd28c3c",
+      "setting": "error"
+    },
+    {
+      "rule_id": "9f730f5bf7cabcfc5f624b5aa0c99930c45111d594beb4d1bcb98e4794d2e037",
+      "setting": "warn"
+    }
+  ],
+  "servers": [
+    {
+      "target_id": "cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d",
+      "transport": "stdio",
+      "connection": "ok",
+      "rules": [
+        {
+          "rule_id": "7f5bb8fdb01f87fb236229990fe9c4ef05f6f130699f6f5704143cf358d81a52",
+          "outcome": "ran",
+          "warnings": 1,
+          "errors": 0
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 `mcph server inspect` can export raw tool parameter JSON Schemas, machine-readable snapshots, and token metrics. Use `mcph server diff` to compare JSON snapshots offline.
 
-This page uses [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector). **Every output on this page is a file of that folder**, recorded from a real run by `record.sh`.
+The examples on this page use [`examples/inspector`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector) and [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server). Their `record.sh` scripts capture the outputs from real runs.
 
 ---
 
@@ -33,6 +33,37 @@ mcph server inspect orders --json
 ```
 
 The exported snapshot follows the versioned schema [`inspect-snapshot.schema.json`](https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json).
+
+---
+
+## Sharing redacted JSON
+
+Use the redacted telemetry format when you want to share token estimates and detect changes without sending names, descriptions, or raw schemas. Set `MCPH_REDACTION_KEY` to a randomly generated 32-byte key encoded as 64 hex characters (`openssl rand -hex 32` generates one). Keep one key per project in your secret store, reuse it across comparable runs, and make it available only to trusted jobs. Don't give it to jobs that run untrusted PR code, MCP servers, or packs. The CLI consumes it from the environment before launching a server. A missing or invalid key produces no JSON.
+
+```bash
+mcph server inspect orders --json --redact > inspect.json
+```
+
+The [inspect telemetry schema](../schemas/inspect-telemetry.schema.json) retains opaque target and tool IDs, counts, estimates from the original definitions, and boolean annotations. Input and output schema summaries count properties, required entries, and maximum nesting depth (root = 1), without following references. The keyed fingerprints can flag description and supported schema-shape changes: for example, a property rename or type change, but not an `enum`, `const`, or default change. Only local reference paths are considered. A tool rename appears as a removal and addition; changing the project key starts a new comparison series.
+
+```json
+--8<-- "examples/orders-server/outputs/17-inspect-telemetry.json"
+```
+
+### Resolve names on the runner
+
+For a local ID-to-name lookup, add `--local-lookup` with a new file in a private directory:
+
+```bash
+mcph server inspect orders --json --redact \
+  --local-lookup "$RUNNER_TEMP/inspect-names.json" > inspect.json
+```
+
+The lookup maps opaque IDs to real names under `target`, `tool`, or `rule`, as applicable. Keep it out of uploads, artifacts, caches, and shared logs. A removed item may not have a name in the current run's lookup; show its ID if you don't have the baseline lookup. Only publish resolved names if the audience may see them.
+
+Upload **only JSON stdout**. Stderr and server logs are not redacted and must not be merged into the upload. Counts, token estimates, and changes within a project remain visible in the artifact; review those before sharing.
+
+A downstream consumer should validate the artifact against the schema and compare runs only within the same project when `kind`, `key_id`, `schema_version`, and `fingerprint_version` match. For token deltas also require the same `token_estimator_version`. These formats are for telemetry consumers; `mcph server diff` and `mcph doctor diff` still read their ordinary JSON formats. For the other redacted export, see [Doctor telemetry](../doctor/export.md#share-redacted-json).
 
 ---
 

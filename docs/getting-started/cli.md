@@ -91,6 +91,8 @@ Starts or connects to each selected server, completes the handshake, lists the t
 | `--strict` | Also fails on warnings (exit `1`), for CI. |
 | `-p`, `--profile` | Shows estimated token budget breakdown for tools on each server in text output. |
 | `--json` | Emits a versioned Doctor report on stdout, even if diagnostics fail. Redirect stdout to save it. |
+| `--redact` | With `--json`, emits [redacted Doctor telemetry](../doctor/export.md#share-redacted-json) using `MCPH_REDACTION_KEY`. |
+| `--local-lookup PATH` | With `--redact`, creates a private local file mapping opaque IDs to real names. Does not overwrite an existing file. |
 
 Each rule is listed under its server: `OK` ran and found nothing, `WARN` or `ERROR` found a problem, `OFF` is switched off in `mcph.yaml`, `SKIP` could not run or was not needed (skipped rules with the same reason share a line).
 
@@ -98,7 +100,7 @@ Each rule is listed under its server: `OK` ran and found nothing, `WARN` or `ERR
 |---|---|
 | `0` | Every checked server is OK (warnings allowed). |
 | `1` | A checked server failed, or, with `--strict`, there are warnings. |
-| `2` | The config is invalid or missing, or the target selection is invalid. |
+| `2` | The config or target selection is invalid, or a redacted export could not be written. |
 
 ### `mcph doctor diff`
 
@@ -166,12 +168,14 @@ Inspects an MCP server (or `gateway` for all servers), connecting to it, listing
 | `--examples-file PATH` | Supplies a tool examples YAML file or overrides the server's `examples` path. Only with `--profile` for a single server in text or metrics output. |
 | `--metrics` | Writes [flat tool count and estimated token metrics](../inspect/export.md#exporting-token-metrics-metrics). Add `--profile` for reply-token totals. Cannot be combined with `--json` or `--schema`. |
 | `--json` | Outputs server inspection details and schemas as JSON. |
+| `--redact` | With `--json`, emits [redacted inspection telemetry](../inspect/export.md#sharing-redacted-json) using `MCPH_REDACTION_KEY`. Cannot be combined with `--schema`. |
+| `--local-lookup PATH` | With `--redact`, creates a private local file mapping opaque IDs to real names. Does not overwrite an existing file. |
 | `--schema` | Outputs only the input JSON schemas of the tools. |
 | `--timeout SECONDS` | Seconds to wait for the server to start and answer, at least `0.1` (default: `30`). |
 
 For an `http` server with `command:`, `mcph` saves the server's stdout and stderr to `.mcph/logs/<server>/<timestamp>-<id>.log` next to the config, even on a failed startup. The path is printed to stderr, so `--json` still writes only JSON to stdout.
 
-Exits with `0` on success (failed profile samples are informational), `1` if the server fails to start or list tools, and `2` if the configuration or profiling file is invalid or `SERVER` is unknown.
+Exits with `0` on success (failed profile samples are informational), `1` if the server fails to start or list tools, and `2` for invalid inputs or if a redacted export could not be written.
 
 ### `mcph server diff`
 

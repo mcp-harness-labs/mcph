@@ -1,0 +1,182 @@
+{
+  "$defs": {
+    "Outcome": {
+      "description": "What happened to a rule on one server.",
+      "enum": [
+        "ran",
+        "off",
+        "skipped"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "RuleDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "setting": {
+          "enum": [
+            "error",
+            "warn",
+            "off"
+          ],
+          "title": "Setting",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "setting"
+      ],
+      "title": "RuleDefinition",
+      "type": "object"
+    },
+    "RuleTelemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "warnings": {
+          "minimum": 0,
+          "title": "Warnings",
+          "type": "integer"
+        },
+        "errors": {
+          "minimum": 0,
+          "title": "Errors",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule_id",
+        "outcome",
+        "warnings",
+        "errors"
+      ],
+      "title": "RuleTelemetry",
+      "type": "object"
+    },
+    "ServerTelemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "stdio",
+            "http"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "connection": {
+          "enum": [
+            "ok",
+            "failed",
+            "timeout"
+          ],
+          "title": "Connection",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RuleTelemetry"
+          },
+          "title": "Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_id",
+        "transport",
+        "connection",
+        "rules"
+      ],
+      "title": "ServerTelemetry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "fingerprint_version": {
+      "const": 1,
+      "title": "Fingerprint Version",
+      "type": "integer"
+    },
+    "key_id": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "doctor_telemetry",
+      "title": "Kind",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "selected"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "run_warnings": {
+      "minimum": 0,
+      "title": "Run Warnings",
+      "type": "integer"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleDefinition"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "servers": {
+      "items": {
+        "$ref": "#/$defs/ServerTelemetry"
+      },
+      "title": "Servers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "fingerprint_version",
+    "key_id",
+    "kind",
+    "scope",
+    "run_warnings",
+    "rules",
+    "servers"
+  ],
+  "title": "DoctorTelemetry",
+  "type": "object"
+}

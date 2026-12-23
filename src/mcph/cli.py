@@ -3,7 +3,7 @@ import asyncio
 import os
 import sys
 import time
-from contextlib import nullcontext, redirect_stdout
+from contextlib import contextmanager, nullcontext, redirect_stdout
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import partial
@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated, TypeGuard
 
 import typer
+from pydantic import ValidationError
 
 from mcph import __version__
 from mcph.auth_probe import probe_auth
@@ -123,6 +124,7 @@ from mcph.scaffold import (
     write_config,
 )
 from mcph.server_process import managed_server_process
+from mcph.telemetry import DoctorTelemetry, InspectTelemetry, TelemetryError, TelemetryExport
 from mcph.token_store import TokenStore, TokenStoreError
 from mcph.tool_examples import (
     ReplySample,
@@ -279,6 +281,61 @@ def doctor_group(ctx: typer.Context, config: ConfigOption = None) -> None:
     pass
 
 
+RedactOption = Annotated[
+    bool, typer.Option("--redact", help="With --json, export only opaque IDs and statistics for sharing.")
+]
+LocalLookupOption = Annotated[
+    Path | None,
+    typer.Option("--local-lookup", help="With --redact, write a private ID-to-name lookup to a new local file."),
+]
+
+
+def _telemetry_or_exit(json_output: bool, redact: bool, lookup: Path | None) -> TelemetryExport | None:
+    if redact and not json_output:
+        typer.echo("Error: --redact requires --json.", err=True)
+        raise typer.Exit(2)
+    if lookup is not None and not redact:
+        typer.echo("Error: --local-lookup requires --redact.", err=True)
+        raise typer.Exit(2)
+    if not redact:
+        return None
+    try:
+        return TelemetryExport.from_env(lookup)
+    except TelemetryError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
+
+
+@contextmanager
+def _reserve_telemetry_stdout():
+    """Keep Python prints and inherited subprocess stdout out of the artifact."""
+    stdout = sys.stdout
+    stdout.flush()
+    saved = os.dup(1)
+    try:
+        os.dup2(2, 1)
+        try:
+            with redirect_stdout(sys.stderr):
+                yield
+        finally:
+            try:
+                stdout.flush()
+            finally:
+                os.dup2(saved, 1)
+    finally:
+        os.close(saved)
+
+
+def _emit_telemetry(export: TelemetryExport, artifact: DoctorTelemetry | InspectTelemetry) -> None:
+    text = artifact.model_dump_json(indent=2)
+    try:
+        export.write_lookup()
+    except TelemetryError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(text)
+
+
 @doctor_app.command()
 def run(
     ctx: typer.Context,
@@ -315,6 +372,8 @@ def run(
     json_output: Annotated[
         bool, typer.Option("--json", help="Emit a versioned Doctor JSON report on stdout.")
     ] = False,
+    redact: RedactOption = False,
+    local_lookup: LocalLookupOption = None,
     config: ConfigOption = None,
 ) -> None:
     """Check that the configured MCP servers respond.
@@ -325,8 +384,12 @@ def run(
     Exits with 1 if a server fails (or, with --strict, has warnings), and with 2
     if the config or target selection is invalid.
     """
+    export = _telemetry_or_exit(json_output, redact, local_lookup)
     # Pack imports and rules can print; reserve stdout for the report in JSON mode.
-    with (redirect_stdout(sys.stderr) if json_output else nullcontext()):
+    output = _reserve_telemetry_stdout() if export is not None else (
+        redirect_stdout(sys.stderr) if json_output else nullcontext()
+    )
+    with output:
         config_obj = _load_config_or_exit(ctx)
         servers = config_obj.servers
         if target:
@@ -340,9 +403,15 @@ def run(
         report = asyncio.run(
             run_doctor(config_obj, rules=registry.rules, timeout=timeout, servers=servers)
         )
-    if json_output:
-        artifact = build_doctor_json_report(report, config_obj, registry.packs)
-        typer.echo(artifact.model_dump_json(indent=2))
+    if export is not None:
+        try:
+            artifact = export.doctor(build_doctor_json_report(report, config_obj, registry.packs), selected=bool(target))
+        except ValidationError:
+            typer.echo("Error: cannot build redacted Doctor JSON.", err=True)
+            raise typer.Exit(2) from None
+        _emit_telemetry(export, artifact)
+    elif json_output:
+        typer.echo(build_doctor_json_report(report, config_obj, registry.packs).model_dump_json(indent=2))
     else:
         typer.echo(format_report(report, config_path=config_obj.path, profile=profile))
     raise typer.Exit(0 if report.passed(strict=strict) else 1)
@@ -737,6 +806,8 @@ def inspect(
             help="Output server inspection details and schemas as JSON.",
         ),
     ] = False,
+    redact: RedactOption = False,
+    local_lookup: LocalLookupOption = None,
     metrics_output: Annotated[
         bool,
         typer.Option("--metrics", help="Output tool count and estimated tokens as plain-text metrics."),
@@ -764,6 +835,11 @@ def inspect(
     if examples_file is not None and (not profile or json_output or schema_only or server == "gateway"):
         typer.echo("Error: --examples-file requires --profile in text or metrics output for a single server.", err=True)
         raise typer.Exit(2)
+    if redact and schema_only:
+        typer.echo("Error: --redact cannot be combined with --schema.", err=True)
+        raise typer.Exit(2)
+    export = _telemetry_or_exit(json_output, redact, local_lookup)
+    gateway_tools: list[tuple[str, str, ToolInfo]] = []
 
     async def _inspect_single(
         target: ServerConfig, base_dir: Path
@@ -811,16 +887,17 @@ def inspect(
                     if len(config_obj.servers) > 1
                     else tool.name
                 )
-                all_tools.append(
-                    ToolInfo(
-                        name=prefixed_name,
-                        description=tool.description,
-                        title=tool.title,
-                        input_schema=tool.input_schema,
-                        output_schema=tool.output_schema,
-                        annotations=tool.annotations,
-                    )
+                visible_tool = ToolInfo(
+                    name=prefixed_name,
+                    description=tool.description,
+                    title=tool.title,
+                    input_schema=tool.input_schema,
+                    output_schema=tool.output_schema,
+                    annotations=tool.annotations,
                 )
+                all_tools.append(visible_tool)
+                if export is not None:
+                    gateway_tools.append((s.name, tool.name, visible_tool))
         elapsed = time.perf_counter() - started
         return ServerSnapshot(
             server_name="gateway",
@@ -832,23 +909,42 @@ def inspect(
         )
 
     response_profile: dict[str, list[ReplySample]] | None = None
+    direct = False
     try:
-        if server == "gateway":
-            config_obj = _load_config_or_exit(ctx)
-            snapshot = asyncio.run(_inspect_gateway(config_obj))
-        else:
-            target_server, base_dir = _server_target_or_exit(ctx, server)
-            snapshot, response_profile = asyncio.run(_inspect_single(target_server, base_dir))
+        with (_reserve_telemetry_stdout() if export is not None else nullcontext()):
+            if server == "gateway":
+                config_obj = _load_config_or_exit(ctx)
+                snapshot = asyncio.run(_inspect_gateway(config_obj))
+            else:
+                target_server, base_dir = _server_target_or_exit(ctx, server)
+                direct = isinstance(target_server, DirectHttpServer)
+                snapshot, response_profile = asyncio.run(_inspect_single(target_server, base_dir))
     except ServerError as exc:
-        typer.echo(f"Error: {exc.message}", err=True)
-        if exc.stderr_tail:
-            typer.echo(exc.stderr_tail, err=True)
+        if export is not None:
+            typer.echo("Error: could not inspect the target.", err=True)
+        else:
+            typer.echo(f"Error: {exc.message}", err=True)
+            if exc.stderr_tail:
+                typer.echo(exc.stderr_tail, err=True)
         raise typer.Exit(1) from None
     except ToolExampleError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(2) from None
 
-    if metrics_output:
+    if export is not None:
+        try:
+            if server == "gateway":
+                artifact = export.inspect("gateway", server, "gateway", snapshot.tools_tokens, gateway_tools)
+            else:
+                artifact = export.inspect(
+                    "direct" if direct else "configured", server, target_server.transport, snapshot.tools_tokens,
+                    ((server, tool.name, tool) for tool in snapshot.tools),
+                )
+        except (ValidationError, RecursionError):
+            typer.echo("Error: cannot build redacted inspection JSON.", err=True)
+            raise typer.Exit(2) from None
+        _emit_telemetry(export, artifact)
+    elif metrics_output:
         metrics, warnings = format_server_inspect_metrics(snapshot, response_profile)
         for warning in warnings:
             typer.echo(f"Warning: {warning}", err=True)

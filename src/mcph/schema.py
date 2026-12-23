@@ -12,6 +12,7 @@ from mcph.eval.json_report import report_json_schema
 from mcph.eval.suite import suite_json_schema
 from mcph.extensions.pack import pack_manifest_json_schema
 from mcph.inspect import inspect_diff_json_schema, inspect_snapshot_json_schema
+from mcph.telemetry import doctor_telemetry_json_schema, inspect_telemetry_json_schema
 from mcph.tool_examples import examples_json_schema
 from mcph.trace.schema import event_json_schema
 
@@ -38,6 +39,8 @@ SCHEMAS: dict[str, Callable[[], dict[str, Any]]] = {
     "inspect-snapshot.schema.json": inspect_snapshot_json_schema,
     "inspect-diff.schema.json": inspect_diff_json_schema,
     "doctor-report.schema.json": doctor_report_json_schema,
+    "inspect-telemetry.schema.json": inspect_telemetry_json_schema,
+    "doctor-telemetry.schema.json": doctor_telemetry_json_schema,
 }
 
 

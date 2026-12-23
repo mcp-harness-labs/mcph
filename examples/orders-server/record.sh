@@ -44,10 +44,17 @@ record_doctor_diff() {
     } > outputs/16-doctor-diff.txt
 }
 
-if [[ "${1:-}" == --doctor-diff-only ]]; then
-    record_doctor_diff
-    exit $?
-fi
+record_redacted_exports() {
+    # A public fixture key for this example only. Never reuse it for a real project.
+    local -x MCPH_REDACTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    mcph server inspect orders --json --redact > outputs/17-inspect-telemetry.json &&
+        mcph doctor run --json --redact > outputs/18-doctor-telemetry.json
+}
+
+case "${1:-}" in
+    --doctor-diff-only) record_doctor_diff; exit $? ;;
+    --redacted-only) record_redacted_exports; exit $? ;;
+esac
 
 init 1-init-node.txt --server-cmd "node dist/server.js"
 init 2-init-python.txt --server-cmd "python src/server.py"
@@ -63,4 +70,4 @@ record 10-config-typo.txt mcph -c invalid-typo.yaml doctor run
 record 11-config-many.txt mcph -c invalid-many.yaml doctor run
 record 12-config-unknown-rule.txt mcph -c invalid-unknown-rule.yaml doctor run
 record 13-config-bad-severity.txt mcph -c invalid-severity.yaml doctor run
-record_doctor_diff
+record_doctor_diff && record_redacted_exports

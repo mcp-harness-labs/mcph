@@ -8,6 +8,22 @@ Use `--json` and shell redirection, just like `mcph server inspect --json`. Add 
 
 The versioned [Doctor report schema](https://mcp-harness-labs.github.io/mcph/latest/schemas/doctor-report.schema.json) includes the effective rule inventory (rule ID, severity or `off`, pack and version), configured servers with transport and connection status, per-server rule outcomes and findings, and run-wide warnings. JSON omits raw connection errors, server stderr, OAuth challenges and details from uncaught rule exceptions. Review reports before sharing: finding messages and skip reasons can still contain server- or pack-provided text.
 
+## Share redacted JSON
+
+If a CI service only needs to compare results, use `--json --redact`. Set a project-specific `MCPH_REDACTION_KEY` as described in [Sharing redacted JSON](../inspect/export.md#sharing-redacted-json). You can optionally pass `--local-lookup PATH` to resolve opaque IDs on the runner without sharing the lookup.
+
+```bash
+mcph doctor run --json --redact > doctor.json
+```
+
+The [Doctor telemetry schema](../schemas/doctor-telemetry.schema.json) includes opaque target and rule IDs, connection and rule outcomes, effective severities, and warning/error counts. It omits names, finding messages, skip reasons, and run warning text. A report made with `--target` has `scope: "selected"`; targets not checked are not removals. Doctor still emits the artifact when diagnostics fail with exit `1`. Invalid inputs or a failed export produce no JSON.
+
+```json
+--8<-- "examples/orders-server/outputs/18-doctor-telemetry.json"
+```
+
+Share only the JSON artifact. Stderr, server logs, and the local lookup are not redacted. The local `doctor diff` command reads ordinary Doctor reports, not redacted telemetry.
+
 ## Compare two reports
 
 From the [orders-server example](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server), capture a baseline with [mcph.yaml](https://github.com/mcp-harness-labs/mcph/blob/main/examples/orders-server/mcph.yaml), then run again with [rules.yaml](https://github.com/mcp-harness-labs/mcph/blob/main/examples/orders-server/rules.yaml), which makes the naming rule an error:
