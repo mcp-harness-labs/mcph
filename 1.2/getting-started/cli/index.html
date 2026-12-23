@@ -2672,7 +2672,7 @@
 
 <span class="go"> Usage: mcph [OPTIONS] COMMAND [ARGS]...</span>
 
-<span class="go"> MCP Harness (1.2.0) — diagnostics, real-client proxy, and scored agent evals</span>
+<span class="go"> MCP Harness (1.2.1) — diagnostics, real-client proxy, and scored agent evals</span>
 <span class="go"> for MCP servers.</span>
 
 <span class="go">╭─ Options ────────────────────────────────────────────────────────────────────╮</span>
@@ -2917,6 +2917,14 @@
 <td><code>--json</code></td>
 <td>Emits a versioned Doctor report on stdout, even if diagnostics fail. Redirect stdout to save it.</td>
 </tr>
+<tr>
+<td><code>--redact</code></td>
+<td>With <code>--json</code>, emits <a href="../../doctor/export/#share-redacted-json">redacted Doctor telemetry</a> using <code>MCPH_REDACTION_KEY</code>.</td>
+</tr>
+<tr>
+<td><code>--local-lookup PATH</code></td>
+<td>With <code>--redact</code>, creates a private local file mapping opaque IDs to real names. Does not overwrite an existing file.</td>
+</tr>
 </tbody>
 </table>
 <p>Each rule is listed under its server: <code>OK</code> ran and found nothing, <code>WARN</code> or <code>ERROR</code> found a problem, <code>OFF</code> is switched off in <code>mcph.yaml</code>, <code>SKIP</code> could not run or was not needed (skipped rules with the same reason share a line).</p>
@@ -2938,7 +2946,7 @@
 </tr>
 <tr>
 <td><code>2</code></td>
-<td>The config is invalid or missing, or the target selection is invalid.</td>
+<td>The config or target selection is invalid, or a redacted export could not be written.</td>
 </tr>
 </tbody>
 </table>
@@ -3024,6 +3032,14 @@
 <td>Outputs server inspection details and schemas as JSON.</td>
 </tr>
 <tr>
+<td><code>--redact</code></td>
+<td>With <code>--json</code>, emits <a href="../../inspect/export/#sharing-redacted-json">redacted inspection telemetry</a> using <code>MCPH_REDACTION_KEY</code>. Cannot be combined with <code>--schema</code>.</td>
+</tr>
+<tr>
+<td><code>--local-lookup PATH</code></td>
+<td>With <code>--redact</code>, creates a private local file mapping opaque IDs to real names. Does not overwrite an existing file.</td>
+</tr>
+<tr>
 <td><code>--schema</code></td>
 <td>Outputs only the input JSON schemas of the tools.</td>
 </tr>
@@ -3034,7 +3050,7 @@
 </tbody>
 </table>
 <p>For an <code>http</code> server with <code>command:</code>, <code>mcph</code> saves the server's stdout and stderr to <code>.mcph/logs/&lt;server&gt;/&lt;timestamp&gt;-&lt;id&gt;.log</code> next to the config, even on a failed startup. The path is printed to stderr, so <code>--json</code> still writes only JSON to stdout.</p>
-<p>Exits with <code>0</code> on success (failed profile samples are informational), <code>1</code> if the server fails to start or list tools, and <code>2</code> if the configuration or profiling file is invalid or <code>SERVER</code> is unknown.</p>
+<p>Exits with <code>0</code> on success (failed profile samples are informational), <code>1</code> if the server fails to start or list tools, and <code>2</code> for invalid inputs or if a redacted export could not be written.</p>
 <h3 id="mcph-server-diff"><code>mcph server diff</code><a class="headerlink" href="#mcph-server-diff" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>mcph server diff [OPTIONS] BASE HEAD
 </code></pre></div>

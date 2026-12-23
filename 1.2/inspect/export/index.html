@@ -865,6 +865,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sharing-redacted-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing redacted JSON
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sharing redacted JSON">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resolve-names-on-the-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resolve names on the runner
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exporting-token-metrics-metrics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2156,6 +2184,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sharing-redacted-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing redacted JSON
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sharing redacted JSON">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resolve-names-on-the-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resolve names on the runner
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exporting-token-metrics-metrics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2238,7 +2294,7 @@
 
 <h1 id="schema-export-snapshots">Schema Export &amp; Snapshots<a class="headerlink" href="#schema-export-snapshots" title="Permanent link">&para;</a></h1>
 <p><code>mcph server inspect</code> can export raw tool parameter JSON Schemas, machine-readable snapshots, and token metrics. Use <code>mcph server diff</code> to compare JSON snapshots offline.</p>
-<p>This page uses <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector"><code>examples/inspector</code></a>. <strong>Every output on this page is a file of that folder</strong>, recorded from a real run by <code>record.sh</code>.</p>
+<p>The examples on this page use <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/inspector"><code>examples/inspector</code></a> and <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server"><code>examples/orders-server</code></a>. Their <code>record.sh</code> scripts capture the outputs from real runs.</p>
 <hr />
 <h2 id="exporting-tool-input-schemas-schema">Exporting tool input schemas (<code>--schema</code>)<a class="headerlink" href="#exporting-tool-input-schemas-schema" title="Permanent link">&para;</a></h2>
 <p>To extract raw tool JSON Schemas for documentation, validation, or piping to <code>jq</code>:</p>
@@ -2461,6 +2517,106 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>The exported snapshot follows the versioned schema <a href="https://mcp-harness-labs.github.io/mcph/latest/schemas/inspect-snapshot.schema.json"><code>inspect-snapshot.schema.json</code></a>.</p>
+<hr />
+<h2 id="sharing-redacted-json">Sharing redacted JSON<a class="headerlink" href="#sharing-redacted-json" title="Permanent link">&para;</a></h2>
+<p>Use the redacted telemetry format when you want to share token estimates and detect changes without sending names, descriptions, or raw schemas. Set <code>MCPH_REDACTION_KEY</code> to a randomly generated 32-byte key encoded as 64 hex characters (<code>openssl rand -hex 32</code> generates one). Keep one key per project in your secret store, reuse it across comparable runs, and make it available only to trusted jobs. Don't give it to jobs that run untrusted PR code, MCP servers, or packs. The CLI consumes it from the environment before launching a server. A missing or invalid key produces no JSON.</p>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span>orders<span class="w"> </span>--json<span class="w"> </span>--redact<span class="w"> </span>&gt;<span class="w"> </span>inspect.json
+</code></pre></div>
+<p>The <a href="../../schemas/inspect-telemetry.schema.json">inspect telemetry schema</a> retains opaque target and tool IDs, counts, estimates from the original definitions, and boolean annotations. Input and output schema summaries count properties, required entries, and maximum nesting depth (root = 1), without following references. The keyed fingerprints can flag description and supported schema-shape changes: for example, a property rename or type change, but not an <code>enum</code>, <code>const</code>, or default change. Only local reference paths are considered. A tool rename appears as a removal and addition; changing the project key starts a new comparison series.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fingerprint_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"key_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inspect_telemetry"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"token_estimator_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"target_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"transport"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tools_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tools_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">183</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"tool_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3bede0400dc7964d70d8b27bbdc19c24df76c9b07439b3507c32e9a78f1d3f95"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"target_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"estimated_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">61</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"description_fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"58c40e5fbf515cb80daa75d4609e7fc3974cebf599226ba3e2cd913a570b72d9"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"30512099b2ebd4ea84e0915db2f9fa77e6aa547ac75a8c4abb31626a3601d641"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"output_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9827aac1098b4fa93b388c76c6328e0a8022b765944ecaa48ebf03501909a0d2"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"annotations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"read_only_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"destructive_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"idempotent_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"open_world_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"tool_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6868511469e2e2defc48b8ba38285916df6e759b4d4ee93e39c4789e7273d0de"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"target_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"estimated_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">63</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"description_fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f51b9eb017181d365e51373e407f94e85e5620c59c03e26015422d2e15981a35"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e8ec96d0210984cf2297322a7d470fbeade976149c61bd24dc0fb47b839f8558"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"output_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5ba0f0819a9c528119f55ccc4ed5f407b9f0e19606bb5037007eca355a9a08d3"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"annotations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"read_only_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"destructive_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"idempotent_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"open_world_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"tool_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"31876888d4dcc65e05e2183d24c3b753839cd17ff0a2e66678ba437b1368120c"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"target_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"estimated_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">59</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"description_fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"167cf02123893af9e0dce10bb33cd4fd83eeb3cd14c8c29b03b7789f7dc30226"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"586a0ba407ccfbfe8ba8fba821fb035fa52df4902b606d6688b6902bd17e0f83"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"output_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e162ca196fcd587d16769fe60dc1dd34d3e6bd692a3e60777aca12ba18b5e9c8"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"max_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"annotations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"read_only_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"destructive_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"idempotent_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"open_world_hint"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="resolve-names-on-the-runner">Resolve names on the runner<a class="headerlink" href="#resolve-names-on-the-runner" title="Permanent link">&para;</a></h3>
+<p>For a local ID-to-name lookup, add <code>--local-lookup</code> with a new file in a private directory:</p>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>server<span class="w"> </span>inspect<span class="w"> </span>orders<span class="w"> </span>--json<span class="w"> </span>--redact<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--local-lookup<span class="w"> </span><span class="s2">"</span><span class="nv">$RUNNER_TEMP</span><span class="s2">/inspect-names.json"</span><span class="w"> </span>&gt;<span class="w"> </span>inspect.json
+</code></pre></div>
+<p>The lookup maps opaque IDs to real names under <code>target</code>, <code>tool</code>, or <code>rule</code>, as applicable. Keep it out of uploads, artifacts, caches, and shared logs. A removed item may not have a name in the current run's lookup; show its ID if you don't have the baseline lookup. Only publish resolved names if the audience may see them.</p>
+<p>Upload <strong>only JSON stdout</strong>. Stderr and server logs are not redacted and must not be merged into the upload. Counts, token estimates, and changes within a project remain visible in the artifact; review those before sharing.</p>
+<p>A downstream consumer should validate the artifact against the schema and compare runs only within the same project when <code>kind</code>, <code>key_id</code>, <code>schema_version</code>, and <code>fingerprint_version</code> match. For token deltas also require the same <code>token_estimator_version</code>. These formats are for telemetry consumers; <code>mcph server diff</code> and <code>mcph doctor diff</code> still read their ordinary JSON formats. For the other redacted export, see <a href="../../doctor/export/#share-redacted-json">Doctor telemetry</a>.</p>
 <hr />
 <h2 id="exporting-token-metrics-metrics">Exporting token metrics (<code>--metrics</code>)<a class="headerlink" href="#exporting-token-metrics-metrics" title="Permanent link">&para;</a></h2>
 <p>Use <code>--metrics</code> for a plain-text report with one <code>key value</code> pair per line: tool count, total estimated definition tokens, and one definition-token value per tool. This does not run any tools. Add <code>--profile</code> to run examples marked <code>profile: true</code> and include the summed estimated reply tokens for the server and each sampled tool:</p>

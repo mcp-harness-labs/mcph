@@ -1053,6 +1053,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#share-redacted-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Share redacted JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compare-two-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2084,6 +2095,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#share-redacted-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Share redacted JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compare-two-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2119,6 +2141,58 @@
 <h2 id="save-a-json-report">Save a JSON report<a class="headerlink" href="#save-a-json-report" title="Permanent link">&para;</a></h2>
 <p>Use <code>--json</code> and shell redirection, just like <code>mcph server inspect --json</code>. Add <a href="../checks/#selecting-servers"><code>--target</code></a> to include only the servers you check. Doctor still exits with <code>1</code> for failed diagnostics (including warnings with <code>--strict</code>), but emits the report. Invalid configuration or target selection exits with <code>2</code> without a report. <code>--profile</code> is for text output only.</p>
 <p>The versioned <a href="https://mcp-harness-labs.github.io/mcph/latest/schemas/doctor-report.schema.json">Doctor report schema</a> includes the effective rule inventory (rule ID, severity or <code>off</code>, pack and version), configured servers with transport and connection status, per-server rule outcomes and findings, and run-wide warnings. JSON omits raw connection errors, server stderr, OAuth challenges and details from uncaught rule exceptions. Review reports before sharing: finding messages and skip reasons can still contain server- or pack-provided text.</p>
+<h2 id="share-redacted-json">Share redacted JSON<a class="headerlink" href="#share-redacted-json" title="Permanent link">&para;</a></h2>
+<p>If a CI service only needs to compare results, use <code>--json --redact</code>. Set a project-specific <code>MCPH_REDACTION_KEY</code> as described in <a href="../../inspect/export/#sharing-redacted-json">Sharing redacted JSON</a>. You can optionally pass <code>--local-lookup PATH</code> to resolve opaque IDs on the runner without sharing the lookup.</p>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>doctor<span class="w"> </span>run<span class="w"> </span>--json<span class="w"> </span>--redact<span class="w"> </span>&gt;<span class="w"> </span>doctor.json
+</code></pre></div>
+<p>The <a href="../../schemas/doctor-telemetry.schema.json">Doctor telemetry schema</a> includes opaque target and rule IDs, connection and rule outcomes, effective severities, and warning/error counts. It omits names, finding messages, skip reasons, and run warning text. A report made with <code>--target</code> has <code>scope: "selected"</code>; targets not checked are not removals. Doctor still emits the artifact when diagnostics fail with exit <code>1</code>. Invalid inputs or a failed export produce no JSON.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fingerprint_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"key_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doctor_telemetry"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"all"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"run_warnings"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7f5bb8fdb01f87fb236229990fe9c4ef05f6f130699f6f5704143cf358d81a52"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"setting"</span><span class="p">:</span><span class="w"> </span><span class="s2">"warn"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0b806e991f15d5c612aee278c0f7b61ab224fe165f64df40a7c095ce6ab44030"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"setting"</span><span class="p">:</span><span class="w"> </span><span class="s2">"error"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"71bc1dc84205a4d075e75c5ce303fa42a1d57965eac6f2dbf438622341a0df8d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"setting"</span><span class="p">:</span><span class="w"> </span><span class="s2">"error"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0b3562344e25380ab97646018248ab9293fb612ff43b13a8481efb1b5bd28c3c"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"setting"</span><span class="p">:</span><span class="w"> </span><span class="s2">"error"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9f730f5bf7cabcfc5f624b5aa0c99930c45111d594beb4d1bcb98e4794d2e037"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"setting"</span><span class="p">:</span><span class="w"> </span><span class="s2">"warn"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"target_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"transport"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"connection"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"rule_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7f5bb8fdb01f87fb236229990fe9c4ef05f6f130699f6f5704143cf358d81a52"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ran"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"warnings"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"errors"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Share only the JSON artifact. Stderr, server logs, and the local lookup are not redacted. The local <code>doctor diff</code> command reads ordinary Doctor reports, not redacted telemetry.</p>
 <h2 id="compare-two-reports">Compare two reports<a class="headerlink" href="#compare-two-reports" title="Permanent link">&para;</a></h2>
 <p>From the <a href="https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server">orders-server example</a>, capture a baseline with <a href="https://github.com/mcp-harness-labs/mcph/blob/main/examples/orders-server/mcph.yaml">mcph.yaml</a>, then run again with <a href="https://github.com/mcp-harness-labs/mcph/blob/main/examples/orders-server/rules.yaml">rules.yaml</a>, which makes the naming rule an error:</p>
 <div class="highlight"><pre><span></span><code>mcph<span class="w"> </span>doctor<span class="w"> </span>run<span class="w"> </span>--json<span class="w"> </span>&gt;<span class="w"> </span>base.json
