@@ -1,0 +1,238 @@
+{
+  "$defs": {
+    "Annotations": {
+      "additionalProperties": false,
+      "properties": {
+        "read_only_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Read Only Hint"
+        },
+        "destructive_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Destructive Hint"
+        },
+        "idempotent_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Idempotent Hint"
+        },
+        "open_world_hint": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Open World Hint"
+        }
+      },
+      "required": [
+        "read_only_hint",
+        "destructive_hint",
+        "idempotent_hint",
+        "open_world_hint"
+      ],
+      "title": "Annotations",
+      "type": "object"
+    },
+    "SchemaStats": {
+      "additionalProperties": false,
+      "properties": {
+        "fingerprint": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "properties": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "Properties"
+        },
+        "required": {
+          "minimum": 0,
+          "title": "Required",
+          "type": "integer"
+        },
+        "max_depth": {
+          "minimum": 0,
+          "title": "Max Depth",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "properties",
+        "required",
+        "max_depth"
+      ],
+      "title": "SchemaStats",
+      "type": "object"
+    },
+    "ToolTelemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "tool_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Tool Id",
+          "type": "string"
+        },
+        "target_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "estimated_tokens": {
+          "minimum": 0,
+          "title": "Estimated Tokens",
+          "type": "integer"
+        },
+        "description_fingerprint": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description Fingerprint"
+        },
+        "input_schema": {
+          "$ref": "#/$defs/SchemaStats"
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SchemaStats"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "annotations": {
+          "$ref": "#/$defs/Annotations"
+        }
+      },
+      "required": [
+        "tool_id",
+        "target_id",
+        "estimated_tokens",
+        "description_fingerprint",
+        "input_schema",
+        "output_schema",
+        "annotations"
+      ],
+      "title": "ToolTelemetry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "fingerprint_version": {
+      "const": 1,
+      "title": "Fingerprint Version",
+      "type": "integer"
+    },
+    "key_id": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "inspect_telemetry",
+      "title": "Kind",
+      "type": "string"
+    },
+    "token_estimator_version": {
+      "const": 1,
+      "title": "Token Estimator Version",
+      "type": "integer"
+    },
+    "target_id": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Target Id",
+      "type": "string"
+    },
+    "transport": {
+      "enum": [
+        "stdio",
+        "http",
+        "gateway"
+      ],
+      "title": "Transport",
+      "type": "string"
+    },
+    "tools_count": {
+      "minimum": 0,
+      "title": "Tools Count",
+      "type": "integer"
+    },
+    "tools_tokens": {
+      "minimum": 0,
+      "title": "Tools Tokens",
+      "type": "integer"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/ToolTelemetry"
+      },
+      "title": "Tools",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "fingerprint_version",
+    "key_id",
+    "kind",
+    "token_estimator_version",
+    "target_id",
+    "transport",
+    "tools_count",
+    "tools_tokens",
+    "tools"
+  ],
+  "title": "InspectTelemetry",
+  "type": "object"
+}

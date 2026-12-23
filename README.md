@@ -128,6 +128,8 @@ mcph server diff base.json head.json
 
 Add `--strict` to fail CI with exit status `1` if any tool definition changed. The diff is still printed, including with `--json`.
 
+To share stats without sending names or raw schemas, run `mcph server inspect orders --json --redact` with a project key in `MCPH_REDACTION_KEY`. Doctor also supports `--json --redact`. See [Sharing redacted JSON](https://mcp-harness-labs.github.io/mcph/latest/inspect/export/#sharing-redacted-json).
+
 For direct regression checks without a model, point a server's `examples` setting at a YAML file and run `mcph server example check orders`. Use `mcph server example capture orders --output-dir ./captures` to save actual replies for review (add `--force` to replace existing captures). `inspect orders --profile` also measures response size, estimated reply tokens, and latency for cases explicitly marked `profile: true`. Mark only calls that are safe to rerun.
 
 For a running Streamable HTTP server, use its URL instead of a name, with no `mcph.yaml` needed: `mcph server inspect "$MCP_URL" --profile`. Add `--examples-file tool-examples.yaml` to profile replies. Direct example checks and captures take the same URL with `--file tool-examples.yaml`, and the proxy takes `--target "$MCP_URL"`. If the endpoint advertises supported browser OAuth, sign in once with `mcph server login "$MCP_URL"`.

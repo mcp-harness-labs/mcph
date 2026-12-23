@@ -81,6 +81,8 @@ def test_generate_schemas_returns_all_expected_schemas():
         "inspect-snapshot.schema.json",
         "inspect-diff.schema.json",
         "doctor-report.schema.json",
+        "inspect-telemetry.schema.json",
+        "doctor-telemetry.schema.json",
     }
 
 
@@ -157,6 +159,15 @@ def test_eval_suite_schema_validates_all_example_suites(suite_path: Path):
 def test_tool_examples_schema_validates_the_inspector_example():
     data = yaml.safe_load((EXAMPLES_DIR / "inspector" / "tool-examples.yaml").read_text(encoding="utf-8"))
     validate(instance=data, schema=SCHEMAS["tool-examples.schema.json"]())
+
+
+@pytest.mark.parametrize(("filename", "example"), [
+    ("inspect-telemetry.schema.json", "17-inspect-telemetry.json"),
+    ("doctor-telemetry.schema.json", "18-doctor-telemetry.json"),
+])
+def test_telemetry_schemas_validate_recorded_examples(filename, example):
+    instance = json.loads((EXAMPLES_DIR / "orders-server" / "outputs" / example).read_text(encoding="utf-8"))
+    validate(instance, SCHEMAS[filename]())
 
 
 def test_eval_report_diff_schema_validates_the_recorded_example():
@@ -240,4 +251,6 @@ def test_docs_hook_includes_all_schemas():
         "schemas/inspect-snapshot.schema.json",
         "schemas/inspect-diff.schema.json",
         "schemas/doctor-report.schema.json",
+        "schemas/inspect-telemetry.schema.json",
+        "schemas/doctor-telemetry.schema.json",
     }

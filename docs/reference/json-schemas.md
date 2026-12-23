@@ -14,6 +14,8 @@ Use these schemas to validate mcph configuration files and machine-readable outp
 | [`doctor-report.schema.json`](../schemas/doctor-report.schema.json) | A diagnostic report written by `mcph doctor run --json`. | [Save a JSON report](../doctor/export.md#save-a-json-report) |
 | [`inspect-snapshot.schema.json`](../schemas/inspect-snapshot.schema.json) | A server inspection snapshot written by `mcph server inspect --json`. | [Exporting full inspection metadata](../inspect/export.md#exporting-full-inspection-metadata-json) |
 | [`inspect-diff.schema.json`](../schemas/inspect-diff.schema.json) | A comparison of two inspection snapshots written by `mcph server diff --json`. | [Machine-readable diff export](../inspect/export.md#machine-readable-diff-export-json) |
+| [`inspect-telemetry.schema.json`](../schemas/inspect-telemetry.schema.json) | Redacted statistics and change fingerprints from `mcph server inspect --json --redact`. | [Sharing redacted JSON](../inspect/export.md#sharing-redacted-json) |
+| [`doctor-telemetry.schema.json`](../schemas/doctor-telemetry.schema.json) | Redacted diagnostic outcomes from `mcph doctor run --json --redact`. | [Share redacted JSON](../doctor/export.md#share-redacted-json) |
 
 ## Latest or pinned URLs
 

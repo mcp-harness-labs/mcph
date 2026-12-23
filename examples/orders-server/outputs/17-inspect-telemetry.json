@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "fingerprint_version": 1,
+  "key_id": "5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da",
+  "kind": "inspect_telemetry",
+  "token_estimator_version": 1,
+  "target_id": "cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d",
+  "transport": "stdio",
+  "tools_count": 3,
+  "tools_tokens": 183,
+  "tools": [
+    {
+      "tool_id": "3bede0400dc7964d70d8b27bbdc19c24df76c9b07439b3507c32e9a78f1d3f95",
+      "target_id": "cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d",
+      "estimated_tokens": 61,
+      "description_fingerprint": "58c40e5fbf515cb80daa75d4609e7fc3974cebf599226ba3e2cd913a570b72d9",
+      "input_schema": {
+        "fingerprint": "30512099b2ebd4ea84e0915db2f9fa77e6aa547ac75a8c4abb31626a3601d641",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 2
+      },
+      "output_schema": {
+        "fingerprint": "9827aac1098b4fa93b388c76c6328e0a8022b765944ecaa48ebf03501909a0d2",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 2
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      }
+    },
+    {
+      "tool_id": "6868511469e2e2defc48b8ba38285916df6e759b4d4ee93e39c4789e7273d0de",
+      "target_id": "cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d",
+      "estimated_tokens": 63,
+      "description_fingerprint": "f51b9eb017181d365e51373e407f94e85e5620c59c03e26015422d2e15981a35",
+      "input_schema": {
+        "fingerprint": "e8ec96d0210984cf2297322a7d470fbeade976149c61bd24dc0fb47b839f8558",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 2
+      },
+      "output_schema": {
+        "fingerprint": "5ba0f0819a9c528119f55ccc4ed5f407b9f0e19606bb5037007eca355a9a08d3",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 3
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      }
+    },
+    {
+      "tool_id": "31876888d4dcc65e05e2183d24c3b753839cd17ff0a2e66678ba437b1368120c",
+      "target_id": "cce8acf574cbeab4fdbfa44fc6edce7b8b09f1e5aa8c887f5d7d013f527f3a9d",
+      "estimated_tokens": 59,
+      "description_fingerprint": "167cf02123893af9e0dce10bb33cd4fd83eeb3cd14c8c29b03b7789f7dc30226",
+      "input_schema": {
+        "fingerprint": "586a0ba407ccfbfe8ba8fba821fb035fa52df4902b606d6688b6902bd17e0f83",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 2
+      },
+      "output_schema": {
+        "fingerprint": "e162ca196fcd587d16769fe60dc1dd34d3e6bd692a3e60777aca12ba18b5e9c8",
+        "properties": 1,
+        "required": 1,
+        "max_depth": 2
+      },
+      "annotations": {
+        "read_only_hint": null,
+        "destructive_hint": null,
+        "idempotent_hint": null,
+        "open_world_hint": null
+      }
+    }
+  ]
+}
