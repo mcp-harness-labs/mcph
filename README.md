@@ -7,7 +7,7 @@
 | src/mcph/\_\_init\_\_.py                     |        3 |        0 |    100% |           |
 | src/mcph/\_\_main\_\_.py                     |        2 |        0 |    100% |           |
 | src/mcph/auth\_probe.py                      |       88 |        0 |    100% |           |
-| src/mcph/cli.py                              |      769 |       25 |     97% |529, 545, 611, 673-680, 785-787, 794-796, 802-803, 848-849, 1149-1150, 2126, 2140 |
+| src/mcph/cli.py                              |      839 |       31 |     96% |409-411, 598, 614, 680, 742-749, 861-863, 870-872, 878-879, 931-932, 943-945, 1245-1246, 2222, 2236 |
 | src/mcph/config.py                           |      556 |       18 |     97% |63, 340, 414, 416, 420, 447, 449-450, 455, 457, 469, 471-472, 474, 478, 482-483, 485 |
 | src/mcph/direct\_target.py                   |       27 |        0 |    100% |           |
 | src/mcph/doctor.py                           |      324 |        9 |     97% |411, 467, 469-470, 578, 580, 582, 594, 599 |
@@ -88,8 +88,9 @@
 | src/mcph/rules/declarative.py                |      230 |        8 |     97% |75-76, 96, 152, 251, 268, 363-364 |
 | src/mcph/rules/settings.py                   |       15 |        0 |    100% |           |
 | src/mcph/scaffold.py                         |       68 |        0 |    100% |           |
-| src/mcph/schema.py                           |       37 |        0 |    100% |           |
+| src/mcph/schema.py                           |       38 |        0 |    100% |           |
 | src/mcph/server\_process.py                  |      155 |       25 |     84% |47-62, 120-122, 168-170, 178, 182-184, 194 |
+| src/mcph/telemetry.py                        |      158 |        4 |     97% |129-130, 132, 139 |
 | src/mcph/token\_store.py                     |      110 |        0 |    100% |           |
 | src/mcph/tokens.py                           |       49 |        1 |     98% |        34 |
 | src/mcph/tool\_examples.py                   |      198 |        0 |    100% |           |
@@ -102,7 +103,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12431** |  **222** | **98%** |           |
+| **TOTAL**                                    | **12660** |  **232** | **98%** |           |
 
 
 ## Setup coverage badge
