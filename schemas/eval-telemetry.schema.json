@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "FailedCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Check Id",
+          "type": "string"
+        },
+        "runs": {
+          "minimum": 0,
+          "title": "Runs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "check_id",
+        "runs"
+      ],
+      "title": "FailedCheck",
+      "type": "object"
+    },
+    "OutcomeTelemetry": {
+      "additionalProperties": false,
+      "description": "One task in one cell. A total is null unless every run behind it reported a value.",
+      "properties": {
+        "suite_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "task_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "runs": {
+          "minimum": 0,
+          "title": "Runs",
+          "type": "integer"
+        },
+        "runs_passed": {
+          "minimum": 0,
+          "title": "Runs Passed",
+          "type": "integer"
+        },
+        "required_pass_rate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Required Pass Rate",
+          "type": "number"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/ScoreTelemetry"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "failed_checks": {
+          "items": {
+            "$ref": "#/$defs/FailedCheck"
+          },
+          "title": "Failed Checks",
+          "type": "array"
+        },
+        "agent_cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Agent Cost Usd"
+        },
+        "judge_cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Judge Cost Usd"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Tokens"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Tokens"
+        }
+      },
+      "required": [
+        "suite_id",
+        "task_id",
+        "cell_id",
+        "runs",
+        "runs_passed",
+        "required_pass_rate",
+        "passed",
+        "scores",
+        "failed_checks",
+        "agent_cost_usd",
+        "judge_cost_usd",
+        "input_tokens",
+        "output_tokens"
+      ],
+      "title": "OutcomeTelemetry",
+      "type": "object"
+    },
+    "ScoreTelemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "rubric_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rubric Id",
+          "type": "string"
+        },
+        "setup_fingerprint": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Setup Fingerprint"
+        },
+        "scored": {
+          "minimum": 0,
+          "title": "Scored",
+          "type": "integer"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean"
+        }
+      },
+      "required": [
+        "rubric_id",
+        "setup_fingerprint",
+        "scored",
+        "mean"
+      ],
+      "title": "ScoreTelemetry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "fingerprint_version": {
+      "const": 1,
+      "title": "Fingerprint Version",
+      "type": "integer"
+    },
+    "key_id": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "eval_telemetry",
+      "title": "Kind",
+      "type": "string"
+    },
+    "outcomes": {
+      "items": {
+        "$ref": "#/$defs/OutcomeTelemetry"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "fingerprint_version",
+    "key_id",
+    "kind",
+    "outcomes"
+  ],
+  "title": "EvalTelemetry",
+  "type": "object"
+}

@@ -83,6 +83,8 @@ def test_generate_schemas_returns_all_expected_schemas():
         "doctor-report.schema.json",
         "inspect-telemetry.schema.json",
         "doctor-telemetry.schema.json",
+        "eval-telemetry.schema.json",
+        "eval-estimate-telemetry.schema.json",
     }
 
 
@@ -170,6 +172,15 @@ def test_telemetry_schemas_validate_recorded_examples(filename, example):
     validate(instance, SCHEMAS[filename]())
 
 
+@pytest.mark.parametrize(("filename", "example"), [
+    ("eval-telemetry.schema.json", "15-eval-telemetry.json"),
+    ("eval-estimate-telemetry.schema.json", "16-estimate-telemetry.json"),
+])
+def test_eval_telemetry_schemas_validate_recorded_examples(filename, example):
+    instance = json.loads((EXAMPLES_DIR / "eval" / "outputs" / example).read_text(encoding="utf-8"))
+    validate(instance, SCHEMAS[filename]())
+
+
 def test_eval_report_diff_schema_validates_the_recorded_example():
     name = "eval-report-diff.schema.json"
     artifact = EXAMPLES_DIR / "eval" / "outputs" / "13-report-diff.json"
@@ -253,4 +264,6 @@ def test_docs_hook_includes_all_schemas():
         "schemas/doctor-report.schema.json",
         "schemas/inspect-telemetry.schema.json",
         "schemas/doctor-telemetry.schema.json",
+        "schemas/eval-telemetry.schema.json",
+        "schemas/eval-estimate-telemetry.schema.json",
     }

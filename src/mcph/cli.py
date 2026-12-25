@@ -73,7 +73,7 @@ from mcph.eval import (
 from mcph.eval.checks import EvalCheck, require_judge
 from mcph.eval.config import SuiteConfig
 from mcph.eval.diff_json import format_diff_json
-from mcph.eval.estimate import format_estimate, inspect_plan
+from mcph.eval.estimate import format_estimate, inspect_plan, plan_cells
 from mcph.eval.judge_backend import check_installed
 from mcph.eval.judge_cache import CACHE_DIR
 from mcph.eval.judging import Chosen, choose_judge, collect_batch_report
@@ -124,7 +124,14 @@ from mcph.scaffold import (
     write_config,
 )
 from mcph.server_process import managed_server_process
-from mcph.telemetry import DoctorTelemetry, InspectTelemetry, TelemetryError, TelemetryExport
+from mcph.telemetry import (
+    DoctorTelemetry,
+    EvalEstimateTelemetry,
+    EvalTelemetry,
+    InspectTelemetry,
+    TelemetryError,
+    TelemetryExport,
+)
 from mcph.token_store import TokenStore, TokenStoreError
 from mcph.tool_examples import (
     ReplySample,
@@ -326,7 +333,9 @@ def _reserve_telemetry_stdout():
         os.close(saved)
 
 
-def _emit_telemetry(export: TelemetryExport, artifact: DoctorTelemetry | InspectTelemetry) -> None:
+def _emit_telemetry(
+    export: TelemetryExport, artifact: DoctorTelemetry | EvalEstimateTelemetry | EvalTelemetry | InspectTelemetry
+) -> None:
     text = artifact.model_dump_json(indent=2)
     try:
         export.write_lookup()
@@ -1494,21 +1503,29 @@ def eval_group(ctx: typer.Context, config: ConfigOption = None) -> None:
     pass
 
 
-def _show_estimate(config_obj: Config, plan: EvalPlan, *, timeout: float) -> None:
+def _inspect_targets(config_obj: Config, plan: EvalPlan, *, timeout: float) -> dict[str, ServerSnapshot]:
     try:
-        snapshots = asyncio.run(inspect_plan(config_obj, plan, timeout=timeout))
+        return asyncio.run(inspect_plan(config_obj, plan, timeout=timeout))
     except ServerError as exc:
         typer.echo(f"Error: could not inspect eval targets: {exc.message}", err=True)
         if exc.stderr_tail:
             typer.echo(exc.stderr_tail, err=True)
         raise typer.Exit(2) from None
-    typer.echo(format_estimate(plan, snapshots))
+
+
+def _show_estimate(config_obj: Config, plan: EvalPlan, *, timeout: float) -> None:
+    typer.echo(format_estimate(plan, _inspect_targets(config_obj, plan, timeout=timeout)))
 
 
 @eval_app.command("estimate")
 def eval_estimate(
     ctx: typer.Context,
     suites: Annotated[list[str] | None, typer.Argument(help="The suites to estimate (all when omitted).", show_default=False)] = None,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Write redacted JSON instead of text. Requires --redact.")
+    ] = False,
+    redact: RedactOption = False,
+    local_lookup: LocalLookupOption = None,
     config: ConfigOption = None,
 ) -> None:
     """Show the configured run plan and current tool-schema footprint without running agents or judges.
@@ -1516,14 +1533,29 @@ def eval_estimate(
     Inspection connects to (or starts) the selected MCP servers and lists their tools.
     To tune the plan, use `mcph eval run --dry-run` with the run options.
     """
+    if json_output and not redact:
+        typer.echo("Error: --json requires --redact.", err=True)
+        raise typer.Exit(2)
+    export = _telemetry_or_exit(json_output, redact, local_lookup)
+    output = _reserve_telemetry_stdout() if export is not None else nullcontext()
+    with output:
+        try:
+            config_obj = _load_config_or_exit(ctx)
+            plan = plan_run(config_obj, chosen_suites(config_obj, list(suites or [])))
+        except EvalError as exc:
+            typer.echo(f"Error: {exc}", err=True)
+            raise typer.Exit(2) from None
+        snapshots = _inspect_targets(config_obj, plan, timeout=DEFAULT_TIMEOUT_SECONDS)
+    if export is None:
+        typer.echo(format_estimate(plan, snapshots))
+        typer.echo("To tune this plan, use `mcph eval run --dry-run` with the run options.")
+        return
     try:
-        config_obj = _load_config_or_exit(ctx)
-        plan = plan_run(config_obj, chosen_suites(config_obj, list(suites or [])))
-    except EvalError as exc:
-        typer.echo(f"Error: {exc}", err=True)
+        artifact = export.estimate(plan_cells(plan, snapshots))
+    except ValidationError:
+        typer.echo("Error: cannot build redacted eval estimate JSON.", err=True)
         raise typer.Exit(2) from None
-    _show_estimate(config_obj, plan, timeout=DEFAULT_TIMEOUT_SECONDS)
-    typer.echo("To tune this plan, use `mcph eval run --dry-run` with the run options.")
+    _emit_telemetry(export, artifact)
 
 
 @eval_app.command("run")
@@ -1958,6 +1990,11 @@ def report_print(
         bool,
         typer.Option("--by-task", help="Include a pass-rate metric for each task in each matrix cell. Requires --metrics."),
     ] = False,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Write redacted JSON instead of text. Requires --redact.")
+    ] = False,
+    redact: RedactOption = False,
+    local_lookup: LocalLookupOption = None,
     config: ConfigOption = None,
 ) -> None:
     """Print a run report as `mcph eval run` printed it.
@@ -1977,6 +2014,24 @@ def report_print(
     if by_task and not metrics:
         typer.echo("Error: --by-task requires --metrics.", err=True)
         raise typer.Exit(2)
+    if json_output and not redact:
+        typer.echo("Error: --json requires --redact.", err=True)
+        raise typer.Exit(2)
+    if json_output and metrics:
+        typer.echo("Error: --json and --metrics cannot be used together.", err=True)
+        raise typer.Exit(2)
+    export = _telemetry_or_exit(json_output, redact, local_lookup)
+    if export is not None:
+        try:
+            artifact = export.eval(read_run_report(file))
+        except (EvalError, TelemetryError) as exc:
+            typer.echo(f"Error: {exc}", err=True)
+            raise typer.Exit(2) from None
+        except ValidationError:
+            typer.echo("Error: cannot build redacted eval JSON.", err=True)
+            raise typer.Exit(2) from None
+        _emit_telemetry(export, artifact)
+        return
     try:
         report = read_run_report(file)
         results = report_results(report)  # Preserve print's validation of result references in both modes.

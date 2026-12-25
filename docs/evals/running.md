@@ -54,6 +54,18 @@ To try the same suite with one task and one repeat without running an agent or j
 --8<-- "examples/eval/outputs/0-eval-dry-run.txt"
 ```
 
+#### Sharing a redacted plan
+
+`mcph eval estimate --json --redact` writes the plan without names: for each cell, keyed IDs of the suite and cell, the planned runs and tasks, the maximum judgments, and the tool count and estimated schema tokens of its target (`null` for a replay). It follows the [eval estimate telemetry schema](../schemas/eval-estimate-telemetry.schema.json). The key, the upload rules and `--local-lookup` are as for [redacted inspection JSON](../inspect/export.md#sharing-redacted-json); the lookup maps IDs under `suite` and `cell`.
+
+```bash
+mcph eval estimate orders --json --redact > estimate.json
+```
+
+```json
+--8<-- "examples/eval/outputs/16-estimate-telemetry.json"
+```
+
 The command **does connect to or start the selected MCP servers** to ask for their current tools (the server may have side effects on startup or listing). It does **not** run agents or judges, submit batches, create traces, or write reports. `~` means a heuristic estimate of each tool definition as exposed to the client, *not* provider-reported input tokens or a cost forecast; it does not multiply schema size by turns. The dollar figures above are configured `max_budget_usd` **caps** for Claude runs and judgments, not an estimate of actual spend. Cached answers, duplicate requests and checks that need no judgment may reduce the number of judge calls. A replay-only plan does not contact servers. If a selected server cannot be inspected, the estimate exits with code `2` instead of showing partial results.
 
 ## Reading the result

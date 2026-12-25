@@ -16,6 +16,8 @@ Use these schemas to validate mcph configuration files and machine-readable outp
 | [`inspect-diff.schema.json`](../schemas/inspect-diff.schema.json) | A comparison of two inspection snapshots written by `mcph server diff --json`. | [Machine-readable diff export](../inspect/export.md#machine-readable-diff-export-json) |
 | [`inspect-telemetry.schema.json`](../schemas/inspect-telemetry.schema.json) | Redacted statistics and change fingerprints from `mcph server inspect --json --redact`. | [Sharing redacted JSON](../inspect/export.md#sharing-redacted-json) |
 | [`doctor-telemetry.schema.json`](../schemas/doctor-telemetry.schema.json) | Redacted diagnostic outcomes from `mcph doctor run --json --redact`. | [Share redacted JSON](../doctor/export.md#share-redacted-json) |
+| [`eval-telemetry.schema.json`](../schemas/eval-telemetry.schema.json) | Redacted eval results from `mcph eval report print --json --redact`. | [Sharing redacted results](../evals/report-print.md#sharing-redacted-results) |
+| [`eval-estimate-telemetry.schema.json`](../schemas/eval-estimate-telemetry.schema.json) | A redacted run plan from `mcph eval estimate --json --redact`. | [Sharing a redacted plan](../evals/running.md#sharing-a-redacted-plan) |
 
 ## Latest or pinned URLs
 

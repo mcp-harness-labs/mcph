@@ -42,6 +42,22 @@ The per-run agent and Claude judge usage lines show only CLI-provided counters a
 
 `mcph eval report print` shows the results, it does not judge them: it exits with `0` whenever the report could be read, whatever it says. The exit code of `mcph eval` judges, and so does [`mcph eval report diff --fail-on-regression`](report-diff.md). It exits with `2` when it could not read the file: not a run report, or a version of the format that this `mcph` does not read.
 
+## Sharing redacted results
+
+`mcph eval report print run.json --json --redact` writes the results without names, prompts, answers, problems or judge evidence, so that they can be shared and compared. Set `MCPH_REDACTION_KEY` as for [redacted inspection JSON](../inspect/export.md#sharing-redacted-json).
+
+```bash
+mcph eval report print run.json --json --redact > eval.json
+```
+
+For each task in each cell, the [eval telemetry schema](../schemas/eval-telemetry.schema.json) keeps keyed IDs of the suite, task and cell, the runs and runs passed, the required pass rate, the mean score of each rubric, how many runs failed each check, and the agent cost, new judge cost, and agent input and output tokens. A total is `null` unless every run behind it reported a value. `setup_fingerprint` identifies who judged a rubric and what it asked: compare mean scores only when it is the same. A report of recorded traces has no tasks in cells and cannot be exported.
+
+```json
+--8<-- "examples/eval/outputs/15-eval-telemetry.json"
+```
+
+`--local-lookup FILE` writes the names of the IDs, under `suite`, `task`, `cell`, `rubric` and `check`, to a new private file. Keep it on the machine. Upload only JSON stdout. Pass rates, costs and token counts remain visible in the artifact; review them before sharing.
+
 ## Exporting eval metrics for GitLab
 
 Use `mcph eval report print run.json --metrics > eval-metrics.txt` to export plain `key value` lines from a saved report, without rerunning agents or judges. The summary contains `mcp_eval_passed` (`0` or `1`), `mcp_eval_traces_count`, and `mcp_eval_failed_traces_count`. The overall `mcp_eval_pass_rate` is passing traces divided by total traces (on a `0`–`1` scale), with every trace weighted equally, including repeats. It is omitted when there are no traces. The rate is separate from the verdict: a repeated task can meet its configured pass-rate threshold even if some traces failed.

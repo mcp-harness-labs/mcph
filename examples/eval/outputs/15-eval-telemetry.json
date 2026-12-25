@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "fingerprint_version": 1,
+  "key_id": "5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da",
+  "kind": "eval_telemetry",
+  "outcomes": [
+    {
+      "suite_id": "3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16",
+      "task_id": "1f42d62d1b10fce49df231e4e52cef3e34d2124e55d1e039ce0bfda9f7badbd3",
+      "cell_id": "e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1",
+      "runs": 2,
+      "runs_passed": 0,
+      "required_pass_rate": 0.5,
+      "passed": false,
+      "scores": [
+        {
+          "rubric_id": "021be200abc38d9e2fca6a63e1e8dfb246fcb1276dad48dea3d52e64ca830c91",
+          "setup_fingerprint": "7e442167ca2736adad096427c45fc630c9fbae1cc9688160edf3e6144e131c6c",
+          "scored": 2,
+          "mean": 0.5
+        }
+      ],
+      "failed_checks": [
+        {
+          "check_id": "175cac8158e033057ee413ad7fa751b554c39d208563286075d4fea0c94314c2",
+          "runs": 2
+        }
+      ],
+      "agent_cost_usd": 0.0151567,
+      "judge_cost_usd": 0.04188,
+      "input_tokens": 36,
+      "output_tokens": 454
+    },
+    {
+      "suite_id": "3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16",
+      "task_id": "88e2939cc9690c02969b85ecf7aec366bee69fbe07b29abb0b9574ec64ee610a",
+      "cell_id": "e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1",
+      "runs": 2,
+      "runs_passed": 2,
+      "required_pass_rate": 0.5,
+      "passed": true,
+      "scores": [
+        {
+          "rubric_id": "021be200abc38d9e2fca6a63e1e8dfb246fcb1276dad48dea3d52e64ca830c91",
+          "setup_fingerprint": "7e442167ca2736adad096427c45fc630c9fbae1cc9688160edf3e6144e131c6c",
+          "scored": 2,
+          "mean": 0.75
+        }
+      ],
+      "failed_checks": [],
+      "agent_cost_usd": 0.0144168,
+      "judge_cost_usd": 0.0,
+      "input_tokens": 36,
+      "output_tokens": 307
+    }
+  ]
+}
