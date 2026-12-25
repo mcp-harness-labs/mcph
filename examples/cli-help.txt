@@ -2,7 +2,7 @@ $ mcph -h
 
  Usage: mcph [OPTIONS] COMMAND [ARGS]...
 
- MCP Harness (1.2.1) — diagnostics, real-client proxy, and scored agent evals
+ MCP Harness (1.2.2) — diagnostics, real-client proxy, and scored agent evals
  for MCP servers.
 
 ╭─ Options ────────────────────────────────────────────────────────────────────╮
