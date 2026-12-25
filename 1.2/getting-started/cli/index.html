@@ -2672,7 +2672,7 @@
 
 <span class="go"> Usage: mcph [OPTIONS] COMMAND [ARGS]...</span>
 
-<span class="go"> MCP Harness (1.2.1) — diagnostics, real-client proxy, and scored agent evals</span>
+<span class="go"> MCP Harness (1.2.2) — diagnostics, real-client proxy, and scored agent evals</span>
 <span class="go"> for MCP servers.</span>
 
 <span class="go">╭─ Options ────────────────────────────────────────────────────────────────────╮</span>
@@ -3315,6 +3315,14 @@
 <td><code>SUITE...</code></td>
 <td>Estimate these suites (default: all).</td>
 </tr>
+<tr>
+<td><code>--json --redact</code></td>
+<td>Writes the plan as <a href="../../evals/running/#sharing-a-redacted-plan">redacted JSON</a> instead of text, using <code>MCPH_REDACTION_KEY</code>.</td>
+</tr>
+<tr>
+<td><code>--local-lookup FILE</code></td>
+<td>With <code>--redact</code>, writes a private ID-to-name lookup to a new file.</td>
+</tr>
 </tbody>
 </table>
 <p>Exit code <code>0</code> means the plan and inspections completed; <code>2</code> means a configuration, plan or server inspection failed.</p>
@@ -3424,7 +3432,7 @@
 </tbody>
 </table>
 <h3 id="mcph-eval-report-print"><code>mcph eval report print</code><a class="headerlink" href="#mcph-eval-report-print" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>mcph eval report print FILE [--metrics [--by-task]]
+<div class="highlight"><pre><span></span><code>mcph eval report print FILE [--metrics [--by-task] | --json --redact [--local-lookup FILE]]
 </code></pre></div>
 <p>Prints a run report (the file of <code>mcph eval run --report</code>) as <code>mcph eval run</code> printed it: a block for each run, the grid of how each task did in each cell, and the count of the traces that failed. The same text, made by the same code. The progress that <code>mcph eval run</code> writes to the standard error while it runs is not in a report, and is not printed. See <a href="../../evals/report-print/">Printing Reports</a>.</p>
 <table>
@@ -3442,6 +3450,14 @@
 <tr>
 <td><code>--by-task</code></td>
 <td>Adds one pass rate per suite, task, and matrix cell with a saved outcome. Requires <code>--metrics</code>.</td>
+</tr>
+<tr>
+<td><code>--json --redact</code></td>
+<td>Exports <a href="../../evals/report-print/#sharing-redacted-results">redacted results</a> using <code>MCPH_REDACTION_KEY</code>. Cannot be combined with <code>--metrics</code>.</td>
+</tr>
+<tr>
+<td><code>--local-lookup FILE</code></td>
+<td>With <code>--redact</code>, writes a private ID-to-name lookup to a new file.</td>
 </tr>
 </tbody>
 </table>

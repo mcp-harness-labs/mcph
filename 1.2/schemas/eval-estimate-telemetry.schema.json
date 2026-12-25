@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "CellEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "suite_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "runs": {
+          "minimum": 0,
+          "title": "Runs",
+          "type": "integer"
+        },
+        "tasks": {
+          "minimum": 0,
+          "title": "Tasks",
+          "type": "integer"
+        },
+        "judgments": {
+          "minimum": 0,
+          "title": "Judgments",
+          "type": "integer"
+        },
+        "tools_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tools Count"
+        },
+        "tools_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tools Tokens"
+        }
+      },
+      "required": [
+        "suite_id",
+        "cell_id",
+        "runs",
+        "tasks",
+        "judgments",
+        "tools_count",
+        "tools_tokens"
+      ],
+      "title": "CellEstimate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "fingerprint_version": {
+      "const": 1,
+      "title": "Fingerprint Version",
+      "type": "integer"
+    },
+    "key_id": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "eval_estimate_telemetry",
+      "title": "Kind",
+      "type": "string"
+    },
+    "token_estimator_version": {
+      "const": 1,
+      "title": "Token Estimator Version",
+      "type": "integer"
+    },
+    "cells": {
+      "items": {
+        "$ref": "#/$defs/CellEstimate"
+      },
+      "title": "Cells",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "fingerprint_version",
+    "key_id",
+    "kind",
+    "token_estimator_version",
+    "cells"
+  ],
+  "title": "EvalEstimateTelemetry",
+  "type": "object"
+}

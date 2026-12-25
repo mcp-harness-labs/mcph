@@ -1474,6 +1474,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Inspecting the plan before running">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sharing-a-redacted-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a redacted plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -2182,6 +2199,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Inspecting the plan before running">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sharing-a-redacted-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing a redacted plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -2398,6 +2432,29 @@
 <span class="go">  orders / haiku/orders: 1 run, 1 task, ~183 schema tokens per tools/list, up to 1 judgment by haiku</span>
 <span class="go">Judgment counts are upper bounds; caches, deduplication and missing material can reduce actual calls.</span>
 <span class="go">Inspection contacts/starts the selected MCP servers. No agent or judge runs; no USD forecast or report is produced.</span>
+</code></pre></div>
+<h4 id="sharing-a-redacted-plan">Sharing a redacted plan<a class="headerlink" href="#sharing-a-redacted-plan" title="Permanent link">&para;</a></h4>
+<p><code>mcph eval estimate --json --redact</code> writes the plan without names: for each cell, keyed IDs of the suite and cell, the planned runs and tasks, the maximum judgments, and the tool count and estimated schema tokens of its target (<code>null</code> for a replay). It follows the <a href="../../schemas/eval-estimate-telemetry.schema.json">eval estimate telemetry schema</a>. The key, the upload rules and <code>--local-lookup</code> are as for <a href="../../inspect/export/#sharing-redacted-json">redacted inspection JSON</a>; the lookup maps IDs under <code>suite</code> and <code>cell</code>.</p>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>estimate<span class="w"> </span>orders<span class="w"> </span>--json<span class="w"> </span>--redact<span class="w"> </span>&gt;<span class="w"> </span>estimate.json
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fingerprint_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"key_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eval_estimate_telemetry"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"token_estimator_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cells"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"suite_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cell_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"runs"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tasks"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"judgments"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tools_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tools_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">183</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
 <p>The command <strong>does connect to or start the selected MCP servers</strong> to ask for their current tools (the server may have side effects on startup or listing). It does <strong>not</strong> run agents or judges, submit batches, create traces, or write reports. <code>~</code> means a heuristic estimate of each tool definition as exposed to the client, <em>not</em> provider-reported input tokens or a cost forecast; it does not multiply schema size by turns. The dollar figures above are configured <code>max_budget_usd</code> <strong>caps</strong> for Claude runs and judgments, not an estimate of actual spend. Cached answers, duplicate requests and checks that need no judgment may reduce the number of judge calls. A replay-only plan does not contact servers. If a selected server cannot be inspected, the estimate exits with code <code>2</code> instead of showing partial results.</p>
 <h2 id="reading-the-result">Reading the result<a class="headerlink" href="#reading-the-result" title="Permanent link">&para;</a></h2>

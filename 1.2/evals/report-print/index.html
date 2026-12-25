@@ -1622,6 +1622,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sharing-redacted-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing redacted results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exporting-eval-metrics-for-gitlab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2084,6 +2095,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sharing-redacted-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sharing redacted results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exporting-eval-metrics-for-gitlab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2331,6 +2353,70 @@
 </code></pre></div>
 <p>The per-run agent and Claude judge usage lines show only CLI-provided counters and charges; configured budgets are <strong>per-process caps</strong>, never spend. For judges, input/output counts come from the CLI or provider API when supplied; API USD figures are locally estimated from a known model on an official endpoint, not the provider's bill. Custom/local models, missing usage and pending batches have no invented price or tokens. A failed attempt may still report usage; reused judgments have zero <em>new</em> spend. Aggregate totals label how many runs or chargeable rubrics supplied a value. Older reports without measurements remain readable and print as before.</p>
 <p><code>mcph eval report print</code> shows the results, it does not judge them: it exits with <code>0</code> whenever the report could be read, whatever it says. The exit code of <code>mcph eval</code> judges, and so does <a href="../report-diff/"><code>mcph eval report diff --fail-on-regression</code></a>. It exits with <code>2</code> when it could not read the file: not a run report, or a version of the format that this <code>mcph</code> does not read.</p>
+<h2 id="sharing-redacted-results">Sharing redacted results<a class="headerlink" href="#sharing-redacted-results" title="Permanent link">&para;</a></h2>
+<p><code>mcph eval report print run.json --json --redact</code> writes the results without names, prompts, answers, problems or judge evidence, so that they can be shared and compared. Set <code>MCPH_REDACTION_KEY</code> as for <a href="../../inspect/export/#sharing-redacted-json">redacted inspection JSON</a>.</p>
+<div class="highlight"><pre><span></span><code>mcph<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>report<span class="w"> </span>print<span class="w"> </span>run.json<span class="w"> </span>--json<span class="w"> </span>--redact<span class="w"> </span>&gt;<span class="w"> </span>eval.json
+</code></pre></div>
+<p>For each task in each cell, the <a href="../../schemas/eval-telemetry.schema.json">eval telemetry schema</a> keeps keyed IDs of the suite, task and cell, the runs and runs passed, the required pass rate, the mean score of each rubric, how many runs failed each check, and the agent cost, new judge cost, and agent input and output tokens. A total is <code>null</code> unless every run behind it reported a value. <code>setup_fingerprint</code> identifies who judged a rubric and what it asked: compare mean scores only when it is the same. A report of recorded traces has no tasks in cells and cannot be exported.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fingerprint_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"key_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eval_telemetry"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"outcomes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"suite_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"task_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1f42d62d1b10fce49df231e4e52cef3e34d2124e55d1e039ce0bfda9f7badbd3"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cell_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"runs"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"runs_passed"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"required_pass_rate"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"passed"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"scores"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"rubric_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"021be200abc38d9e2fca6a63e1e8dfb246fcb1276dad48dea3d52e64ca830c91"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"setup_fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7e442167ca2736adad096427c45fc630c9fbae1cc9688160edf3e6144e131c6c"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"scored"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"mean"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"failed_checks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"check_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"175cac8158e033057ee413ad7fa751b554c39d208563286075d4fea0c94314c2"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"runs"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"agent_cost_usd"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0151567</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"judge_cost_usd"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.04188</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">36</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">454</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"suite_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"task_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"88e2939cc9690c02969b85ecf7aec366bee69fbe07b29abb0b9574ec64ee610a"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cell_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"runs"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"runs_passed"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"required_pass_rate"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"passed"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"scores"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"rubric_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"021be200abc38d9e2fca6a63e1e8dfb246fcb1276dad48dea3d52e64ca830c91"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"setup_fingerprint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7e442167ca2736adad096427c45fc630c9fbae1cc9688160edf3e6144e131c6c"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"scored"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"mean"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"failed_checks"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">      </span><span class="nt">"agent_cost_usd"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0144168</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"judge_cost_usd"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"input_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">36</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">307</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>--local-lookup FILE</code> writes the names of the IDs, under <code>suite</code>, <code>task</code>, <code>cell</code>, <code>rubric</code> and <code>check</code>, to a new private file. Keep it on the machine. Upload only JSON stdout. Pass rates, costs and token counts remain visible in the artifact; review them before sharing.</p>
 <h2 id="exporting-eval-metrics-for-gitlab">Exporting eval metrics for GitLab<a class="headerlink" href="#exporting-eval-metrics-for-gitlab" title="Permanent link">&para;</a></h2>
 <p>Use <code>mcph eval report print run.json --metrics &gt; eval-metrics.txt</code> to export plain <code>key value</code> lines from a saved report, without rerunning agents or judges. The summary contains <code>mcp_eval_passed</code> (<code>0</code> or <code>1</code>), <code>mcp_eval_traces_count</code>, and <code>mcp_eval_failed_traces_count</code>. The overall <code>mcp_eval_pass_rate</code> is passing traces divided by total traces (on a <code>0</code>–<code>1</code> scale), with every trace weighted equally, including repeats. It is omitted when there are no traces. The rate is separate from the verdict: a repeated task can meet its configured pass-rate threshold even if some traces failed.</p>
 <p>Add <code>--by-task</code> to include one additional pass-rate metric per suite, task, and matrix cell. Each value is the number of runs that passed divided by the number of runs in that cell, on a <code>0</code>–<code>1</code> scale. Keys include the suite, task, runner, configured model (if any), and target, so changes to any of those identify a different metric. The breakdown is sorted by metric key. In keys, non-alphanumeric UTF-8 bytes are escaped as <code>_xx</code> (for example, <code>-</code> becomes <code>_2d</code> and <code>_</code> becomes <code>_5f</code>). A trace-only report without task outcomes still exports just the summary.</p>
