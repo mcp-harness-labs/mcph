@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 
 from mcph.config import Config
 from mcph.eval.live import Plan
@@ -51,6 +52,36 @@ async def inspect_plan(
     return targets
 
 
+@dataclass(frozen=True)
+class CellPlan:
+    """The planned runs of one cell of a suite."""
+
+    suite: str
+    cell: str
+    runs: int
+    tasks: int
+    judgments: int
+    """The most the judge can be asked."""
+    judge: str | None
+    snapshot: ServerSnapshot | None
+    """The tools of the target; ``None`` for a replay."""
+
+
+def plan_cells(plan: Plan, targets: dict[str, ServerSnapshot]) -> list[CellPlan]:
+    by_cell = defaultdict(list)
+    for run in plan.runs:
+        by_cell[run.cell.suite, run.cell.id].append(run)
+    cells = []
+    for (suite, cell), runs in by_cell.items():
+        chosen = plan.judges.get(suite)
+        judgments = sum(len(run.rubrics) for run in runs) * chosen.judge.samples if chosen else 0
+        cells.append(CellPlan(
+            suite, cell, len(runs), len({run.task.id for run in runs}), judgments,
+            chosen.name if chosen else None, targets.get(runs[0].cell.target),
+        ))
+    return cells
+
+
 def format_estimate(plan: Plan, targets: dict[str, ServerSnapshot]) -> str:
     """Show exact plan counts and heuristic tool-definition footprints, not forecast spend."""
     lines = [plan.describe()]
@@ -61,18 +92,11 @@ def format_estimate(plan: Plan, targets: dict[str, ServerSnapshot]) -> str:
     else:
         lines.append("No live targets to inspect (replay only).")
 
-    by_cell = defaultdict(list)
-    for run in plan.runs:
-        by_cell[run.cell.suite, run.cell.id].append(run)
     lines.append("Planned cells:")
-    for (suite, cell), runs in by_cell.items():
-        target_name = runs[0].cell.target
-        snapshot = targets.get(target_name)
-        footprint = f", ~{snapshot.tools_tokens} schema tokens per tools/list" if snapshot else " (replay)"
-        chosen = plan.judges.get(suite)
-        judgments = sum(len(run.rubrics) for run in runs) * chosen.judge.samples if chosen else 0
-        judge = f", up to {plural(judgments, 'judgment')} by {chosen.name}" if judgments else ""
-        lines.append(f"  {suite} / {cell}: {plural(len(runs), 'run')}, {plural(len({run.task.id for run in runs}), 'task')}{footprint}{judge}")
+    for cell in plan_cells(plan, targets):
+        footprint = f", ~{cell.snapshot.tools_tokens} schema tokens per tools/list" if cell.snapshot else " (replay)"
+        judge = f", up to {plural(cell.judgments, 'judgment')} by {cell.judge}" if cell.judgments else ""
+        lines.append(f"  {cell.suite} / {cell.cell}: {plural(cell.runs, 'run')}, {plural(cell.tasks, 'task')}{footprint}{judge}")
     lines.append("Judgment counts are upper bounds; caches, deduplication and missing material can reduce actual calls.")
     lines.append("Inspection contacts/starts the selected MCP servers. No agent or judge runs; no USD forecast or report is produced.")
     return "\n".join(lines)

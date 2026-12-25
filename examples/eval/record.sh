@@ -93,6 +93,13 @@ diff_status=0
 # 14. Export the saved eval verdict, trace counts and per-task pass rates without a model call.
 record 14-report-metrics.txt mcph eval report print reports/base.json --metrics --by-task
 
+# 15. and 16. Redacted results and the redacted plan; the plan only starts the local server.
+# A public fixture key for this example only. Never reuse it for a real project.
+MCPH_REDACTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+    mcph eval report print reports/base.json --json --redact > outputs/15-eval-telemetry.json || exit 1
+MCPH_REDACTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+    mcph eval estimate orders --json --redact > outputs/16-estimate-telemetry.json || exit 1
+
 # The long outputs are shown in parts on the pages. The parts are cut from the same text, not from another
 # run: the command line of the output, then the lines that are wanted.
 # excerpt NEW FULL AWK-PROGRAM: the first line of FULL, then what the program prints of the others.

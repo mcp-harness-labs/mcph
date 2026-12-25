@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "fingerprint_version": 1,
+  "key_id": "5715f48fadf14bd8295caaf2a2b21c0b7f009865d84334796b88e942356ae3da",
+  "kind": "eval_estimate_telemetry",
+  "token_estimator_version": 1,
+  "cells": [
+    {
+      "suite_id": "3438d24e7e4351d22fc5b2549f372b01cab38e9299a2f6f74950e3ae79daaf16",
+      "cell_id": "e7a8fb691584c48c39a27feefbd05aaf55d0fc575fab98a6aaed3efb8589adb1",
+      "runs": 4,
+      "tasks": 2,
+      "judgments": 4,
+      "tools_count": 3,
+      "tools_tokens": 183
+    }
+  ]
+}

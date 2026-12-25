@@ -9,14 +9,19 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, NonNegativeInt, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, StringConstraints
 
 from mcph.config import RuleSetting
 from mcph.doctor_report import Connection, DoctorJsonReport
+from mcph.eval.checks import Verdict, rubric_name
+from mcph.eval.json_report import OutcomeEntry, RunReport, TraceEntry
 from mcph.mcp_client import ToolInfo
 from mcph.rules import Outcome, Severity
+
+if TYPE_CHECKING:
+    from mcph.eval.estimate import CellPlan
 
 KEY_ENV = "MCPH_REDACTION_KEY"
 OpaqueID = Annotated[str, StringConstraints(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")]
@@ -96,6 +101,77 @@ class DoctorTelemetry(_Export):
     run_warnings: NonNegativeInt
     rules: list[RuleDefinition]
     servers: list[ServerTelemetry]
+
+
+Share = Annotated[float, Field(ge=0, le=1)]
+Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+class ScoreTelemetry(_Model):
+    rubric_id: OpaqueID
+    setup_fingerprint: OpaqueID | None
+    """Who judged and what was asked. Scores are comparable only when this is the same."""
+    scored: NonNegativeInt
+    mean: Share | None
+
+
+class FailedCheck(_Model):
+    check_id: OpaqueID
+    runs: NonNegativeInt
+
+
+class OutcomeTelemetry(_Model):
+    """One task in one cell. A total is null unless every run behind it reported a value."""
+
+    suite_id: OpaqueID
+    task_id: OpaqueID
+    cell_id: OpaqueID
+    runs: NonNegativeInt
+    runs_passed: NonNegativeInt
+    required_pass_rate: Share
+    passed: bool
+    scores: list[ScoreTelemetry]
+    failed_checks: list[FailedCheck]
+    agent_cost_usd: Amount | None
+    judge_cost_usd: Amount | None
+    """New spend: a judgment that was reused costs nothing."""
+    input_tokens: NonNegativeInt | None
+    output_tokens: NonNegativeInt | None
+
+
+class EvalTelemetry(_Export):
+    kind: Literal["eval_telemetry"]
+    outcomes: list[OutcomeTelemetry]
+
+
+class CellEstimate(_Model):
+    suite_id: OpaqueID
+    cell_id: OpaqueID
+    runs: NonNegativeInt
+    tasks: NonNegativeInt
+    judgments: NonNegativeInt
+    """An upper bound."""
+    tools_count: NonNegativeInt | None
+    tools_tokens: NonNegativeInt | None
+    """Null for a replay, which has no live server."""
+
+
+class EvalEstimateTelemetry(_Export):
+    kind: Literal["eval_estimate_telemetry"]
+    token_estimator_version: Literal[1]
+    cells: list[CellEstimate]
+
+
+def eval_telemetry_json_schema() -> dict[str, Any]:
+    return EvalTelemetry.model_json_schema()
+
+
+def eval_estimate_telemetry_json_schema() -> dict[str, Any]:
+    return EvalEstimateTelemetry.model_json_schema()
+
+
+def _total(values: list[float | int | None]) -> Any:
+    return None if not values or any(value is None for value in values) else sum(values)
 
 
 def inspect_telemetry_json_schema() -> dict[str, Any]:
@@ -252,6 +328,80 @@ class TelemetryExport:
                 )
                 for name, server in report.servers.items()
             ],
+        )
+
+    def eval(self, report: RunReport) -> EvalTelemetry:
+        if not report.outcomes:
+            raise TelemetryError("the report has no runs that mcph eval made (a report of recorded traces has none)")
+        runs: dict[tuple[str | None, str | None, str | None], list[TraceEntry]] = {}
+        for result in report.results:
+            runs.setdefault((result.suite, result.task, result.cell), []).append(result)
+        return EvalTelemetry(
+            kind="eval_telemetry", schema_version=1, fingerprint_version=1, key_id=self._digest("key"),
+            outcomes=[self._outcome(o, runs.get((o.suite, o.task, o.cell), [])) for o in report.outcomes],
+        )
+
+    def _outcome(self, outcome: OutcomeEntry, results: list[TraceEntry]) -> OutcomeTelemetry:
+        suite_id = self._id("suite", outcome.suite)
+        failed: dict[str, int] = {}
+        setups: dict[str, set[tuple[object, ...]]] = {}
+        judgments = []
+        for result in results:
+            for check in result.checks:
+                if check.verdict is Verdict.FAIL:
+                    failed[check.id] = failed.get(check.id, 0) + 1
+                if (name := rubric_name(check.id)) is None:
+                    continue
+                judge, rubric = check.judge, check.rubric
+                if judge is not None:
+                    judgments.append(0.0 if judge.cached else judge.cost_usd)
+                if check.score is not None:
+                    setups.setdefault(name, set()).add((
+                        judge and judge.kind, judge and judge.model, judge and judge.prompt_version, rubric and rubric.hash,
+                    ))
+        usages = [result.run.usage if result.run else None for result in results]
+        return OutcomeTelemetry(
+            suite_id=suite_id,
+            task_id=self._id("task", outcome.task, suite_id),
+            cell_id=self._id("cell", outcome.cell, suite_id),
+            runs=outcome.runs,
+            runs_passed=outcome.runs_passed,
+            required_pass_rate=outcome.required,
+            passed=outcome.passed,
+            scores=[
+                ScoreTelemetry(
+                    rubric_id=self._id("rubric", score.rubric),
+                    setup_fingerprint=(
+                        self._digest("judging", sorted(setups[score.rubric], key=repr)) if score.rubric in setups else None
+                    ),
+                    scored=score.scored,
+                    mean=score.mean,
+                )
+                for score in outcome.scores or []
+            ],
+            failed_checks=[FailedCheck(check_id=self._id("check", check), runs=count) for check, count in failed.items()],
+            agent_cost_usd=_total([usage and usage.cost_usd for usage in usages]),
+            judge_cost_usd=_total(judgments),
+            input_tokens=_total([usage and usage.input_tokens for usage in usages]),
+            output_tokens=_total([usage and usage.output_tokens for usage in usages]),
+        )
+
+    def estimate(self, cells: Iterable[CellPlan]) -> EvalEstimateTelemetry:
+        entries = []
+        for cell in cells:
+            suite_id = self._id("suite", cell.suite)
+            entries.append(CellEstimate(
+                suite_id=suite_id,
+                cell_id=self._id("cell", cell.cell, suite_id),
+                runs=cell.runs,
+                tasks=cell.tasks,
+                judgments=cell.judgments,
+                tools_count=None if cell.snapshot is None else len(cell.snapshot.tools),
+                tools_tokens=None if cell.snapshot is None else cell.snapshot.tools_tokens,
+            ))
+        return EvalEstimateTelemetry(
+            kind="eval_estimate_telemetry", schema_version=1, fingerprint_version=1, token_estimator_version=1,
+            key_id=self._digest("key"), cells=entries,
         )
 
     def write_lookup(self) -> None:
