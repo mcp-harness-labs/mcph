@@ -1,4 +1,4 @@
-# Pull Request Checks
+# GitHub PR Integration
 
 [`mcph-action`](https://github.com/mcp-harness-labs/mcph-action) is a GitHub Action that runs `mcph` on your pull requests and reports what changed in your MCP server compared with `main`:
 
@@ -143,12 +143,46 @@ Then set `trace-glob: traces/*.jsonl`. The action checks the committed file on e
 
 `run-evals: "true"` runs the [eval suites](../evals/suites.md) of `mcph.yaml`. This may call models: the job needs what your [eval runner](../evals/runners.md) needs, with its credentials in `env`. `eval-suites` picks suites and `eval-args` passes options to `mcph eval run`, such as `--repeat 2`.
 
+## Running without upload
+
+With `upload: "false"`, the action only runs `mcph` commands on your runner. **Nothing is uploaded to `api.mcph.cloud`, and there is no pull request comment, check run or job summary.** Nothing is compared with `main`, so no breaking changes are reported.
+
+```yaml
+permissions:
+  contents: read # id-token, pull-requests and checks are not needed
+
+jobs:
+  mcph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # ... what your server needs to start ...
+      - uses: mcp-harness-labs/mcph-action@v1
+        with:
+          upload: "false"
+          doctor-strict: "true" # fail the step on Doctor errors and warnings
+          trace-glob: traces/*.jsonl
+```
+
+`MCPH_REDACTION_KEY` is not needed. The action runs these commands, and their usual output, names included, goes to the job log:
+
+| Command | When |
+| :--- | :--- |
+| `mcph doctor run` | Always, with `--strict` when `doctor-strict` is `true`. |
+| `mcph trace check` | When `trace-glob` matches a file. |
+| `mcph eval run` | When `run-evals` is `true`. This still calls your models. |
+
+!!! warning "Only `doctor-strict` fails the step"
+    Without it, the step passes even when Doctor reports errors, a trace fails or an eval fails: read the job log. `fail-on-breaking` has no effect, because there is no report. An invalid config still fails the step. To gate a job on traces or evals without uploading, run [`mcph trace check`](../proxy/traces.md) or [`mcph eval run`](../evals/running.md) as your own step.
+
+The step's `status` output is `skipped_upload`. A pull request from a fork behaves the same way, with the status `skipped_fork`.
+
 ## Inputs
 
 | Input | Default | Meaning |
 | :--- | :--- | :--- |
 | `config` | `mcph.yaml` | Path from the repository root. Each path has its own baseline and comment. |
-| `upload` | `true` | `false` runs the checks locally and sends nothing. |
+| `upload` | `true` | `false` runs only the `mcph` commands: nothing is uploaded and no comment is posted. See [Running without upload](#running-without-upload). |
 | `doctor-strict` | `false` | Runs Doctor with `--strict` and fails the step when it fails. |
 | `trace-glob` | | Recorded traces to check, such as `.mcph/traces/*.jsonl`. |
 | `run-evals` | `false` | Runs the eval suites. |
