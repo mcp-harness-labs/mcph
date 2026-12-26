@@ -72,6 +72,7 @@ nav:
       - Developer Workflow: getting-started/workflow.md
       - Configuration & Auth: getting-started/configuration.md
       - Environment & Secrets: getting-started/environment.md
+      - GitHub PR Integration: getting-started/pull-requests.md
       - CLI Reference: getting-started/cli.md
   - Inspector:
       - Inspector: inspect/inspector.md

@@ -171,6 +171,7 @@ mcph doctor run
 ## Next steps
 
 - **[Developer Workflow](getting-started/workflow.md):** from inspecting and diagnosing a server to observing clients, running evals and gating changes in CI.
+- **[GitHub PR Integration](getting-started/pull-requests.md):** a GitHub Action that reports on pull requests what changed in your server.
 - **[Configuration & Auth](getting-started/configuration.md):** every key of `mcph.yaml`, the two kinds of server and how to authenticate to an `http` one.
 - **[Environment & Secrets](getting-started/environment.md):** how the variables and secrets that a server needs get to it.
 - **[CLI Reference](getting-started/cli.md):** every command and option, and the exit codes.
