@@ -1023,7 +1023,7 @@ wheels = [
 
 [[package]]
 name = "mcph"
-version = "1.2.2"
+version = "1.2.3"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp-slim", extra = ["client"] },
