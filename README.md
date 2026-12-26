@@ -18,6 +18,8 @@ Each stage works independently or together as a pipeline:
 
 Shareable **packs** bundle `doctor` rules and `eval` rubrics so every team's servers meet the same quality bar, regardless of implementation language.
 
+On GitHub? [Check every pull request](#7-check-every-pull-request-on-github), evals included.
+
 ## Install
 
 ```bash
@@ -255,18 +257,33 @@ For GitLab merge requests, export the verdict, trace counts, and overall pass ra
 
 *Docs:* [Running Evals](https://mcp-harness-labs.github.io/mcph/latest/evals/running/) · [Suite Files](https://mcp-harness-labs.github.io/mcph/latest/evals/suites/) · [Eval Runners & Replay](https://mcp-harness-labs.github.io/mcph/latest/evals/runners/#offline-trace-replay) · [LLM Judges](https://mcp-harness-labs.github.io/mcph/latest/evals/judges/) · [Comparing Reports](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/) · *Example:* [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval)
 
-### 7. GitHub PR integration
-[`mcph-action`](https://github.com/mcp-harness-labs/mcph-action) reports on each pull request what changed in your MCP server compared with `main`: tool contracts, Doctor findings, recorded traces and evals. `mcph` runs on your runner and only redacted telemetry is uploaded.
+### 7. Check every pull request on GitHub
+The recommended path on GitHub is [`mcph-action`](https://github.com/mcp-harness-labs/mcph-action): each pull request gets a report of what changed in your MCP server compared with `main`. `mcph` runs on your runner and only redacted telemetry is uploaded.
 
-```yaml
-- uses: mcp-harness-labs/mcph-action@v1
-  with:
-    config: mcph.yaml
-  env:
-    MCPH_REDACTION_KEY: ${{ secrets.MCPH_REDACTION_KEY }}
-```
+1. **Add the action.** It reports tool contracts and tokens, Doctor findings and recorded traces:
 
-*Docs:* [GitHub PR Integration](https://mcp-harness-labs.github.io/mcph/latest/getting-started/pull-requests/) (setup and permissions) · *Example:* [`demo-server`](https://github.com/mcp-harness-labs/demo-server)
+   ```yaml
+   - uses: mcp-harness-labs/mcph-action@v1
+     with:
+       config: mcph.yaml
+     env:
+       MCPH_REDACTION_KEY: ${{ secrets.MCPH_REDACTION_KEY }}
+   ```
+
+2. **Add evals.** Write tasks for an agent, and the report also shows the ones that stopped passing. With Claude Code:
+
+   ```yaml
+   - run: npm install -g @anthropic-ai/claude-code
+   - uses: mcp-harness-labs/mcph-action@v1
+     with:
+       config: mcph.yaml
+       run-evals: "true" # calls a model
+     env:
+       MCPH_REDACTION_KEY: ${{ secrets.MCPH_REDACTION_KEY }}
+       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+   ```
+
+*Docs:* [mcph Action](https://mcp-harness-labs.github.io/mcph/latest/integrations/github/action/) (setup and permissions) · [Running Evals in GitHub](https://mcp-harness-labs.github.io/mcph/latest/integrations/github/evals/) · *Example:* [`demo-server`](https://github.com/mcp-harness-labs/demo-server)
 
 ## Key features & documentation
 

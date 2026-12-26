@@ -1,19 +1,19 @@
-# GitHub PR Integration
+# mcph Action
 
 [`mcph-action`](https://github.com/mcp-harness-labs/mcph-action) is a GitHub Action that runs `mcph` on your pull requests and reports what changed in your MCP server compared with `main`:
 
 | Row of the report | What it checks |
 | :--- | :--- |
 | **Contracts & Tokens** | Tools added, removed or changed (descriptions, input schemas) and the estimated tokens of the tool definitions. |
-| **Doctor Rules** | New warnings and errors of [`mcph doctor`](../doctor/checks.md). |
-| **Traces & Checks** | [Recorded sessions](../proxy/traces.md) that pass or fail, when you set `trace-glob`. |
-| **Eval** | Regressions of your [eval suites](../evals/running.md), when you set `run-evals`. Availability depends on your [mcph.cloud](https://mcph.cloud) plan. |
+| **Doctor Rules** | New warnings and errors of [`mcph doctor`](../../doctor/checks.md). |
+| **Traces & Checks** | [Recorded sessions](../../proxy/traces.md) that pass or fail, when you set `trace-glob`. |
+| **Eval** | Regressions of your [eval suites](../../evals/running.md), when you set [`run-evals`](evals.md). Availability depends on your [mcph.cloud](https://mcph.cloud) plan. |
 
 The server can be written in any language: `mcph` talks to it over MCP. It runs on your GitHub runner, and only [redacted telemetry](#privacy) is sent to `api.mcph.cloud`, which stores the baseline of `main` and writes the report.
 
 ## Setup
 
-1. Add an [`mcph.yaml`](configuration.md) for your server to the root of your repository:
+1. Add an [`mcph.yaml`](../../getting-started/configuration.md) for your server to the root of your repository:
 
     ```yaml
     # yaml-language-server: $schema=https://mcp-harness-labs.github.io/mcph/latest/schemas/mcph.schema.json
@@ -84,7 +84,7 @@ A push to `main` updates the baseline and posts no comment. A pull request gets 
 
 ## Several servers
 
-With several servers in one `mcph.yaml`, their tools are compared together, as one [gateway](../proxy/gateway.md).
+With several servers in one `mcph.yaml`, their tools are compared together, as one [gateway](../../proxy/gateway.md).
 
 To report each server separately, give each one a folder with its own `mcph.yaml` and run the action in a matrix. Each path of `config` has its own baseline, comment and check run:
 
@@ -117,23 +117,26 @@ jobs:
 | [Compatible change](https://github.com/mcp-harness-labs/demo-server/pull/2) | A longer description and a new optional argument | Warnings, nothing breaking |
 | [Breaking change](https://github.com/mcp-harness-labs/demo-server/pull/3) | A renamed argument and a removed tool | Breaking, the check fails |
 | [New Doctor warning](https://github.com/mcp-harness-labs/demo-server/pull/4) | A new tool whose name is not `snake_case` | One new Doctor warning |
+| [Eval regression](https://github.com/mcp-harness-labs/demo-server/pull/9) | A new `get_order_status` tool takes over from `get_order` | The task goes from 3/3 to 0/3 and the check fails, with no breaking contract change |
 
 This is the comment on the [Doctor warning sample](https://github.com/mcp-harness-labs/demo-server/pull/4) for the Python server, without its footer:
 
-> ### `mcph` PR Report (`python/mcph.yaml`) — ⚠️ 1 Warning · 0 Breaking
+> ### `mcph` PR Report (`python/mcph.yaml`) — ⚠️ 2 Warnings · 0 Breaking
 >
 > | Category | Status | Summary vs. `main` (`key bddea873`) |
 > | :--- | :---: | :--- |
-> | **Contracts & Tokens** | ✅ | `4` tools · `1` added<details><summary>Show details</summary>Target `orders` (`192` est. tokens)<br>added `trackShipment`<br>🔒 Token bloat alerts are not on the Free plan</details> |
+> | **Contracts & Tokens** | ✅ | `4` tools · `1` added · token bloat `+52`<details><summary>Show details</summary>Target `orders` (`192` est. tokens)<br>added `trackShipment`<br>tokens `140` → `192` (+52)</details> |
 > | **Doctor Rules** | ⚠️ | `1` new warning<details><summary>Show details</summary>Scope `all`<br>`1` new warnings, `0` new errors on rule `core.tool_name_snake_case`</details> |
 > | **Traces & Checks** | ✅ | `1` passed · `0` failed<details><summary>Show details</summary>`1` files checked</details> |
-> | **Eval** | 🔒 | Not on the Free plan |
+> | **Eval** | ✅ | `2` of `2` tasks pass · no regressions<details><summary>Show details</summary>agent cost per run `$0.0002` → `$0.0003` (+58%)<br>agent tokens per run `96` → `122` (+27%)<br>planned `6` runs · up to `0` judgments<br>cell `haiku/orders`: `6` runs, `140` → `192` schema tokens</details> |
+
+The [Compatible change](https://github.com/mcp-harness-labs/demo-server/pull/2) sample shows how the Eval row reports a change in agent cost, agent tokens and schema tokens when no task regresses.
 
 With `resolve-names`, a removed tool still shows as an opaque ID: its name no longer exists on the runner that would replace it.
 
 ## Traces and evals
 
-To get a trace to check, put [`mcph proxy`](../proxy/proxy.md) between an MCP client and your server, use the server from the client, and commit the file:
+To get a trace to check, put [`mcph proxy`](../../proxy/proxy.md) between an MCP client and your server, use the server from the client, and commit the file:
 
 ```bash
 mcph proxy --target orders --trace-out traces/orders.jsonl
@@ -141,7 +144,7 @@ mcph proxy --target orders --trace-out traces/orders.jsonl
 
 Then set `trace-glob: traces/*.jsonl`. The action checks the committed file on each run; it does not record it again.
 
-`run-evals: "true"` runs the [eval suites](../evals/suites.md) of `mcph.yaml`. This may call models: the job needs what your [eval runner](../evals/runners.md) needs, with its credentials in `env`. `eval-suites` picks suites and `eval-args` passes options to `mcph eval run`, such as `--repeat 2`.
+`run-evals: "true"` runs the [eval suites](../../evals/suites.md) of `mcph.yaml`. GitHub's runners have no agent installed or signed in: [Running Evals in GitHub](evals.md) shows the whole setup. `eval-suites` picks suites and `eval-args` passes options to `mcph eval run`.
 
 ## Running without upload
 
@@ -173,7 +176,7 @@ jobs:
 | `mcph eval run` | When `run-evals` is `true`. This still calls your models. |
 
 !!! warning "Only `doctor-strict` fails the step"
-    Without it, the step passes even when Doctor reports errors, a trace fails or an eval fails: read the job log. `fail-on-breaking` has no effect, because there is no report. An invalid config still fails the step. To gate a job on traces or evals without uploading, run [`mcph trace check`](../proxy/traces.md) or [`mcph eval run`](../evals/running.md) as your own step.
+    Without it, the step passes even when Doctor reports errors, a trace fails or an eval fails: read the job log. `fail-on-breaking` has no effect, because there is no report. An invalid config still fails the step. To gate a job on traces or evals without uploading, run [`mcph trace check`](../../proxy/traces.md) or [`mcph eval run`](../../evals/running.md) as your own step.
 
 The step's `status` output is `skipped_upload`. A pull request from a fork behaves the same way, with the status `skipped_fork`.
 
@@ -219,9 +222,9 @@ GitHub gives pull requests from forks neither secrets nor an OIDC token, so for 
 - **Trace failures:** the report shows the tool name and a fixed reason, never the diagnostic message, which can quote argument values.
 - **Job log:** when nothing is uploaded (fork or `upload: false`), `mcph` prints its usual report there, names included.
 
-[Sharing redacted JSON](../inspect/export.md#sharing-redacted-json) explains the redaction itself.
+[Sharing redacted JSON](../../inspect/export.md#sharing-redacted-json) explains the redaction itself.
 
 ## Requirements
 
 - A Linux or macOS runner.
-- The action uses the `mcph` on `PATH` if it is 1.2.2 or newer. Otherwise it installs one into its own environment, so your server's dependencies stay as they are. [Custom rule packs](../extending/authoring.md) written in Python need your own `mcph`, installed next to them.
+- The action uses the `mcph` on `PATH` if it is 1.2.2 or newer. Otherwise it installs one into its own environment, so your server's dependencies stay as they are. [Custom rule packs](../../extending/authoring.md) written in Python need your own `mcph`, installed next to them.
