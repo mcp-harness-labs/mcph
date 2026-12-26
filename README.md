@@ -255,6 +255,19 @@ For GitLab merge requests, export the verdict, trace counts, and overall pass ra
 
 *Docs:* [Running Evals](https://mcp-harness-labs.github.io/mcph/latest/evals/running/) · [Suite Files](https://mcp-harness-labs.github.io/mcph/latest/evals/suites/) · [Eval Runners & Replay](https://mcp-harness-labs.github.io/mcph/latest/evals/runners/#offline-trace-replay) · [LLM Judges](https://mcp-harness-labs.github.io/mcph/latest/evals/judges/) · [Comparing Reports](https://mcp-harness-labs.github.io/mcph/latest/evals/report-diff/) · *Example:* [`examples/eval`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/eval)
 
+### 7. Pull request checks
+[`mcph-action`](https://github.com/mcp-harness-labs/mcph-action) reports on each pull request what changed in your MCP server compared with `main`: tool contracts, Doctor findings, recorded traces and evals. `mcph` runs on your runner and only redacted telemetry is uploaded.
+
+```yaml
+- uses: mcp-harness-labs/mcph-action@v1
+  with:
+    config: mcph.yaml
+  env:
+    MCPH_REDACTION_KEY: ${{ secrets.MCPH_REDACTION_KEY }}
+```
+
+*Docs:* [Pull Request Checks](https://mcp-harness-labs.github.io/mcph/latest/getting-started/pull-requests/) (setup and permissions) · *Example:* [`demo-server`](https://github.com/mcp-harness-labs/demo-server)
+
 ## Key features & documentation
 
 Full guides, architecture details, and verified examples are on the **[Documentation Site](https://mcp-harness-labs.github.io/mcph/latest/)**. Start with the [Developer Workflow](https://mcp-harness-labs.github.io/mcph/latest/getting-started/workflow/) to see how inspection, diagnostics, client traces, and evals fit together.

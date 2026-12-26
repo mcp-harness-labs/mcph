@@ -50,6 +50,8 @@ mcph eval run orders
 
 ## 5. Gate changes in CI
 
+On GitHub, [Pull Request Checks](pull-requests.md) reports on each pull request what changed compared with `main`. In any CI, the commands can gate a job themselves:
+
 ```bash
 mcph doctor run --strict
 mcph eval report diff base.json head.json --fail-on-regression
