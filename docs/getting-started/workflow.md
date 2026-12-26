@@ -50,7 +50,7 @@ mcph eval run orders
 
 ## 5. Gate changes in CI
 
-On GitHub, [GitHub PR Integration](pull-requests.md) reports on each pull request what changed compared with `main`. In any CI, the commands can gate a job themselves:
+On GitHub, the [mcph Action](../integrations/github/action.md) reports on each pull request what changed compared with `main`, and [Running Evals in GitHub](../integrations/github/evals.md) adds your evals to that report. In any CI, the commands can gate a job themselves:
 
 ```bash
 mcph doctor run --strict

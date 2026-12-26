@@ -46,7 +46,7 @@ mcph 1.2.2
 
 ## Quick start
 
-`mcph` works with an MCP server written in any language. It either starts the server itself, from a command, or connects to one that is already running at a URL. `mcph.yaml` says which, for each server. There are two steps: describe your server, then check it.
+`mcph` works with an MCP server written in any language. It either starts the server itself, from a command, or connects to one that is already running at a URL. `mcph.yaml` says which, for each server. There are two steps: describe your server, then check it. On GitHub, a third step [checks every pull request](#check-every-pull-request).
 
 ### Describe your server
 
@@ -142,6 +142,13 @@ doctor:
 
 Now the exit code is `1`, which fails a CI job. `mcph doctor rules` lists every rule with its severity, without starting a server.
 
+### Check every pull request
+
+On GitHub, this is the recommended path from here:
+
+1. **[mcph Action](integrations/github/action.md):** add one workflow, and each pull request gets a report of what changed in your server compared with `main`: tool contracts and tokens, Doctor findings and recorded traces.
+2. **[Running Evals in GitHub](integrations/github/evals.md):** add tasks that an agent runs against your server, and the report also shows the ones that stopped passing.
+
 ### Example server
 
 [`examples/orders-server`](https://github.com/mcp-harness-labs/mcph/tree/main/examples/orders-server) is the server used on these pages, with its `mcph.yaml`. It is written in Python with the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk), because that is short to read. Its last tool is named `cancelOrder` on purpose.
@@ -171,7 +178,7 @@ mcph doctor run
 ## Next steps
 
 - **[Developer Workflow](getting-started/workflow.md):** from inspecting and diagnosing a server to observing clients, running evals and gating changes in CI.
-- **[GitHub PR Integration](getting-started/pull-requests.md):** a GitHub Action that reports on pull requests what changed in your server.
+- **[GitHub integration](integrations/github/action.md):** the [mcph Action](integrations/github/action.md) reports on pull requests what changed in your server, and can [run your evals](integrations/github/evals.md).
 - **[Configuration & Auth](getting-started/configuration.md):** every key of `mcph.yaml`, the two kinds of server and how to authenticate to an `http` one.
 - **[Environment & Secrets](getting-started/environment.md):** how the variables and secrets that a server needs get to it.
 - **[CLI Reference](getting-started/cli.md):** every command and option, and the exit codes.
