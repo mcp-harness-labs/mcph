@@ -104,8 +104,8 @@ nav:
       - Comparing Reports: evals/report-diff.md
   - Integrations:
       - GitHub:
-          - Running Evals in GitHub: integrations/github/evals.md
           - mcph Action: integrations/github/action.md
+          - Running Evals in GitHub: integrations/github/evals.md
   - Extending:
       - Using Packs: extending/packs.md
       - Authoring Packs: extending/authoring.md
