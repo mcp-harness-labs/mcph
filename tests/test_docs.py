@@ -41,6 +41,7 @@ SITE_PAGES = sorted(
         *(DOCS / "proxy").glob("*.md"),
         *(DOCS / "agents").glob("*.md"),
         *(DOCS / "evals").glob("*.md"),
+        *(DOCS / "integrations").rglob("*.md"),
         *(DOCS / "extending").glob("*.md"),
         *(DOCS / "reference").glob("*.md"),
     ]
