@@ -26,7 +26,7 @@
 | src/mcph/eval/diff\_runtime.py               |      216 |        6 |     97% |53, 107, 159, 208, 242, 246 |
 | src/mcph/eval/diff\_text.py                  |      231 |        1 |     99% |       323 |
 | src/mcph/eval/estimate.py                    |       60 |        0 |    100% |           |
-| src/mcph/eval/http\_judge.py                 |      254 |        0 |    100% |           |
+| src/mcph/eval/http\_judge.py                 |      253 |        0 |    100% |           |
 | src/mcph/eval/json\_report.py                |      338 |        0 |    100% |           |
 | src/mcph/eval/judge.py                       |       83 |        0 |    100% |           |
 | src/mcph/eval/judge\_answer.py               |       78 |        0 |    100% |           |
@@ -103,7 +103,7 @@
 | src/mcph/trace/show.py                       |      110 |        0 |    100% |           |
 | src/mcph/trace/storage.py                    |      197 |        0 |    100% |           |
 | src/mcph/trace/text.py                       |       39 |        0 |    100% |           |
-| **TOTAL**                                    | **12791** |  **238** | **98%** |           |
+| **TOTAL**                                    | **12790** |  **238** | **98%** |           |
 
 
 ## Setup coverage badge
