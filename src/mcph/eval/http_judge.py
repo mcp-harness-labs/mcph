@@ -12,18 +12,15 @@ with provider APIs over HTTP using ``httpx2``:
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 from urllib.parse import urlsplit
 
 import httpx2
 
 from mcph.environment import EnvError, expand
-from mcph.eval.judge import Judge
 from mcph.eval.judge_backend import Ask, Reply
 from mcph.eval.judge_request import ANSWER_SCHEMA
 
@@ -138,7 +135,7 @@ class BatchStatus:
 
     @property
     def is_done(self) -> bool:
-        return self.status in ("completed", "ended", "failed", "expired", "cancelled", "canceling")
+        return self.status in ("completed", "ended", "failed", "expired", "cancelled")
 
     @property
     def is_successful(self) -> bool:
@@ -280,9 +277,10 @@ async def openai_batch_poll(
     async with httpx2.AsyncClient(timeout=timeout, transport=transport) as client:
         response = await client.get(f"{url}/batches/{batch_id}", headers=headers)
         if response.status_code != 200:
+            retryable = response.status_code == 429 or 500 <= response.status_code < 600
             return BatchStatus(
                 id=batch_id,
-                status="failed",
+                status="in_progress" if retryable else "failed",
                 error_message=f"HTTP {response.status_code}: {response.text[:200]}",
             )
         data = response.json()
@@ -348,7 +346,7 @@ async def openai_batch_results(
                 cost_usd=cost,
                 cost_source="local_estimate" if cost is not None else None,
             )
-        except (ValueError, KeyError, IndexError) as exc:
+        except (ValueError, KeyError, IndexError):
             continue
     return replies
 
@@ -482,9 +480,10 @@ async def anthropic_batch_poll(
     async with httpx2.AsyncClient(timeout=timeout, transport=transport) as client:
         response = await client.get(f"{url}/messages/batches/{batch_id}", headers=headers)
         if response.status_code != 200:
+            retryable = response.status_code == 429 or 500 <= response.status_code < 600
             return BatchStatus(
                 id=batch_id,
-                status="failed",
+                status="in_progress" if retryable else "failed",
                 error_message=f"HTTP {response.status_code}: {response.text[:200]}",
             )
         data = response.json()

@@ -19,7 +19,15 @@ from judge_builders import python_judge
 from mcph.eval import EvalError, Judge
 from mcph.eval import agent as agent_module
 from mcph.eval.agent import SandboxViolation
-from mcph.eval.judge_backend import STDERR_SHOWN, Ask, CliBackend, Reply, backend_for, check_installed, program_of
+from mcph.eval.judge_backend import (
+    STDERR_SHOWN,
+    Ask,
+    CliBackend,
+    Reply,
+    backend_for,
+    check_installed,
+    program_of,
+)
 from mcph.eval.judge_request import ANSWER_SCHEMA
 
 
@@ -498,8 +506,8 @@ async def test_http_direct_backend_run(monkeypatch):
 
 @pytest.mark.anyio
 async def test_batch_backend_run(monkeypatch):
-    from mcph.eval.judge_backend import BatchBackend
     from mcph.eval.http_judge import BatchStatus
+    from mcph.eval.judge_backend import BatchBackend
 
     # Empty asks
     judge = Judge(preset="openai", model="gpt-4o-mini", batch=True)
@@ -526,12 +534,27 @@ async def test_batch_backend_run(monkeypatch):
     assert replies[0].key == "a1"
     assert replies[0].tokens_out == 20
 
-    # Anthropic batch run
+    # Avoid real poll intervals in this unit test.
+    async def fast_sleep(s):
+        pass
+    monkeypatch.setattr(asyncio, "sleep", fast_sleep)
+
+    # Anthropic batch run: canceling is transient; keep polling until ended,
+    # then download the available (possibly partial) results.
     async def mock_anthropic_submit(asks, model, url, api_key, timeout, transport=None):
         return "msgbatch_123"
+    anthropic_poll_calls = 0
+    anthropic_result_calls = 0
+
     async def mock_anthropic_poll(batch_id, url, api_key, timeout, transport=None):
-        return BatchStatus(id=batch_id, status="ended", total=1, completed=1)
+        nonlocal anthropic_poll_calls
+        anthropic_poll_calls += 1
+        status = "canceling" if anthropic_poll_calls == 1 else "ended"
+        return BatchStatus(id=batch_id, status=status, total=1, completed=1)
+
     async def mock_anthropic_results(batch_id, model, url, api_key, timeout, transport=None):
+        nonlocal anthropic_result_calls
+        anthropic_result_calls += 1
         return {"a2": Reply("a2", text='{"criteria": []}', model=model, tokens_out=15, cost_usd=0.0002)}
 
     monkeypatch.setattr("mcph.eval.http_judge.anthropic_batch_submit", mock_anthropic_submit)
@@ -544,11 +567,8 @@ async def test_batch_backend_run(monkeypatch):
     ant_replies = await anthropic_backend.run([Ask("a2", "prompt 2")], lambda a, r: None)
     assert len(ant_replies) == 1
     assert ant_replies[0].key == "a2"
-
-    # Mock asyncio.sleep so polling loops don't block
-    async def fast_sleep(s):
-        pass
-    monkeypatch.setattr(asyncio, "sleep", fast_sleep)
+    assert anthropic_poll_calls == 2
+    assert anthropic_result_calls == 1
 
     # Anthropic batch failure
     async def mock_anthropic_poll_failed(batch_id, url, api_key, timeout, transport=None):

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import AsyncMock, patch
 
 import httpx2
 import pytest
@@ -24,7 +23,6 @@ from mcph.eval.http_judge import (
     resolve_api_key,
 )
 from mcph.eval.judge_backend import Ask
-
 
 # --- Pricing and utilities ---------------------------------------------------------------------------------------------------
 
@@ -224,6 +222,44 @@ async def test_openai_batch_submit_and_poll_and_results():
     assert replies["ask-1"].cost_usd is not None
 
 
+@pytest.mark.anyio
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+@pytest.mark.parametrize("status_code", [429, 500, 502, 503, 599])
+async def test_batch_poll_transient_http_status_remains_retryable(provider, status_code):
+    def handler(request):
+        return httpx2.Response(status_code, text="temporary provider response", request=request)
+
+    poll = openai_batch_poll if provider == "openai" else anthropic_batch_poll
+    url = "https://api.openai.com/v1" if provider == "openai" else "https://api.anthropic.com/v1"
+    status = await poll("batch-retry", url, "key", 5.0, transport=MockTransport(handler))
+
+    assert status.status == "in_progress"
+    assert not status.is_done
+    assert f"HTTP {status_code}" in (status.error_message or "")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+@pytest.mark.parametrize("status_code", [400, 401, 404])
+async def test_batch_poll_permanent_http_status_remains_terminal(provider, status_code):
+    def handler(request):
+        return httpx2.Response(status_code, text="permanent provider response", request=request)
+
+    poll = openai_batch_poll if provider == "openai" else anthropic_batch_poll
+    url = "https://api.openai.com/v1" if provider == "openai" else "https://api.anthropic.com/v1"
+    status = await poll("batch-failed", url, "key", 5.0, transport=MockTransport(handler))
+
+    assert status.status == "failed"
+    assert status.is_done
+    assert f"HTTP {status_code}" in (status.error_message or "")
+
+
+def test_canceling_batch_status_is_not_terminal_but_cancelled_is():
+    assert not BatchStatus(id="b1", status="canceling").is_done
+    assert BatchStatus(id="b1", status="cancelled").is_done
+    assert BatchStatus(id="b1", status="ended").is_successful
+
+
 # --- Anthropic Direct & Batch Tests ------------------------------------------------------------------------------------------
 
 
@@ -368,7 +404,8 @@ async def test_http_judge_edge_cases_and_errors():
         return httpx2.Response(500, text="Server Error", request=request)
 
     poll_status = await openai_batch_poll("b1", "https://api.openai.com/v1", "key", 5.0, transport=MockTransport(poll_error))
-    assert poll_status.status == "failed"
+    assert poll_status.status == "in_progress"
+    assert not poll_status.is_done
 
     # 4. openai_batch_results errors and parsing edge cases
     def results_error(request):
